@@ -2,6 +2,8 @@
 
 ## 0.1.0-dev
 
+M5 adds typed QIR, independent structural validation, canonical artifact binding, WebAssembly emission, Wasmtime execution and differential comparison with the reference interpreter. The CLI adds `build`, `validate`, `run-wasm` and `differential`. The target profile supports scalar programs, simulated transfers and reviewed guarded vaults.
+
 M4 adds managed vault migration, exhaustive per-guard authority comparisons, exact-version approval commitments, deadline and replay checks, revocation, pending-obligation checks, cancellation and migration receipts. New CLI commands are `diff` and `migrate`. This profile changes policy on a live in-memory vault.
 
 M3 adds function guards, a resolved interpreter dispatch table, strict coverage, finite scenario verification, Security ABI output, report replay and guarded simulation. Serde and RustCrypto SHA-256 provide record handling and artifact digests. Ordinary M2 execution remains available for unannotated programs.

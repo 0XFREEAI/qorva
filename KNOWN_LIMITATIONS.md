@@ -10,7 +10,8 @@
 - M3 checks one configured vault snapshot and the declared domain scenarios. Domain identities and approval authenticity are trusted inputs. Policy evidence is local to the exact compiled interpreter and inputs. No cross-build replay guarantee is provided.
 - The v1 Security ABI covers interpreted programs only. No signature provider or formal proof exists yet.
 - M4 migrates compatible policy versions within one live managed vault. It rejects new rights, budget changes, changed executable behavior and layout changes. Governance approvals and obligations are simulated by a trusted host. Replay protection is scoped to that instance. Each CLI invocation starts fresh.
-- No QIR, Wasm generator, Solana backend or Q-Day integration exists yet.
+- [M5](spec/qir-wasm.md) admits a bounded QIR subset and locally reproducible Wasm only. Guarded bundles depend on the exact host executable. The interpreter and Wasm backend share the policy and transaction host. Passing comparisons cover the tested inputs and can miss shared defects. Engine fuel is version-specific.
+- Managed migration stays host-side. No Solana backend or Q-Day integration exists yet.
 - No coverage-guided fuzz campaign, performance benchmark or independent security audit has been completed.
 - Local validation initially runs on Windows MSVC. CI exercises Linux and Windows; outcomes are visible in GitHub Actions.
 

@@ -141,4 +141,62 @@ check(["migrate", *pair, *flags[:-1]], 2, "error", "E_USAGE")
 check(["migrate", *pair, *flags[:3], "guardian", *flags[4:]], 6, "error", "E_GOVERNANCE")
 check(["migrate", *pair, *flags[:5], "50", "--trust-host"], 6, "error", "E_EXPIRED")
 check(["migrate", *pair, *flags, "--prepay", "owner"], 3, "error", "R_GUARD")
-print("CLI conformance passed: migration, policy replay, vault transactions, diagnostics and bounded input")
+
+# Re-open artifacts in fresh processes and recompute the recorded digests.
+with tempfile.TemporaryDirectory() as tmp:
+    hello = "examples/hello.qorva"
+    directory = Path(tmp) / "hello"
+    build = ["build", hello, "--target", "wasm", "--out", str(directory)]
+    manifest = check(build, 0, "built")["manifest"]
+    check(build, 4, "error", "E_INPUT")
+    assert check(["validate", hello, str(directory)], 0, "validated")["manifest"] == manifest
+    run = ["run-wasm", hello, str(directory)]
+    assert check(run, 0, "executed")["wasm"] == {"status": "returned", "value": 42}
+    wasm = directory / "program.wasm"
+    qir = directory / "program.qir.json"
+    assert wasm.read_bytes().startswith(b"\0asm")
+    for field, file in [("wasm_sha256", wasm), ("qir_sha256", qir)]:
+        assert manifest[field] == hashlib.sha256(file.read_bytes()).hexdigest()
+    for file, data, code in [
+        (wasm, b"\0asm", "W_INVALID"),
+        (qir, qir.read_bytes().replace(b'"schema":1', b'"schema":2'), "Q_HEADER"),
+        (directory / "manifest.json", b"{}", "W_BINDING"),
+    ]:
+        saved = file.read_bytes()
+        file.write_bytes(data)
+        check(run, 6, "error", code)
+        file.write_bytes(saved)
+
+    guarded_dir = str(Path(tmp) / "guarded")
+    build = ["build", guarded, "--target", "wasm", "--out", guarded_dir]
+    check(build, 6, "error", "W_PROFILE")
+    check([*build, "--policy", weak], 6, "error", "E_ADMISSION")
+    result = check([*build, "--policy", policy], 0, "built")
+    assert result["manifest"]["policy_sha256"] == abi["policy_sha256"]
+    assert sorted(op["kind"] for op in result["operations"]) == [
+        "deposit", "entry", "guarded_call", "withdraw"]
+    operations = json.dumps(result["operations"], sort_keys=True, separators=(",", ":"))
+    assert hashlib.sha256(operations.encode()).hexdigest() == result["manifest"]["operations_sha256"]
+    validate = ["validate", guarded, guarded_dir, "--policy"]
+    check([*validate, v2], 6, "error", "W_BINDING")
+    assert check([*validate, policy], 0, "validated")["manifest"] == result["manifest"]
+    run = ["run-wasm", guarded, guarded_dir, "--policy", policy, "--approve"]
+    check([*run, "owner"], 2, "error", "E_USAGE")
+    assert check([*run, "owner", "--trust-host"], 3, "executed")["wasm"]["code"] == "R_GUARD"
+    paid = check([*run, "guardian,backup", "--trust-host"], 0, "executed")["wasm"]
+    assert paid["balances"] == commit["balances"] and paid["events"][0]["amount"] == 25
+
+for args, code in [
+    (["conformance/overflow.qorva"], "R_OVERFLOW"),
+    (["conformance/rollback.qorva", "--fixture"], "G_ERR"),
+    ([guarded, "--policy", policy, "--approve", "owner", "--trust-host"], "R_GUARD"),
+    ([guarded, "--policy", policy, "--approve", "guardian,backup", "--trust-host"], None),
+]:
+    match = check(["differential", *args], 0, "matched")
+    assert match["wasm"] == match["reference"]
+    assert match["wasm"].get("code") == code
+    if code and "balances" in match["wasm"]:
+        assert match["wasm"]["events"] == [] and match["wasm"]["balances"]["source"] == 100
+    if not code:
+        assert paid == match["wasm"]
+print("CLI conformance passed for Wasm bundles, differential execution, migration, policy, vault and diagnostics")

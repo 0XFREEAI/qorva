@@ -15,3 +15,8 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = "warn"
+
+
+# Keep native backend dependencies small in local and CI test builds.
+[profile.dev.package."*"]
+debug = 0

@@ -40,6 +40,12 @@ Local Windows validation passed 56 Rust tests in debug and release, workspace ch
 
 Local Windows validation passed 71 Rust tests in debug and release, strict Clippy, formatting, workspace checking and CLI conformance. Fifteen migration tests include 32 balance configurations, replay, stale state, cross-instance approval rejection, cancellation, outstanding obligations and expansion detection. The CLI test independently recomputes the approval commitment.
 
+## M5 — Implemented for scalar programs and simulated vaults
+
+The [QIR and WebAssembly profile](spec/qir-wasm.md) adds a typed graph, independent structural validation, source-bound artifacts, a closed Wasmtime host and comparison against the reference interpreter. The CLI builds and validates bundles, runs Wasm and reports differential results.
+
+Local Windows validation passed 88 Rust tests in both debug and release, formatting, workspace checks, strict Clippy, CLI conformance and an optimized build. Tests include malformed graphs, alternate policies, modified bundles, an intentionally divergent module, 225 arithmetic expressions, execution limits, guarded approvals, denials and rollback. The release binary committed one simulated 25-unit transfer with two approvals and published no events for a denied call or guest error. Node also ran the standalone scalar Wasm and returned 42.
+
 ## Next gate
 
-M5 covers validated QIR and differential Wasm execution. Solana generation and Q-Day integration remain future work. See [known limitations](KNOWN_LIMITATIONS.md).
+M6 covers restricted Solana program generation and local validator tests. Q-Day integration follows in M7. See [known limitations](KNOWN_LIMITATIONS.md).

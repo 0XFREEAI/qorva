@@ -1,7 +1,7 @@
 use crate::Span;
 
 pub type Id = usize;
-#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Type {
     Int,
     Bool,
@@ -12,7 +12,7 @@ pub enum Type {
     Never,
 }
 
-#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Op {
     Add,
     Sub,
@@ -114,7 +114,7 @@ impl Type {
     }
 }
 
-#[derive(serde::Serialize, Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Effects(u8);
 
 impl Effects {
@@ -169,7 +169,8 @@ impl Builtin {
     }
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Guard {
     pub policy: String,
     pub rule: String,
@@ -195,6 +196,8 @@ impl Ast {
 
 #[derive(Debug, Default, serde::Serialize)]
 pub struct Resolution {
+    #[serde(skip)]
+    pub types: Vec<Type>,
     pub sites: Vec<Option<CallSite>>,
     pub effects: Vec<Effects>,
 }

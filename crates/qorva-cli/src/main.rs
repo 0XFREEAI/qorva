@@ -1,3 +1,4 @@
+mod backend;
 mod migration;
 use qorva::vault::{Context, Operation, Policy, Vault};
 use qorva::{compile, policy, run, Diagnostic, Limits, MAX_SOURCE_BYTES};
@@ -58,8 +59,14 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if args == ["--help"] || args.is_empty() {
-        println!("QORVA by 0xFree\nUsage: qorva <check|run|simulate> <file.qorva> [--json]\n       qorva verify <source> <policy.json> [--json]\n       qorva inspect --security-abi <source> <policy.json>\n       qorva replay <source> <policy.json> <report.json>\n       qorva simulate <source> --policy <policy.json> --approve <domain,...> --trust-host\n       qorva diff <from.qorva> <from.json> <to.qorva> <to.json>\n       qorva migrate <from.qorva> <from.json> <to.qorva> <to.json> --governors <domains> --approve <domains> --expires-at <slot> --trust-host [--prepay <domains>]\nResearch preview. All balances and approvals are simulated.");
+        println!("QORVA by 0xFree\nUsage: qorva <check|run|simulate> <file.qorva> [--json]\n       qorva verify <source> <policy.json> [--json]\n       qorva inspect --security-abi <source> <policy.json>\n       qorva replay <source> <policy.json> <report.json>\n       qorva simulate <source> --policy <policy.json> --approve <domain,...> --trust-host\n       qorva diff <from.qorva> <from.json> <to.qorva> <to.json>\n       qorva migrate <from.qorva> <from.json> <to.qorva> <to.json> --governors <domains> --approve <domains> --expires-at <slot> --trust-host [--prepay <domains>]\n       qorva build <source> --target wasm --out <new-directory> [profile]\n       qorva validate <source> <directory> [profile]\n       qorva run-wasm <source> <directory> [profile] [votes]\n       qorva differential <source> [profile] [votes]\n       profile = --fixture | --policy <file.json>   votes = --approve <domain,...> --trust-host\nResearch preview. All balances and approvals are simulated.");
         return ExitCode::SUCCESS;
+    }
+    if matches!(
+        args[0].as_str(),
+        "build" | "validate" | "run-wasm" | "differential"
+    ) {
+        return backend::command(&args, json);
     }
     if matches!(args[0].as_str(), "diff" | "migrate") {
         return migration::command(&args, json);

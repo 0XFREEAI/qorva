@@ -292,3 +292,34 @@ pub fn verify<'a>(program: &'a Program, policy: &[u8]) -> Result<Review<'a>, Dia
         findings,
     })
 }
+
+impl Review<'_> {
+    pub(crate) fn wasm_limits(&self, program: &Program) -> Result<Limits, Diagnostic> {
+        if !self.passed() || !std::ptr::eq(program, self.program) {
+            return Err(invalid(
+                "E_ADMISSION",
+                "Wasm requires a passing review of this exact program",
+            ));
+        }
+        Ok(LIMITS)
+    }
+    pub(crate) fn wasm_fixture(&self, votes: &[&str]) -> Result<crate::wasm::Fixture, Diagnostic> {
+        use crate::vault::{Context, Operation};
+        let m = &self.model;
+        let vault = m.fresh()?;
+        let grant = vault.issue(
+            Operation::Transfer,
+            m.initial.grant_limit,
+            m.initial.expires_at,
+        );
+        Ok(crate::wasm::Fixture {
+            vault,
+            grant,
+            context: Context {
+                principal: m.vault.principal,
+                slot: m.initial.slot,
+            },
+            permissions: Some(m.permissions(self.program, m.votes(votes)?)),
+        })
+    }
+}

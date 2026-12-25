@@ -1,11 +1,13 @@
-//! QORVA reference interpreter and isolated simulated vault.
+//! QORVA compiler, reference interpreter, Wasm backend and simulated vault.
 mod check;
 mod lexer;
 mod parser;
 pub mod policy;
+pub mod qir;
 mod runtime;
 mod syntax;
 pub mod vault;
+pub mod wasm;
 
 pub use policy::migration;
 pub use runtime::{Limits, Value};
@@ -16,7 +18,8 @@ pub const MAX_NESTING: usize = 64;
 pub const MAX_FUNCTIONS: usize = 64;
 pub const MAX_LOCALS: usize = 256;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Span {
     pub start: usize,
     pub end: usize,
@@ -55,6 +58,7 @@ impl Diagnostic {
 pub struct Program {
     pub(crate) ast: syntax::Ast,
     source_digest: String,
+    source_len: usize,
 }
 
 pub fn compile(source: &str) -> Result<Program, Diagnostic> {
@@ -70,6 +74,7 @@ pub fn compile(source: &str) -> Result<Program, Diagnostic> {
     ast.resolution = check::check(&ast)?;
     Ok(Program {
         ast,
+        source_len: source.len(),
         source_digest: policy::digest(source.as_bytes()),
     })
 }

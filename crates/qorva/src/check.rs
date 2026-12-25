@@ -11,6 +11,7 @@ struct Binding {
 type Live = BTreeSet<usize>;
 
 pub fn check(ast: &Ast) -> Result<Resolution, Diagnostic> {
+    let mut types = vec![Type::Never; ast.nodes.len()];
     let mut sites = vec![None; ast.nodes.len()];
     let mut names = HashMap::new();
     for (i, f) in ast.functions.iter().enumerate() {
@@ -45,6 +46,7 @@ pub fn check(ast: &Ast) -> Result<Resolution, Diagnostic> {
         let mut c = Checker {
             ast,
             sites: &mut sites,
+            types: &mut types,
             owner: index,
             names: &names,
             scopes: vec![BTreeMap::new()],
@@ -103,10 +105,15 @@ pub fn check(ast: &Ast) -> Result<Resolution, Diagnostic> {
     for i in 0..edges.len() {
         visit(i, &edges, &mut marks, &mut effects, ast)?;
     }
-    Ok(Resolution { sites, effects })
+    Ok(Resolution {
+        sites,
+        effects,
+        types,
+    })
 }
 
 struct Checker<'a, 's> {
+    types: &'s mut [Type],
     sites: &'s mut [Option<CallSite>],
     owner: usize,
     ast: &'a Ast,
@@ -448,6 +455,7 @@ impl Checker<'_, '_> {
                 }
             }
         };
+        self.types[id] = ty;
         self.depth -= 1;
         Ok(ty)
     }

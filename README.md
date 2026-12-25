@@ -6,6 +6,31 @@
 
 By **0xFree**. Research preview `0.1.0-dev`.
 
+## Compile to WebAssembly and compare both engines
+
+Run the [guarded vault](examples/guarded.qorva) through the reference interpreter and a compiled Wasm module. Each engine starts with its own fresh vault. The comparison checks the return value, balances, allowance, events and any error or trap.
+
+```sh
+cargo run --locked --bin qorva -- differential examples/guarded.qorva --policy examples/treasury.json --approve guardian,backup --trust-host
+cargo run --locked --bin qorva -- differential conformance/rollback.qorva --fixture
+```
+
+| Run | Expected outcome in both engines | Source | Destination | Allowance | Events |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Guardian and backup | Committed 25 | 75 | 25 | 35 | 1 |
+| Guest returns an error | Rolled back with `G_ERR` | 100 | 0 | 60 | 0 |
+
+To inspect the intermediate representation, compile the [scalar example](examples/hello.qorva) into a new directory. The bundle contains `program.qir.json`, `program.wasm` and `manifest.json`.
+
+```sh
+cargo run --locked --bin qorva -- build examples/hello.qorva --target wasm --out hello-build
+cargo run --locked --bin qorva -- validate examples/hello.qorva hello-build
+cargo run --locked --bin qorva -- run-wasm examples/hello.qorva hello-build
+# {"schema_version":1,"status":"executed","wasm":{"status":"returned","value":42}}
+```
+
+The [QIR validator](crates/qorva/src/qir/validate.rs) checks the graph before code generation. The [Wasm backend](crates/qorva/src/wasm) emits checked integer operations and runs with zero linear memory, bounded fuel and a closed host interface. [Read the execution profile and comparison rules](spec/qir-wasm.md).
+
 ## Migrate a vault after a payment
 
 The managed vault checks which approval combinations gain or lose access before changing policy. Its [v2 policy](examples/treasury-v2.json) tightens the entry rule and lowers the grant limit. The demo transfers 25 units under v1, then applies v2 to the same vault.
@@ -93,13 +118,14 @@ Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Win
 - Atomic in-memory transfers with cancellation, allowance tracking and committed events.
 - Executable guards, finite vote scenarios, artifact-bound reports and counterexample replay.
 - Versioned in-memory migration with source-governed approvals, replay rejection and authority comparison.
+- Typed QIR, independent structural checks, source-bound WebAssembly and differential execution.
 - Human-readable errors and versioned JSON diagnostics.
 
-`qorva check` validates syntax, types, resource use and transitive effects. Use `qorva verify` for strict policy coverage and scenario evaluation. It does not execute the program or prove that arithmetic cannot trap. `qorva run` always compiles and checks before execution.
+`qorva check` validates syntax, types, resource use and transitive effects. Use `qorva verify` for strict policy coverage and scenario evaluation. Static checking alone cannot predict every runtime trap. `qorva run` always compiles and checks before execution.
 
 ## Scope
 
-Milestones 0–4 cover the core language and a restricted simulated vault with one asset, two accounts and at most one transfer per transaction. The interpreter exposes no guest filesystem, network, process, environment, signing or blockchain operations.
+Milestones 0–5 cover the core language and a restricted simulated vault with one asset, two accounts and at most one transfer per transaction. Neither execution engine exposes guest filesystem, network, process, environment, signing or blockchain operations.
 
 **Solana is the planned first blockchain backend.** [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) is the planned versioned SDK integration case. This repository currently neither generates Solana programs nor calls the Q-Day SDK.
 
@@ -111,10 +137,11 @@ See [status](STATUS.md), [roadmap](ROADMAP.md), [limitations](KNOWN_LIMITATIONS.
 cargo fmt --all -- --check
 cargo check --workspace --locked
 cargo test --workspace --locked
+cargo test --workspace --release --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 python tools/check_cli.py
 ```
 
-The CLI conformance script builds and executes the actual binary. Tests cover arithmetic boundaries, resource limits, malformed inputs, branch typing, lexical scope, recursion, loop behavior, capability checks, conservation, cancellation, rollback, guard coverage, finite scenarios, migration receipts, replay and diagnostic exit codes. CI runs on Linux and Windows. The deterministic malformed-input corpus is a smoke test, with coverage-guided fuzzing deferred.
+The CLI conformance script builds and executes the actual binary. Tests cover arithmetic boundaries, resource limits, malformed inputs, branch typing, lexical scope, recursion, loop behavior, capability checks, conservation, cancellation, rollback, guard coverage, finite scenarios, migration receipts, replay, malformed QIR, artifact substitution, Wasmtime limits, differential outcomes and diagnostic exit codes. CI runs on Linux and Windows. The deterministic malformed-input corpus is a smoke test, with coverage-guided fuzzing deferred.
 
 Licensed under [Apache-2.0](LICENSE). Copyright 2026 0xFree. Internal tests do not establish production security or formal soundness.

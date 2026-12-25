@@ -197,6 +197,25 @@ impl Vault {
             .find(|f| f.name == "main")
             .unwrap();
         let span = entry.span;
+        let mut tx = self.begin(program, grant, context, Some(&mut cancel))?;
+        let result = runtime::simulate(&program.ast, limits, &mut tx, permissions)?;
+        self.finish(tx, result, span)
+    }
+
+    pub(crate) fn begin<'a>(
+        &self,
+        program: &Program,
+        grant: Grant,
+        context: Context,
+        cancel: Option<&'a mut dyn FnMut(Stage) -> bool>,
+    ) -> Result<Transaction<'a>, Diagnostic> {
+        let entry = program
+            .ast
+            .functions
+            .iter()
+            .find(|f| f.name == "main")
+            .unwrap();
+        let span = entry.span;
         if entry.params.is_empty() {
             return Err(Diagnostic::new(
                 "R_PROFILE",
@@ -227,14 +246,30 @@ impl Vault {
         if context.slot >= grant.expires_at {
             return Err(Diagnostic::new("R_EXPIRED", "grant expired", span));
         }
-        let mut tx = Transaction {
+        Ok(Transaction {
             grant,
             balances: self.balances,
             event: None,
             used: false,
-            cancel: &mut cancel,
-        };
-        let result = runtime::simulate(&program.ast, limits, &mut tx, permissions)?;
+            cancel,
+        })
+    }
+    pub(crate) fn finish(
+        &mut self,
+        mut tx: Transaction<'_>,
+        result: Result<i64, i64>,
+        span: Span,
+    ) -> Result<Receipt, Diagnostic> {
+        if !Arc::ptr_eq(&self.id, &tx.grant.issuer)
+            || self.policy != tx.grant.policy
+            || self.epoch != tx.grant.epoch
+        {
+            return Err(Diagnostic::new(
+                "R_STALE",
+                "vault changed before publication",
+                span,
+            ));
+        }
         let value = result.map_err(|code| {
             Diagnostic::new("G_ERR", format!("guest returned err({code})"), span)
         })?;
@@ -262,12 +297,12 @@ pub(crate) struct Transaction<'a> {
     balances: Balances,
     event: Option<Transfer>,
     used: bool,
-    cancel: &'a mut dyn FnMut(Stage) -> bool,
+    cancel: Option<&'a mut dyn FnMut(Stage) -> bool>,
 }
 
 impl Transaction<'_> {
     fn checkpoint(&mut self, stage: Stage, span: Span) -> Result<(), Diagnostic> {
-        if (self.cancel)(stage) {
+        if self.cancel.as_mut().is_some_and(|cancel| cancel(stage)) {
             return Err(Diagnostic::new(
                 "R_CANCELLED",
                 format!("cancelled at {stage:?}"),
@@ -427,7 +462,7 @@ mod tests {
             balances: before,
             event: None,
             used: false,
-            cancel: &mut |_| false,
+            cancel: None,
         };
         let funds = tx.withdraw(11, 4, 5, span).unwrap();
         assert_eq!(
