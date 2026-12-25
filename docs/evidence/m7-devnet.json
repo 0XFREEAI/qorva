@@ -1,0 +1,298 @@
+{
+  "schema": 1,
+  "network": "devnet",
+  "signing": "disposable Node signers with a dedicated test relay",
+  "walletExtensionsTested": false,
+  "priorityFeeLamports": 0,
+  "payerNetSpentLamports": 6566000,
+  "scope": "Signed enrollment, lock and recovery. Setup IDs and unsigned negative simulations are contextual observations.",
+  "runs": {
+    "fresh": {
+      "schema": 1,
+      "network": "devnet",
+      "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "program": "8TBPZA3Fn7vyUtJHVKmPDBf4fh1vY8cXQwzNyeB4tGmn",
+      "sdk": "0.3.0-rc.6",
+      "profile": "classic SPL, delayed v4 recovery",
+      "evidenceSha256": "38a9f4ec5f8c0958166115fb27f2b10b52d215942148d41323d81d793576eab0",
+      "intentIds": {
+        "enroll": "ea0d1d1c446d96a333ed1db4fe99e185fb239e4d0c907d10be090d2ed50bece0",
+        "lock": "b2b095a1088215c18b2e33b58825484917034275261b5cd83cb213cc1c2524eb",
+        "recover": "04b233bebeb7fa9722d753789edc360780e8861bd5896ee4796c5ee78849782b"
+      },
+      "ids": {
+        "enroll": [
+          "4SoL8BsAKdHLEnBg9udAeUmjuNoFbxjTHqWZxTKjQvJ4Rng2SorpWfRnEdtcszJuswSTgcVBW19CyP1ps3HpVZD3"
+        ],
+        "lock": [
+          "xHAtxXLdt6Q1m6oMBdEpJKjyJU2h4zHHWAGzEbv45YTzQb9dA9diPsgwcb5tex1p7VoxEwh58vfi3a8SY46VP1R",
+          "2kMva4351UgKJiaxDause5VURqSe1BskGr1YU6VpXi4r5krkPcm1vy7nuPsTQbC5aU6YceiijpEybJ5yjguZkvab",
+          "26uqkRTeVcv4bNMpTnAsnMQMRHwvYkbp4hCACtxPUoU5Hg2RgBCVvMubXMma6yAN5aXc1T33mNd3BFMfwxCXc6Za",
+          "2Syfj7VTMp9cqribcm4vaV6ou1t46kGXhDkVLxEbbQcZ8VZwypJsViUC7xA3Ausky2fnjFbpuTzv1Q7wh2Niad9H",
+          "5ZdaERSTnYADkNiYjMudT8v6jhdh1GCoStc3zKT8z7CT7P8GYtpEZSXS4897Zf6NyRvoBfgVobgtnGtjaAzTC4q1",
+          "2HcBTPJhp4dY2QKjVXHEvitUyEQYF7Tm559WakXk6FpzoLgCoyFWyvG4c5GicuAh26nGyDNReHkLzevkjesHYcDJ",
+          "3e4v5TtdcuahtxnwbBNkSJWRk9qzwHvXCrPk8sePJkwvFn6urb62GPHLyevkvywKb4yn2Un8PCjNq66rpY7ZTwVF",
+          "5nXjfnGFVTQRw9rYyr9ZDiPRDSt5zYTz2pckojXLjJUF5d5TSdVjPw878ehKUG1DzQ3CEdzPHRWRjkFej62CJpdB"
+        ],
+        "recover": [
+          "3NidtmXxuJopzXF1xXkQpTGUZivLNwxD5Bux7xy7urt4vmtwPUfWi6ap5BiDGTX6RXmkS5JYQMchLRY8LD8cBUtC",
+          "5xYpsRC5pu23uBy6TqL6kTNGpFLfPdKY98EMKQAXzbp8mDDQYEkrLS8mkZ3QrsXdURzyJYDkh5dgw5fuDBrZx5D3",
+          "4eS2cyNBE4Fz9wC2XvKRDouLYEDWxcBkNRyoyxs8wBrQ1sWef5REU65iqASkNcmCABTeJsADKU3eyB5QchutLW4S",
+          "4SG7Pm9aEWDpLReB2rNhVK1kzxYG5BLnb9y1vmpuYe8myX9enu9YJdsVUAqjQFz9YG1t31jawoe1a2PJa9G94VUg",
+          "4C6nBLZYzfYtuMqYsH9B7YAGc5SEzvAH5xZ7tYa2vcWuvSp7jxpw26Znc71zLwSUk3BDJKZyESAitWYhYYJyriAm",
+          "5PskvhphXNw8xFd2aZTGBWyneZcKARWpVnWhyfiMcGSmtYJkP8XAnQKDRQNUsEWJX2mJeyEkUC5Yc2UQvCTbfc3N",
+          "3REXpjqm66gd7qrw3bo9yeE8sd8FddaQLVDYuzbHpAzPaKjy4aVeAqTLSjEHPJxwksZk5746PbUz11RvwkrGBADt",
+          "5NPrLiJ4SFqS65teQNhZyfiaeAPGmPJ53H9dFSSErxavfayF1pZaeCW1Vb6UXvcFtzAUe1EyKhb2dGkDdWqc8YhF"
+        ]
+      },
+      "owner": "4qFPhcSqSpgiUuUQbYeYGjJ2qy9g7pq2RpwSGTbRnNB7",
+      "relay": "J5hCvJYebSXApHneXXyXq2pxzANnizUedH4Ae9jUUKBp",
+      "destination": "FCWWfnhnoMdtqXemeevsYE9WtCTHqCwxP4W2fHkPpr6p",
+      "frame": "FCp5ad8nmX2cCFXkUU5jqQ6RFx9T748Se7mse8k9hrCc",
+      "mint": "6XERvBYXHwa1a1UYeRKdXRx7TtQTsZnXEX2RUEyBgmHk",
+      "token": "nVpW613rHzPdrDHfJXS8h2J4FUsaeQfEJfDFa1qcp9S",
+      "rawAmount": "100",
+      "lamports": "1000000",
+      "lockSlot": 536984068,
+      "cutoff": "536984213",
+      "claimSlot": 536984315,
+      "originalInRecovery": false,
+      "claimSigners": [
+        "J5hCvJYebSXApHneXXyXq2pxzANnizUedH4Ae9jUUKBp",
+        "FCWWfnhnoMdtqXemeevsYE9WtCTHqCwxP4W2fHkPpr6p"
+      ],
+      "keyHash": "14e512d4bebd99cc04094b190e9dc059350ac4873e42ef44b7a9c3ae71f42123",
+      "proof": "ML-DSA-44 lock and claim signatures verified against signed upload chunks",
+      "retained": false,
+      "cacheRefundLamports": 53415800,
+      "uploadRefundLamports": 9970400,
+      "fees": {
+        "enroll": 10000,
+        "lock": 50000,
+        "recover": 50000
+      },
+      "recoveryTransactions": 8,
+      "scope": "finalized RPC read, execution metadata trusted",
+      "deployment": {
+        "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+        "authority": "CQYrURTqHir88aEYYueKvd8iiEyz41nyrdAW6pYrSAi7",
+        "slot": 536343229,
+        "elf": "07651cb58a19a4d36e6a6a9e78ecc27eca2b86941b8e4911e867bc52058f192b"
+      },
+      "checkedSlot": 536984532,
+      "cacheAndUploadClosed": true,
+      "policy": "absent",
+      "setupId": "23C3wqH16rkKWE5KHppiJ3NRWaEiDC1NRPDUXKPQAgZpui8bQwxUCF6fiM8NoaSiAftk9nE4qEUYYYV672JXi5dk",
+      "negativeSimulations": [
+        {
+          "reason": "InvalidChunk",
+          "error": {
+            "InstructionError": [
+              0,
+              {
+                "Custom": 6012
+              }
+            ]
+          },
+          "units": 2963
+        },
+        {
+          "reason": "InvalidRecoveryProof",
+          "error": {
+            "InstructionError": [
+              1,
+              {
+                "Custom": 6010
+              }
+            ]
+          },
+          "units": 272841
+        }
+      ],
+      "refreshedAtSlot": 536985201
+    },
+    "retained": {
+      "schema": 1,
+      "network": "devnet",
+      "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "program": "8TBPZA3Fn7vyUtJHVKmPDBf4fh1vY8cXQwzNyeB4tGmn",
+      "sdk": "0.3.0-rc.6",
+      "profile": "classic SPL, delayed v4 recovery",
+      "evidenceSha256": "f4d130a0347f1d6bff80b0530ca05ce0eb4573c1c2a976f2e9ad2c12b9900774",
+      "intentIds": {
+        "enroll": "6496df8ed05e4f357b407d29a483c9ddb02e910373deeffc9eb8b21e54ba7890",
+        "lock": "7c8acdd088af024287205283adb4410bbab0d2ab660a627d2ff54111dd764f63",
+        "recover": "faba3ab349ee0a0bbfea49dff8a95ca5dc54750e1d1cef3fde800ee1593d4cbc"
+      },
+      "ids": {
+        "enroll": [
+          "3k7eb5dvq3NKa59fvR2X4gNZmXjHAQQg5xXsLmueCvTfpq3Uk6g969AGeGMca8TCLFMqrHUE3YGQ4XueA1hoGxRj"
+        ],
+        "lock": [
+          "2FCFktXVKgnf4eDuHRGDi5L2Z4BgNnbB5GD4j5wZDiWYFyMR65fA3KJoY53gxxn8GDPpB7BXUvtt3C3VFHU699C1",
+          "5SvQ3tANg4U3zQj4rZBv7f7nErGJkCntvEqSt1gZRCQDZt2QcU2rTQKsEPkeE1geJyA1vKyjwy934K7pnN9GbFAD",
+          "z1F9oBfxSDrNcnmy16gTsihDFQgMcvwNLhcGniepabZcVQFuLBp1SQcDxsh39KXyUnMSXZcjQpWoCJQwBJ9J5vs",
+          "4VufPruWUyppc8m8neQq9gtZ7MCMRE3Fnyt5Ds23JgbjUE4R8KcumFfGNySo19NiwzhoFCEsLhSKv1FH9EeTF7cS",
+          "5rzPPJ7vXs9dqScbfe3Tu1WEwmXCDy2FYXXipyqUY34SHn4jnbr1oLV6tVox7RSoEPERoPKeq3QLzvscZQE6W6t9",
+          "5jX5oM443AuxGx6ZxLt5xtadhErqEpi8hg7mbKKL4GqG22fS4Q6SVWKc6Fz3oHgnaeNuZi2wLn7JLP49fQZQXiFu",
+          "2pqCZct8UfYT4A9uXYv4cYvwefStZQB8YxBHZsg2ozttC95JWWggTzRkTNnvKHZtjLLPTRBQu87ceNHwyuGmBRc7",
+          "46waygn3mfwwPV6Zsv4NUcGkbk2qjU8746S42MMynwmP5LQ9Gk8CgnbzHzQk1uR394T3EYCq7ReQ9dWGTFM9uLSH"
+        ],
+        "recover": [
+          "WwMfY1yzuVcUVMsAntzhL5zopsCsMgA7jWfefaRpH4nHKJJ1mPCWKwiv2aaJsGatpYfcTDZRxxxXvkvFnGiAHvo",
+          "26ztzvtAuS2YCSdVV8oi2UBMCvNWE6kLwC8S7kbbdybEFNsDBxRnt7APQ2avnxhVW7R28rPzxbENVVg2qajTC1dC",
+          "2UEMH6DdzdNnYVnY4zHP1j6C6QXprZhgMwkKqycsutRCmwLqFVRrzGqn6npqArPMD5KN9VLZ1BKq8rUcmkxP48mS",
+          "49c8PJAHyftRUo381PYnMjteG9L3nZ9u1Q9aNdwvYbFpbmaCcfh84RJJQ4eCYP94h9hGY146kypC7xDiyyqEyy84",
+          "wR4zj8MkHqZH7gt223TCbW5HBnr4kXAHLCdZC2XSBL6CXKmgbUCPnh8Bwdo5hxtPG57wjnnfw4MyMzN29mJT7vM",
+          "3GVNdqUMrZREUbUoYa7UWTNZ2rd8HDq6B2ekZS6P9CE6TPqFzSrURejydzGzdxpRexwZvQe9gdS9wbodt2DWiqkB",
+          "3jLzT5EzwQEVAAHQQJVVUjPSCQaQvxLDg4bAyJeg6QjeUY15BGzsh2mWTu8F7EPBGjYAoUUVdA1ntCyH5kY8PXyV"
+        ]
+      },
+      "owner": "5bXKWjd2SVvZ9JBQ3gREF15S1AUVk8K68e42PMGWNX6h",
+      "relay": "J5hCvJYebSXApHneXXyXq2pxzANnizUedH4Ae9jUUKBp",
+      "destination": "HmrR7442CGRbwmLkdqpBB58Tfwq1nm6iKkxGKbTVw7Mp",
+      "frame": "EcmKhsruGkSFwgGC92YF5Kpiu1KzRFZVUwqyG71d3w1Q",
+      "mint": "88wutgJaGSSCamrqsGU2ofcqLjNZYw8KECsGN28HUPWD",
+      "token": "6ETPydaQartSCUsmN9ugSozo1GkMGjKL9d67Mcsr3HMX",
+      "rawAmount": "100",
+      "lamports": "1000000",
+      "lockSlot": 536984227,
+      "cutoff": "536984343",
+      "claimSlot": 536984438,
+      "originalInRecovery": false,
+      "claimSigners": [
+        "J5hCvJYebSXApHneXXyXq2pxzANnizUedH4Ae9jUUKBp",
+        "HmrR7442CGRbwmLkdqpBB58Tfwq1nm6iKkxGKbTVw7Mp"
+      ],
+      "keyHash": "14e512d4bebd99cc04094b190e9dc059350ac4873e42ef44b7a9c3ae71f42123",
+      "proof": "ML-DSA-44 lock and claim signatures verified against signed upload chunks",
+      "retained": true,
+      "cacheRefundLamports": 53415800,
+      "uploadRefundLamports": 9970400,
+      "fees": {
+        "enroll": 10000,
+        "lock": 50000,
+        "recover": 40000
+      },
+      "recoveryTransactions": 7,
+      "scope": "finalized RPC read, execution metadata trusted",
+      "deployment": {
+        "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+        "authority": "CQYrURTqHir88aEYYueKvd8iiEyz41nyrdAW6pYrSAi7",
+        "slot": 536343229,
+        "elf": "07651cb58a19a4d36e6a6a9e78ecc27eca2b86941b8e4911e867bc52058f192b"
+      },
+      "checkedSlot": 536984617,
+      "cacheAndUploadClosed": true,
+      "policy": "absent",
+      "setupId": "57KwNNhwsAhcdogwcCvMTSaCdnBPXQ38ycdrtwkWDk6ZfqxfjmRYtvWszGurhapqhEVqx7WzoLGeuYJcLxveEWrf",
+      "negativeSimulations": [
+        {
+          "reason": "InvalidChunk",
+          "error": {
+            "InstructionError": [
+              0,
+              {
+                "Custom": 6012
+              }
+            ]
+          },
+          "units": 2963
+        },
+        {
+          "reason": "InvalidRecoveryProof",
+          "error": {
+            "InstructionError": [
+              1,
+              {
+                "Custom": 6010
+              }
+            ]
+          },
+          "units": 273260
+        }
+      ],
+      "refreshedAtSlot": 536985288
+    }
+  },
+  "localValidator": {
+    "agave": "4.4.2",
+    "genesis": "FSNaLisB1cMVkcX8eC33FHhxHyosLe22QAjiZmwfPtY3",
+    "runs": {
+      "fresh": {
+        "claimSlot": 72,
+        "fees": {
+          "enroll": 10000,
+          "lock": 50000,
+          "recover": 50000
+        },
+        "recoveryTransactions": 8,
+        "negativeSimulations": [
+          {
+            "reason": "InvalidChunk",
+            "error": {
+              "InstructionError": [
+                0,
+                {
+                  "Custom": 6012
+                }
+              ]
+            },
+            "units": 2963
+          },
+          {
+            "reason": "InvalidRecoveryProof",
+            "error": {
+              "InstructionError": [
+                1,
+                {
+                  "Custom": 6010
+                }
+              ]
+            },
+            "units": 271487
+          }
+        ],
+        "cacheAndUploadClosed": true,
+        "evidenceSha256": "1f3bbbf4e52854323cd3867df9ae97b31dc569fb69a62ca59a37c1ddff20d724"
+      },
+      "retained": {
+        "claimSlot": 81,
+        "fees": {
+          "enroll": 10000,
+          "lock": 50000,
+          "recover": 40000
+        },
+        "recoveryTransactions": 7,
+        "negativeSimulations": [
+          {
+            "reason": "InvalidChunk",
+            "error": {
+              "InstructionError": [
+                0,
+                {
+                  "Custom": 6012
+                }
+              ]
+            },
+            "units": 2963
+          },
+          {
+            "reason": "InvalidRecoveryProof",
+            "error": {
+              "InstructionError": [
+                1,
+                {
+                  "Custom": 6010
+                }
+              ]
+            },
+            "units": 273120
+          }
+        ],
+        "cacheAndUploadClosed": true,
+        "evidenceSha256": "dd80977e0ce9c432b38a42ca642836cfc9e9392595f4af195212e79267eaec3d"
+      }
+    }
+  }
+}

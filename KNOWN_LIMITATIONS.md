@@ -12,7 +12,7 @@
 - M4 migrates compatible policy versions within one live managed vault. It rejects new rights, budget changes, changed executable behavior and layout changes. Governance approvals and obligations are simulated by a trusted host. Replay protection is scoped to that instance. Each CLI invocation starts fresh.
 - [M5](spec/qir-wasm.md) admits a bounded QIR subset and locally reproducible Wasm only. Guarded bundles depend on the exact host executable. The interpreter and Wasm backend share the policy and transaction host. Passing comparisons cover the tested inputs and can miss shared defects. Engine fuel is version-specific.
 - [M6](spec/solana.md) emits only a restricted native Solana vault for localnet. The profile fixes three signer domains, one mint and one transfer pair. Policy changes, closure, recovery, Token-2022 and external DeFi programs are unsupported. Expiry can strand assets. Use only disposable local tokens.
-- Managed migration stays host-side. There is no Q-Day integration, post-quantum signer adapter or public network evidence.
+- [M7](spec/qday.md) supports sponsored, delayed v4 Q-Day recovery on one classic SPL account. Guardian operations are inspection-only. Token-2022, browser signing, hardware custody, durable restart, production governance and mainnet remain outside this profile. RPC execution metadata and finality require trust. Devnet history can expire.
 - No coverage-guided fuzz campaign, performance benchmark or independent security audit has been completed.
 - Local validation initially runs on Windows MSVC. CI exercises Linux and Windows; outcomes are visible in GitHub Actions.
 

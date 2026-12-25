@@ -1,0 +1,17 @@
+{
+  "name": "@qorva/qday-adapter",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "author": "0xFree",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "node --test test.mjs",
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "@qdayguy/q-day-continuity": "0.3.0-rc.6"
+  }
+}

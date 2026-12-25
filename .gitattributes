@@ -2,3 +2,6 @@
 crates/qorva/src/solana/* text eol=lf
 examples/*.qorva text eol=lf
 examples/*.json text eol=lf
+adapters/qday/*.mjs text eol=lf
+adapters/qday/*.py text eol=lf
+adapters/qday/fixtures/*.json -text

@@ -16,4 +16,6 @@ The [M5 backend](qir-wasm.md) adds the QIR and Wasm validators, encoder, Wasmtim
 
 [M6](solana.md) trusts the operator to authenticate domain keys, beneficiary, asset mapping and loader configuration. It also trusts the SBF toolchain, validator, RPC, system and classic token programs. The harness runs top-level transactions against a disposable ledger. A signed approval authorizes the whole transaction message. Failed transactions may still charge fees. Distinct public keys cannot establish independent human control. No quantum resistance, production custody, authenticated remote RPC or public cluster finality is claimed.
 
+[M7](qday.md) trusts the host, pinned SDK, Node crypto implementation, deployment authority, validator and RPC. The adapter checks transaction signatures and ML-DSA-44 proofs against an admitted intent. Execution metadata, cluster identity and finality depend on RPC. The live deployment can change after inspection. Key custody, operator identity and reliable resumption after a process crash remain external responsibilities.
+
 Current assurance consists of executable tests and specified behavior. Formal soundness, completeness, sandbox escape resistance, production hardening and independent review are outstanding.

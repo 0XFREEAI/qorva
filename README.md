@@ -6,6 +6,29 @@
 
 By **0xFree**. Research preview `0.1.0-dev`.
 
+## Verify a recovery on Solana devnet
+
+Two vaults each locked **0.001 devnet SOL and 100 classic SPL units**. After the cutoff, the relay and a new destination signed the final claim. The original owner signed none of the recovery transactions. QORVA's [Node adapter](adapters/qday) reconstructs both ML-DSA-44 proofs from signed uploads and checks every transaction against the intended vault.
+
+| Preparation | Lock | Claim | Recovery transactions | Recovery fees |
+| --- | --- | --- | ---: | ---: |
+| Fresh | [536984068](https://explorer.solana.com/tx/5nXjfnGFVTQRw9rYyr9ZDiPRDSt5zYTz2pckojXLjJUF5d5TSdVjPw878ehKUG1DzQ3CEdzPHRWRjkFej62CJpdB?cluster=devnet) | [536984315](https://explorer.solana.com/tx/5NPrLiJ4SFqS65teQNhZyfiaeAPGmPJ53H9dFSSErxavfayF1pZaeCW1Vb6UXvcFtzAUe1EyKhb2dGkDdWqc8YhF?cluster=devnet) | 8 | 50,000 lamports |
+| Retained | [536984227](https://explorer.solana.com/tx/46waygn3mfwwPV6Zsv4NUcGkbk2qjU8746S42MMynwmP5LQ9Gk8CgnbzHzQk1uR394T3EYCq7ReQ9dWGTFM9uLSH?cluster=devnet) | [536984438](https://explorer.solana.com/tx/3jLzT5EzwQEVAAHQQJVVUjPSCQaQvxLDg4bAyJeg6QjeUY15BGzsh2mWTu8F7EPBGjYAoUUVdA1ntCyH5kY8PXyV?cluster=devnet) | 7 | 40,000 lamports |
+
+The retained cache saved one preparation transaction and 10,000 lamports in this run. Both paths verified the claim and refunded temporary account rent. The comparison covers recovery only, with zero priority fees.
+
+Replay the [33 signed transactions](docs/evidence/m7-devnet.json) offline with Node 26.1.0. No wallet is needed.
+
+```sh
+cd adapters/qday
+npm ci --ignore-scripts
+npm test
+node verify.mjs fixtures/fresh.json
+node verify.mjs fixtures/retained.json
+```
+
+Add `--refresh` to either verifier command to compare with finalized devnet records and current state. [See verification scope, trust assumptions and reproduction steps](spec/qday.md).
+
 ## Generate a native Solana vault
 
 QORVA now compiles a restricted guarded program from validated QIR to inspectable Rust. The generated vault checks signer domains, account ownership, the PDA, mint, policy version, budget, expiry and replay nonce before a classic SPL Token transfer.
@@ -149,7 +172,7 @@ Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Win
 
 Milestones 0–6 cover the core language, interpreted and Wasm simulations, and a restricted Solana localnet backend. The generated vault uses on-chain state and ordinary transaction signatures. Policy migration remains an in-memory host feature.
 
-[Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) is the planned M7 integration. No Q-Day SDK calls, post-quantum transaction admission or public network deployment are included.
+M7 uses the existing [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) devnet program through a separate host adapter. ML-DSA-44 authorizes the vault operation. Solana transaction signing remains Ed25519. The M6 program stays on localnet.
 
 See [status](STATUS.md), [roadmap](ROADMAP.md), [limitations](KNOWN_LIMITATIONS.md), the [engineering contract](docs/master-engineering-prompt.md) and [language specification](spec/grammar.md).
 

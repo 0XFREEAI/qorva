@@ -54,6 +54,12 @@ The [localnet report](docs/evidence/m6-localnet.json) records 95 confirmed trans
 
 Local Windows builds passed 92 Rust tests each in debug and release, workspace checks, strict Clippy, formatting and CLI conformance. Localnet execution is a separate Linux gate.
 
+## M7 — Implemented for delayed Q-Day v4 recovery
+
+The [host integration](spec/qday.md) pins the SDK, program deployment and vault profile. It executed fresh and retained preparation on a temporary Agave validator and public Solana devnet. The [devnet report](docs/evidence/m7-devnet.json) records 33 finalized workflow transactions across two vaults, two additional setup IDs and four unsigned negative simulations. Both vaults recovered after the cutoff with the original owner absent. The relay received the temporary rent refunds.
+
+The suite covers signed upload reconstruction, proof verification, plan mutation, signer behavior, cache and refund binding, stale state, expiry and receipt reconciliation. Offline replay runs in CI. Live checks used disposable Node signers. Phantom, Solflare and hardware signing remain untested in this adapter.
+
 ## Next gate
 
-M7 begins with versioned, read-only Q-Day integration evidence. Public network tests require separate authorization. See [known limitations](KNOWN_LIMITATIONS.md).
+M8 covers durable agent budgets, reservations and settlement across crashes. See [known limitations](KNOWN_LIMITATIONS.md).

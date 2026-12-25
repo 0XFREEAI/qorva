@@ -2,6 +2,8 @@
 
 ## 0.1.0-dev
 
+M7 adds a [Q-Day host adapter](spec/qday.md) with exact SDK and deployment pins, plan validation, interrupted upload recovery, ML-DSA-44 proof checks, finalized devnet receipts and offline replay. The [two recorded runs](docs/evidence/m7-devnet.json) cover fresh and retained preparation.
+
 M6 adds a restricted Solana Rust generator, deployment-bound manifest, native account runtime, classic SPL Token transfers and a two-program local validator harness. The CLI accepts `build --target solana` with a policy and public deployment map. The [recorded transactions](docs/evidence/m6-localnet.json) cover positive and negative cases.
 
 M5 adds typed QIR, independent structural validation, canonical artifact binding, WebAssembly emission, Wasmtime execution and differential comparison with the reference interpreter. The CLI adds `build`, `validate`, `run-wasm` and `differential`. The target profile supports scalar programs, simulated transfers and reviewed guarded vaults.
@@ -14,4 +16,4 @@ M2 adds the simulated vault, scoped grants, ownership and effect checks, result 
 
 Initial M0/M1 research implementation. Adds the single-module R0 grammar, checked integer and Boolean functions, lexical variables, bounded loops, branch expressions, recursion rejection, a reference interpreter, CLI diagnostics and conformance tests.
 
-Solana is the first local blockchain backend. Q-Day integration is planned separately. No package or production release is published by this checkpoint.
+Solana is the first local blockchain backend. No package or production release is published by this checkpoint.

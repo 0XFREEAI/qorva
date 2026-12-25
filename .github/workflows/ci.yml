@@ -25,3 +25,25 @@ jobs:
       - run: cargo build --release --locked --bin qorva
       - run: cargo test --release --workspace --locked
       - run: python tools/check_cli.py
+  qday:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: adapters/qday
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26.1.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          for file in *.mjs; do node --check "$file"; done
+          python3 -m py_compile localnet.py
+      - run: npm test
+      - name: Replay signed devnet evidence offline
+        run: |
+          node verify.mjs fixtures/fresh.json
+          node verify.mjs fixtures/retained.json
