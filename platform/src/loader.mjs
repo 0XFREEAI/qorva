@@ -1,0 +1,353 @@
+import {
+  AccountRole,
+  getBase64Decoder,
+  getBase64Encoder,
+  getBase58Decoder,
+  createTransactionMessage,
+  setTransactionMessageFeePayer,
+  setTransactionMessageLifetimeUsingBlockhash,
+  appendTransactionMessageInstructions,
+  compileTransaction,
+  getTransactionEncoder,
+  pipe,
+} from "@solana/kit";
+import {
+  getCreateAccountWithSeedInstructionDataEncoder,
+  SYSTEM_PROGRAM_ADDRESS as system,
+} from "@solana-program/system";
+import { check, equal, loader, keyBytes } from "./link.mjs";
+const devnet = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const to64 = (b) => getBase64Decoder().decode(b);
+const from64 = (b) => getBase64Encoder().encode(b);
+let seq = 0;
+export async function rpc(method, ...params) {
+  for (let i = 0; i < 4; i++) {
+    const id = ++seq;
+    const res = await fetch("https://api.devnet.solana.com", {
+      method: "POST",
+      redirect: "error",
+      credentials: "omit",
+      signal: AbortSignal.timeout(25000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+    });
+    if (res.status === 429) {
+      await wait(1500 * 2 ** i);
+      continue;
+    }
+    check(res.ok, "Solana RPC returned " + res.status);
+    const body = await res.json();
+    check(
+      body.id === id && !body.error && body.result !== undefined,
+      body.error?.message || "Invalid RPC response.",
+    );
+    return body.result;
+  }
+  throw Error("Public devnet RPC rate limit reached. Retry later.");
+}
+async function network() {
+  check(
+    (await rpc("getGenesisHash")) === devnet,
+    "Wrong network. Only Solana devnet is supported.",
+  );
+}
+const {
+  READONLY: R,
+  WRITABLE: W,
+  WRITABLE_SIGNER: P,
+  READONLY_SIGNER: S,
+} = AccountRole;
+const meta = (address, role = R) => ({ address, role });
+const ix = (accounts, data) => ({ accounts, data, programAddress: loader });
+function create(d, prefix, account, amount, space) {
+  const data = getCreateAccountWithSeedInstructionDataEncoder().encode({
+    base: d.payer,
+    seed: prefix + d.seed,
+    amount,
+    space,
+    programAddress: loader,
+  });
+  return {
+    programAddress: system,
+    accounts: [meta(d.payer, P), meta(account, W), meta(d.payer, S)],
+    data,
+  };
+}
+function start(d) {
+  return [
+    create(d, "b", d.buffer, d.bufferRent, 37 + d.elf.length),
+    ix([meta(d.buffer, W), meta(d.payer)], new Uint8Array(4)),
+  ];
+}
+function write(d, offset, bytes) {
+  const data = new Uint8Array(16 + bytes.length),
+    view = new DataView(data.buffer);
+  view.setUint32(0, 1, true);
+  view.setUint32(4, offset, true);
+  view.setBigUint64(8, BigInt(bytes.length), true);
+  data.set(bytes, 16);
+  return [ix([meta(d.buffer, W), meta(d.payer, S)], data)];
+}
+function deploy(d) {
+  const data = new Uint8Array(12);
+  data[0] = 2;
+  new DataView(data.buffer).setBigUint64(4, BigInt(d.elf.length), true);
+  return [
+    create(d, "p", d.program, d.programRent, 36),
+    ix(
+      [
+        meta(d.payer, P),
+        meta(d.programData, W),
+        meta(d.program, W),
+        meta(d.buffer, W),
+        meta("SysvarRent111111111111111111111111111111111"),
+        meta("SysvarC1ock11111111111111111111111111111111"),
+        meta(system),
+        meta(d.payer, S),
+      ],
+      data,
+    ),
+  ];
+}
+export function packet(payer, instructions, lifetime) {
+  const message = pipe(
+    createTransactionMessage({ version: "legacy" }),
+    (m) => setTransactionMessageFeePayer(payer, m),
+    (m) => setTransactionMessageLifetimeUsingBlockhash(lifetime, m),
+    (m) => appendTransactionMessageInstructions(instructions, m),
+  );
+  const bytes = getTransactionEncoder().encode(compileTransaction(message));
+  check(
+    bytes.length <= 1232 && bytes[0] === 1,
+    "Unexpected transaction size or signer count.",
+  );
+  return bytes;
+}
+export async function validate(payer, unsigned, signed) {
+  check(
+    signed instanceof Uint8Array &&
+      signed[0] === 1 &&
+      equal(signed.subarray(65), unsigned.subarray(65)),
+    "Wallet changed the deployment message.",
+  );
+  const key = await crypto.subtle.importKey(
+    "raw",
+    keyBytes(payer),
+    "Ed25519",
+    false,
+    ["verify"],
+  );
+  check(
+    await crypto.subtle.verify(
+      "Ed25519",
+      key,
+      signed.slice(1, 65),
+      unsigned.slice(65),
+    ),
+    "Wrong wallet signature.",
+  );
+  return getBase58Decoder().decode(signed.slice(1, 65));
+}
+function account(a, tag, size, executable = false) {
+  check(
+    a?.owner === loader &&
+      a.executable === executable &&
+      a.data[1] === "base64",
+    "Unexpected loader account.",
+  );
+  const bytes = from64(a.data[0]);
+  check(
+    bytes.length === size &&
+      new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true) === tag,
+    "Wrong loader account layout.",
+  );
+  return bytes;
+}
+export function inspect(d, [program, data, buffer]) {
+  if (program) {
+    const p = account(program, 2, 36, true),
+      pd = account(data, 3, d.elf.length + 45);
+    check(
+      !buffer &&
+        equal(p.slice(4), keyBytes(d.programData)) &&
+        pd[12] === 1 &&
+        equal(pd.slice(13, 45), keyBytes(d.payer)) &&
+        equal(pd.slice(45), d.elf),
+      "Program bytes, authority or buffer closure mismatch.",
+    );
+    return {
+      slot: Number(
+        new DataView(pd.buffer, pd.byteOffset).getBigUint64(4, true),
+      ),
+    };
+  }
+  check(!data, "ProgramData already exists.");
+  if (!buffer) return {};
+  const b = account(buffer, 1, 37 + d.elf.length);
+  check(
+    b[4] === 1 && equal(b.slice(5, 37), keyBytes(d.payer)),
+    "Wrong upload authority.",
+  );
+  return { uploaded: b.slice(37) };
+}
+async function state(d, commitment = "confirmed") {
+  return inspect(
+    d,
+    (
+      await rpc("getMultipleAccounts", [d.program, d.programData, d.buffer], {
+        encoding: "base64",
+        commitment,
+      })
+    ).value,
+  );
+}
+export function missing(d, uploaded) {
+  const writes = [];
+  for (let offset = 0; offset < d.elf.length; offset += 960) {
+    const part = d.elf.slice(offset, offset + 960);
+    if (!uploaded || !equal(part, uploaded.slice(offset, offset + part.length)))
+      writes.push(write(d, offset, part));
+  }
+  return writes;
+}
+export async function prepare(d) {
+  await network();
+  const { slot, uploaded } = await state(d);
+  if (slot) {
+    const final = await state(d, "finalized");
+    check(
+      final.slot === slot,
+      "Program exists but finality is pending. Check again in a few seconds.",
+    );
+    return { ...d, slot };
+  }
+  const rent = (space) => rpc("getMinimumBalanceForRentExemption", space);
+  const [bufferRent, programRent, dataRent, balance] = await Promise.all([
+    rent(37 + d.elf.length),
+    rent(36),
+    rent(45 + d.elf.length),
+    rpc("getBalance", d.payer, { commitment: "confirmed" }),
+  ]);
+  const cost = programRent + dataRent - (uploaded ? bufferRent : 0);
+  check(
+    [bufferRent, programRent, dataRent, cost, balance.value].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    ) &&
+      bufferRent > 0 &&
+      bufferRent <= dataRent &&
+      programRent + dataRent <= 600000000 &&
+      programRent <= 1200000,
+    "Unexpected devnet rent. Deployment paused.",
+  );
+  const count = missing(d, uploaded).length + (uploaded ? 1 : 2);
+  return {
+    ...d,
+    bufferRent,
+    programRent,
+    balance: balance.value,
+    cost,
+    count,
+    resume: !!uploaded,
+  };
+}
+async function confirm(ids, lifetime) {
+  for (let i = 0; i < 65; i++) {
+    await wait(650);
+    const { value } = await rpc("getSignatureStatuses", ids);
+    check(
+      value.length === ids.length && !value.some((s) => s?.err),
+      "Solana rejected a transaction. Reopen deployment to check progress.",
+    );
+    if (
+      value.every((s) =>
+        ["confirmed", "finalized"].includes(s?.confirmationStatus),
+      )
+    )
+      return;
+    if (i % 5 === 4)
+      check(
+        (await rpc("getBlockHeight", { commitment: "confirmed" })) <
+          lifetime.lastValidBlockHeight,
+        "Blockhash expired. Resume the upload.",
+      );
+  }
+  throw Error("Confirmation timed out. Check the buffer before retrying.");
+}
+export async function publish(d, wallet, status) {
+  await network();
+  let done = 0;
+  async function send(groups, label) {
+    wallet.check();
+    const { value: lifetime } = await rpc("getLatestBlockhash", {
+      commitment: "confirmed",
+    });
+    const unsigned = groups.map((g) => packet(d.payer, g, lifetime));
+    status(
+      "Approve " +
+        label +
+        " in " +
+        wallet.name +
+        " · " +
+        unsigned.length +
+        " transaction" +
+        (unsigned.length === 1 ? "" : "s"),
+      done,
+      d.count,
+    );
+    const output = await wallet.sign(unsigned.map((b) => b.slice()));
+    check(output.length === unsigned.length, "Incomplete wallet response.");
+    const signed = output.map((s) => new Uint8Array(s.signedTransaction));
+    const ids = await Promise.all(
+      signed.map((b, i) => validate(d.payer, unsigned[i], b)),
+    );
+    check(
+      (await rpc("getBlockHeight", { commitment: "confirmed" })) + 10 <
+        lifetime.lastValidBlockHeight,
+      "Approval expired. Reopen deployment to resume.",
+    );
+    for (let i = 0; i < signed.length; i += 5) {
+      const batch = ids.slice(i, i + 5);
+      status(label + " · confirming on devnet", done, d.count);
+      for (const [j, id] of batch.entries()) {
+        wallet.check();
+        const sig = await rpc("sendTransaction", to64(signed[i + j]), {
+          encoding: "base64",
+          preflightCommitment: "confirmed",
+          maxRetries: 4,
+        });
+        check(sig === id, "Unexpected transaction signature from RPC.");
+        if (j + 1 < batch.length) await wait(460);
+      }
+      await confirm(batch, lifetime);
+      done += batch.length;
+    }
+    return ids[0];
+  }
+  let { uploaded, slot } = await state(d);
+  if (!slot) {
+    check(!!uploaded === d.resume, "Buffer status changed. Review again.");
+    if (!uploaded) await send([start(d)], "Create upload buffer");
+    const writes = missing(d, uploaded);
+    check(
+      writes.length + (uploaded ? 1 : 2) === d.count,
+      "Upload changed. Review fees again.",
+    );
+    const limit = wallet.batch;
+    for (let i = 0; i < writes.length; i += limit)
+      await send(writes.slice(i, i + limit), "Upload program");
+    const staged = await state(d);
+    check(
+      staged.uploaded && equal(staged.uploaded, d.elf),
+      "Incomplete buffer. Resume to upload remaining bytes.",
+    );
+    d.signature = await send([deploy(d)], "Deploy program");
+  }
+  status("Verifying finalized program and upgrade authority", d.count, d.count);
+  for (let i = 0; i < 40; i++) {
+    const final = await state(d, "finalized");
+    if (final.slot) return { ...d, slot: final.slot };
+    await wait(1500);
+  }
+  throw Error("Finality pending. Reopen the same build to verify.");
+}

@@ -18,6 +18,7 @@ with sync_playwright() as driver:
         expect(output).to_contain_text("Transferred 25")
         expect(page.locator("#count")).to_have_text("8/8")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.evaluate("document.fonts.ready")
         findings = page.evaluate("""async () => (await axe.run({
           runOnly:['wcag2a','wcag2aa','wcag21aa']
         })).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
@@ -69,7 +70,9 @@ with sync_playwright() as driver:
             page.click("#content button")
             expect(output).to_contain_text("Transferred 20")
         page.click("#deploy")
-        expect(page.locator("#dialogTitle")).to_have_text("Connect the local signer")
+        expect(page.locator("#dialogTitle")).to_have_text("Connect wallet")
+        expect(page.locator("#content")).to_contain_text("Phantom")
+        expect(page.locator("#content")).to_contain_text("Solflare")
         expect(page.locator("#content a").first).to_have_attribute("target","_blank")
         page.keyboard.press("Escape")
         page.click("#open")

@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#080b0d" />
     <meta
       name="description"
-      content="Write, run and verify QORVA smart contracts in the browser. Simulate Solana vault payments, inspect approval rules and deploy to devnet with a local signer."
+      content="Write, run and verify QORVA smart contracts in the browser. Simulate Solana vault payments, inspect approval rules and deploy to devnet with Phantom or Solflare."
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.devnet.solana.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>QORVA — Solana developer platform</title>
     <meta property="og:title" content="QORVA — Solana developer platform" />
@@ -58,6 +58,7 @@
               /></svg
             ><span>GitHub</span></a
           >
+          <button id="wallet" class="btn compact secondary">Connect wallet</button>
           <a class="btn compact" href="#ide" id="open"
             >Open IDE <i data-icon="ArrowUpRight"></i
           ></a>
@@ -218,8 +219,7 @@
         </div>
         <div class="note">
           <span
-            ><i data-icon="LockKeyhole"></i> Code stays in this browser until
-            you choose local deployment.</span
+            ><i data-icon="LockKeyhole"></i> Source stays in your browser. Wallet signing is devnet only.</span
           ><a href="#security"
             >View security dashboard <i data-icon="ArrowRight"></i
           ></a>
@@ -278,8 +278,7 @@
             <i data-icon="Rocket"></i>
             <h3>Deploy to devnet</h3>
             <p>
-              Run the local signer with a disposable devnet wallet. Review the
-              compiled program, rent and authority before deploying.
+              Connect Phantom or Solflare. Review the public accounts, program hash and rent, then approve the transaction batches.
             </p>
             <a
               href="https://github.com/0XFREEAI/qorva/blob/main/platform/README.md"
@@ -291,7 +290,7 @@
         </div>
         <p class="fine">
           Guarded vault example ·
-          <a class="proof" href="https://explorer.solana.com/tx/5kQWSybKEUWz3q9mJ2EQ6rMUwcGELMXWjawmZ2ydCdcCkUHe5dD99kuUGAtaJ7ZYPib5qK6BrAw9UFeZmLL1izgj?cluster=devnet" target="_blank" rel="noopener">View devnet deployment at slot 537023519 ↗</a>
+          <a class="proof" href="https://explorer.solana.com/tx/2ztbQAMb3Mhz1DqRjFZv98SZoKMzHAZ3zeHNV4j3ZUNLjqHzP5SN1jZgog75dMcSD8Jjon22gNT33Q6D5gffEcdG?cluster=devnet" target="_blank" rel="noopener">View devnet deployment at slot 537031554 ↗</a>
         </p>
       </section>
     </main>

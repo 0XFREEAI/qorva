@@ -4,6 +4,7 @@ const out = "site";
 await mkdir(out, { recursive: true });
 const copy = (path, name) => copyFile(path, out + "/" + name);
 await Promise.all([
+  copy("sbf/vault.bin", "vault.bin"),
   copy("preview.png", "preview.png"),
   copy("src/index.html", "index.html"),
   copy("src/mark.svg", "mark.svg"),

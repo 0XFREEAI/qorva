@@ -2,11 +2,13 @@
 
 [Open the IDE](https://0xfreeai.github.io/qorva/#ide) · [Playground](https://0xfreeai.github.io/qorva/#playground) · [Security dashboard](https://0xfreeai.github.io/qorva/#security)
 
-The static site runs the Rust parser, type checker, interpreter, finite policy verifier, QIR validator and Solana source generator in a dedicated browser worker. A separate local service compiles a fresh program with the Solana SBF toolchain. GitHub Pages never holds a payer or receives deployment requests.
+The static site runs the Rust parser, type checker, interpreter, finite policy verifier, QIR validator and Solana source generator in a dedicated browser worker. The browser links a parameterized Solana program and requests devnet signatures directly from Phantom or Solflare through Wallet Standard. You can deploy without a CLI, local signing service or key file.
 
 ## Deployment evidence
 
-The [guarded example](../examples/guarded.qorva) was published to [Solana devnet](https://explorer.solana.com/address/2VS7D1chPrYigo1qumHL62PcteyBwJbAzzWqq6AmsvS8?cluster=devnet) at [slot 537023519](https://explorer.solana.com/tx/5kQWSybKEUWz3q9mJ2EQ6rMUwcGELMXWjawmZ2ydCdcCkUHe5dD99kuUGAtaJ7ZYPib5qK6BrAw9UFeZmLL1izgj?cluster=devnet). The first CLI upload was interrupted by RPC limits. The IDE resumed the original buffer and verified all 79,816 program bytes and the upgrade authority after finalization. Buffer closure was checked separately. The [public receipt](devnet.json) records the initial and remaining test balance. The difference includes locked rent and fees across the attempts.
+The [guarded example](../examples/guarded.qorva) was published directly from Chrome to [Solana devnet](https://explorer.solana.com/address/3pH9uW3B3kuxiNdJjZgVNwQL3TZkJBSd2bd1RPqZiVw2?cluster=devnet) at [slot 537031554](https://explorer.solana.com/tx/2ztbQAMb3Mhz1DqRjFZv98SZoKMzHAZ3zeHNV4j3ZUNLjqHzP5SN1jZgog75dMcSD8Jjon22gNT33Q6D5gffEcdG?cluster=devnet). The disposable test wallet signed 88 transactions using Web Crypto. Rent was 0.211337975 devnet SOL and fees were 0.00044 SOL. The [browser receipt](browser-devnet.json) includes the public mapping and linked image digest. The [older CLI receipt](devnet.json) is historical.
+
+The test wallet implemented the same Wallet Standard interface used by the site. This run does not certify signing behavior in either vendor's extension.
 
 Run `python3 platform/verify_devnet.py` for a read-only check against the recorded addresses and digest. This requires a trusted devnet RPC view. There is no on-chain claim that the example was independently audited. No live token accounts were initialized.
 
@@ -30,7 +32,6 @@ python3 platform/compiler/build.py
 npm ci --ignore-scripts --prefix platform
 npm run build --prefix platform
 npm test --prefix platform
-python3 platform/tests/test_signer.py
 python3 -m http.server 8738 --bind 127.0.0.1 --directory platform/site
 ```
 
@@ -44,36 +45,31 @@ playwright install chromium
 python3 platform/tests/browser.py
 ```
 
-## One-click deployment after local setup
+## Deploy from the browser
 
-**Devnet research only.** This publishes a new upgradeable program. Simulation balances are fictional. The deployment does not initialize a vault, create a mint, move SPL tokens, or establish independent custody. Program IDs, role keys, the mint and token account addresses are fresh disposable test identities. The local test payer is the upgrade authority. Preserve it if you want to reclaim rent.
+1. Open the [IDE](https://0xfreeai.github.io/qorva/#ide) in a browser with Phantom or Solflare. Use a dedicated devnet account. Click **Connect wallet** and choose the extension. The wallet stays in control of each signature.
+2. Run the guarded vault with a quorum. Choose **Deploy to devnet**. Check the account, program ID, hash, balance and estimated rent and fees. The payer also becomes upgrade and refund authority.
+3. The default addresses are a public fixture for demonstrating program publication. To use the program later, replace them under **Public accounts & build details** with your own distinct public keys and mint decimals. Choose **Review new mapping** and save the mapping with your project. The owner, guardian and backup are separate signers. The browser cannot verify that you control those keys.
+4. Select **Deploy to devnet** once and approve the wallet prompts. Keep the tab open. A fresh upload uses multiple approvals for buffer creation, batches of up to 20 writes and final deployment. Your wallet may impose smaller batches. Denying a request stops the flow. Previously confirmed rent and fees still apply.
+5. Save the verified receipt and inspect the program on Explorer. This publishes an upgradeable program only. Vault initialization, funding, token transfers and retirement are separate operations. This research preview is for devnet only.
 
-1. Use a private Linux or WSL account with a disposable **devnet-only** Solana CLI keypair funded with sufficient test SOL. The CLI keypair must already exist. Never enter a private key in the web page.
-2. Install the [pinned Solana toolchain](../spec/solana.md) and follow the [offline SBF cache preparation](../docs/preview.md#rebuild-the-release-artifacts). Build the web assets above and the native CLI below. The signer uses a loopback port and never enables CORS. Run it on a trusted machine with no untrusted local users or processes.
-3. Launch the signer from the repository root. Replace the keypair path with your disposable file.
+**Interrupted upload** — Reopen the exact project with the same account, mapping and runtime version. The browser derives the same program and buffer addresses, compares the on-chain buffer with the linked bytes and offers only missing writes. Reopening an already deployed build verifies it without signing. A changed build or wallet derives a different address. Keep the original mapping and wallet until completion. If an upload is abandoned, the wallet remains buffer authority and rent stays in that buffer until it is closed or consumed.
+
+## What gets deployed
+
+The Rust worker validates QIR and the Solana subset, checks every signer mask and requires every allowed mask to yield the same transfer amount and return value. The browser profile supports one static classic SPL Token payment with the example voter domains. Other programs can still run in the playground when the interpreter accepts them.
+
+[Build script](sbf/build.py) compiles the shared vault runtime with a fixed payment plan and a 410-byte read-only data region. To regenerate the template run `python3 platform/sbf/build.py` using cargo-build-sbf 4.5.0 and platform tools v1.57. Compare both output files with the checked-in versions. The [linker](src/link.mjs) verifies the template digest and placeholder, then fills only that region. It binds the program, payer, public roles, policy parameters, signer truth table, payment, result and a digest covering the compiler outputs. The Rust tab shows the native reference target. Browser publication uses the specialized runtime with refund support.
+
+The [loader](src/loader.mjs) checks devnet genesis, derives addresses with the connected wallet as base, verifies every returned message and signature, confirms the uploaded bytes and checks finalized ProgramData, authority and buffer closure. Receipts rely on the RPC view. These controls assume a trusted application bundle, wallet and browser.
+
+## Validator integration tests
+
+Start a fresh disposable Solana test validator on loopback RPC port 18899 alongside the static server above. Install solders and Playwright in the test environment. Run each command from the repository root.
 
 ```sh
-cargo build --release --locked --bin qorva
-python3 -m venv /tmp/qorva-signer
-source /tmp/qorva-signer/bin/activate
-pip install solders==0.29.0
-python3 platform/serve.py --devnet-payer ~/.config/solana/devnet.json --allow-one-deploy
+python3 platform/tests/wallet_validator.py Phantom
+python3 platform/tests/wallet_validator.py Solflare
 ```
 
-4. Visit [the local IDE](http://127.0.0.1:8742/#ide). Alternatively, choose **Deploy to devnet** on the hosted site to open a local project transfer. This places source and policy in the local URL fragment. Avoid sensitive data. Review the imported project. A downloaded project can also be imported from the toolbar.
-5. Run a guarded program with quorum and a passing policy. Choose **Deploy to devnet** to prepare a fresh build. Review the program, payer, ELF hash, rent and balance. **Deploy to devnet** in the confirmation window authorizes one submission. No additional signing prompts appear. The service independently checks the cluster genesis, source, policy, QIR digest, role mapping, signer, program ID and final loader account. It requires finalized bytes and upgrade authority to match before reporting success.
-6. Stop the service with Ctrl+C. Build directories under `~/.local/share/qorva/devnet/projects/` contain private test keys. Keep these outside Git and web roots. Only share reviewed public receipts. Do not reuse those keys for real assets.
-
-## If a deployment is interrupted
-
-An upload may consume fees and leave rent in a buffer. A timeout or an RPC quota error does not establish failure. Look up the same program ID on devnet. Check the exact local build folder printed by the signer and compare the program, buffer address and payer before taking further action. The signer refuses another submission after an ambiguous result. Avoid starting a new deployment until the existing one has been reconciled.
-
-If only part of the buffer was written, stop the server and confirm the original CLI exited. Verify the program is still absent and the payer controls the buffer. Restart the signer with the additional option `--resume PROJECT_ID APPROVED_ELF_SHA256`. Use the 24-character directory name printed by the signer and the ELF hash shown during the original review. Import the exact original source and policy. Verify the addresses and select **Resume deployment**. Keep the original directory because the resumed keys refer back to it.
-
-The signer uses solders to create a loader-v3 buffer and submit 900-byte writes in groups of up to five. It checks transaction signatures and confirmations and skips matching bytes on resume. Once every finalized buffer byte matches, the Solana CLI deploys from that buffer. RPC quotas can still interrupt uploads. Allow several minutes for large programs.
-
-To exercise a complete fresh upload offline, use the same environment and run `python3 platform/tests/validator.py target/release/qorva`. This test runs a temporary local validator with disposable keys and checks account bytes, authority, buffer closure and duplicate submission rejection. It has no public RPC option.
-
-## Publishing
-
-[The Pages workflow](../.github/workflows/platform.yml) builds on a clean runner, tests the static app, then publishes only `platform/site` from main. The signer and key files are never packaged. The separate native [research preview](../docs/preview.md) remains bound to its recorded fixtures.
+The harness registers a Wallet Standard test double, routes devnet requests to loopback in that test context and substitutes the expected genesis response there. It exercises disconnect, declined signatures, interrupted uploads and resumption, then runs the [native vault cases](../tools/solana/localnet.py) against the deployed program. Test signing code is excluded from the site bundle.

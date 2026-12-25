@@ -17,6 +17,9 @@
     "@fontsource-variable/geist": "6.0.0",
     "@fontsource/ibm-plex-mono": "6.0.0",
     "@lezer/highlight": "1.2.5",
+    "@solana-program/system": "0.16.0",
+    "@solana/kit": "8.7.0",
+    "@wallet-standard/app": "1.1.1",
     "codemirror": "6.0.2",
     "esbuild": "0.28.2",
     "lucide": "1.96.0"

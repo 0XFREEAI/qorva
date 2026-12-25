@@ -1,0 +1,104 @@
+"""Exercise a disposable validator with a Wallet Standard double, never a real wallet."""
+from pathlib import Path
+import sys
+import json
+import os
+import tempfile
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/"tools/solana"))
+import localnet as net
+
+GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+
+
+def main(name):
+    assert name in ("Phantom", "Solflare")
+    assert net.URL == "http://127.0.0.1:18899" and net.rpc("getGenesisHash") != GENESIS
+    local = net.Local()
+    vault = net.Vault("solana", "treasury-v2", 2)
+    vault.refund = local.payer.pubkey()
+    payer = str(vault.refund)
+    net.rpc("requestAirdrop", payer, 1000000000)
+    mapping = {field: str(key.pubkey()) for field, key in zip(
+        ["mint", "source", "destination", "beneficiary", "owner", "guardian", "backup"],
+        [vault.mint, vault.source, vault.dest, vault.beneficiary, *vault.voters])}
+    mapping["decimals"] = 0
+
+    def forward(route):
+        req = route.request.post_data_json
+        # The replacement is confined to this test context. No configurable production cluster.
+        try:
+            method = req["method"]
+            result = GENESIS if method == "getGenesisHash" else net.rpc(method, *req["params"])
+            route.fulfill(json={"id": req["id"], "jsonrpc": "2.0", "result": result})
+        except Exception as exc:
+            print(str(exc)[:600])
+            route.fulfill(status=500)
+
+    with sync_playwright() as driver:
+        browser = driver.chromium.launch(channel=os.environ.get("QORVA_CHROME"))
+        page = browser.new_page(reduced_motion="reduce")
+        page.on("pageerror", lambda e: print(e))
+        page.route("https://api.devnet.solana.com/**", forward)
+        page.add_init_script(path=Path(__file__).with_name("wallet.js"))
+        page.expose_function("testSign", lambda b: list(bytes(local.payer.sign_message(bytes(b)))))
+        page.goto("http://127.0.0.1:8738/#ide")
+        expect(page.locator("#result")).to_contain_text("Transferred 25")
+        page.evaluate("([n,a])=>testWallet(n,a,b=>testSign(Array.from(b)))", [name, payer])
+        page.select_option("#example", "solana")
+        page.click("#policy")
+        page.locator(".cm-content").click()
+        page.keyboard.press("Control+a")
+        page.keyboard.insert_text((ROOT/"examples/treasury-v2.json").read_text())
+        page.keyboard.press("Control+Enter")
+        expect(page.locator("#result")).to_contain_text("Transferred 20")
+        click = lambda s: page.locator("#content").get_by_role("button", name=s, exact=True).last.click()
+        page.click("#wallet")
+        page.locator(".provider").click()
+        expect(page.locator("#wallet")).to_contain_text(payer[:4])
+        page.evaluate("testDisconnect()")
+        expect(page.locator("#wallet")).to_have_text("Connect wallet")
+        page.click("#deploy")
+        page.locator(".provider").click()
+        try:
+            page.locator("#content summary").click(timeout=6000)
+            page.locator("#content textarea").fill(json.dumps(mapping))
+            click("Review new mapping")
+            expect(page.locator("#content textarea")).to_have_value(json.dumps(mapping, indent=2))
+            page.evaluate("window.decline=true")
+            click("Deploy to devnet")
+            expect(page.locator("#content")).to_contain_text("Approval declined")
+            click("Check status")
+            page.evaluate("window.stopAt=3")
+            click("Deploy to devnet")
+            expect(page.locator("#content")).to_contain_text("Approval declined", timeout=90000)
+            click("Check status")
+            expect(page.locator("#content")).to_contain_text("67 transactions")
+            click("Resume deployment")
+            expect(page.locator("#close")).to_be_enabled(timeout=180000)
+            assert "verified" in page.inner_text("#dialogTitle")
+            with page.expect_download() as download:
+                click("Download receipt")
+            record = json.loads(download.value.path().read_text())
+            print(name, record["program"], record["sha256"], flush=True)
+        except Exception:
+            print(page.inner_text("#modal")[:1200])
+            raise
+        browser.close()
+    vault.program = net.Pubkey.from_string(record["program"])
+    vault.state, vault.bump = net.Pubkey.find_program_address([b"qorva-v1", bytes(vault.mint.pubkey())], vault.program)
+    vault.manifest = {"binding_sha256":record["binding"]}
+    vault.reference = {"events":[{"amount":20}],"value":20,"balances":{"source":80,"destination":20,"remaining":40}}
+    with tempfile.TemporaryDirectory() as folder:
+        vault.elf = Path(folder)/"linked.so"
+        vault.elf.write_bytes(net.account(net.Pubkey.from_string(record["programData"]))[1][45:])
+        assert net.sha(vault.elf) == record["sha256"]
+        outcome = vault.exercise(local)
+        assert outcome["payments"] == 3 and outcome["retirement"]["terminal"]
+        print(name, len(local.records), "validator cases passed")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

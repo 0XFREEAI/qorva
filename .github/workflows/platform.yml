@@ -29,7 +29,6 @@ jobs:
           npm audit --audit-level=low
           npm run build
           npm test
-          python3 tests/test_signer.py
       - name: Test browser controls and accessibility
         run: |
           python3 -m venv "$RUNNER_TEMP/pw"

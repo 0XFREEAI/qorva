@@ -60,15 +60,50 @@ fn evaluate(req: &Request) -> Result<Json, Diagnostic> {
             Ok(receipt) => out["receipt"] = json!(receipt),
             Err(d) => out["rejection"] = error(d, &req.source),
         }
-        // Check the target subset against the public mapping. The native deployer
-        // independently rebuilds with fresh schema-2 public identities.
         match solana::build(
             &p,
             &review,
             &ir,
             include_bytes!("../../examples/solana-public.json"),
         ) {
-            Ok(b) => out["target"] = json!({"cost":b.manifest["expanded_qir_cost"],"rust":b.rust}),
+            Ok(b) => {
+                let r = review.solana_rules(&p)?;
+                // This subset has no dynamic input other than the three signer bits.
+                // Specialize only if every allowed mask produces the same transfer.
+                let mut fixed = None;
+                for mask in 0..8 {
+                    if r.commits & (1 << mask) == 0 {
+                        continue;
+                    }
+                    let signers: Vec<_> = r
+                        .domains
+                        .iter()
+                        .enumerate()
+                        .filter(|(bit, _)| mask & (1 << bit) != 0)
+                        .map(|(_, name)| name.as_str())
+                        .collect();
+                    let receipt = review.simulate(&signers, true)?;
+                    let transfer = receipt.event.unwrap();
+                    let outcome = (transfer.amount, receipt.value);
+                    if fixed.replace(outcome).is_some_and(|prev| prev != outcome) {
+                        out["targetError"] =
+                            json!({"message":"Variable payments need native compilation."});
+                        return Ok(out);
+                    }
+                }
+                let (amount, result) = fixed.unwrap();
+                let v = r.vault;
+                out["target"] = json!({"cost":b.manifest["expanded_qir_cost"],"rust":b.rust,
+                "policyHash": b.manifest["identity"]["policy_sha256"],
+                "fields": {
+                    "SOURCE_ID":v.source.to_string(),"ASSET_ID":v.asset.to_string(),
+                    "DESTINATION_ID":v.destination.to_string(),"GRANT":r.grant.to_string(),
+                    "AMOUNT":amount.to_string(),"RESULT":result.to_string(),
+                    "VERSION":v.version.to_string(),"BUDGET":v.budget.to_string(),
+                    "TTL":r.ttl.to_string(),"INITIAL_SOURCE":r.source.to_string(),
+                    "INITIAL_DEST":r.destination.to_string(),"APPROVED":r.commits
+                }});
+            }
             Err(d) => out["targetError"] = error(d, &req.source),
         }
     }

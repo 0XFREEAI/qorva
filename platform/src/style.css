@@ -1106,3 +1106,94 @@ dialog .field b {
     transition: none !important;
   }
 }
+
+#content textarea {
+  width: 100%;
+  height: 175px;
+  background: #090e11;
+  color: var(--text);
+  border: 1px solid #3a454b;
+  border-radius: 7px;
+  padding: 10px;
+  font: 12px/1.6 monospace;
+  resize: vertical;
+}
+#content progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+#content .provider {
+  justify-content: flex-start;
+  color: #101013;
+  background: #c9baff;
+  padding: 18px;
+}
+#content .provider.solflare {
+  background: #ffbb80;
+}
+#content .provider span {
+  margin-left: auto;
+  font-weight: 500;
+}
+#content details {
+  margin: 12px 0;
+  color: var(--green);
+}
+#content summary {
+  cursor: pointer;
+}
+#content p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#content button:last-child:not(:only-of-type):not(.provider) {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid #44535b;
+}
+@media (max-width: 1020px) {
+  .actions {
+    gap: 10px;
+  }
+  .github span {
+    display: none;
+  }
+  nav {
+    gap: 15px;
+  }
+}
+@media (max-width: 850px) {
+  .github {
+    display: none;
+  }
+}
+@media (max-width: 565px) {
+  .topbar .actions {
+    gap: 6px;
+  }
+  .topbar .btn {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .topbar .btn svg {
+    display: none;
+  }
+  .topbar .brand {
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .topbar .brand img {
+    width: 22px;
+  }
+}
+@media (max-width: 370px) {
+  .topbar .brand img {
+    display: none;
+  }
+  .topbar .actions {
+    gap: 3px;
+  }
+  .topbar {
+    gap: 3px;
+  }
+}

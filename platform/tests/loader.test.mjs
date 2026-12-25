@@ -1,0 +1,139 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { getAddressDecoder, getBase64Decoder } from "@solana/kit";
+import { engine } from "../src/engine.mjs";
+import { example, link, keyBytes, loader } from "../src/link.mjs";
+import { packet, missing, inspect, validate, prepare } from "../src/loader.mjs";
+import layout from "../sbf/layout.json" with { type: "json" };
+const run = await engine(await readFile("site/compiler.wasm"));
+const image = new Uint8Array(await readFile("site/vault.bin"));
+const read = async (path) =>
+  (await readFile("../examples/" + path, "utf8")).replaceAll("\r\n", "\n");
+const source = await read("guarded.qorva"),
+  policy = await read("treasury.json");
+const review = (text = source, voters = ["guardian", "backup"]) =>
+  run({ source: text, policy, voters });
+const pair = await crypto.subtle.generateKey("Ed25519", false, [
+  "sign",
+  "verify",
+]);
+const payer = getAddressDecoder().decode(
+  new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)),
+);
+const d = await link(image, review(), payer);
+test("only the configuration region changes, and identities follow the approved build", async () => {
+  assert.equal(d.program, (await link(image, review(), payer)).program);
+  const other = await link(
+    image,
+    review(source.replace("7, 25", "7, 30")),
+    payer,
+  );
+  assert.notEqual(d.program, other.program);
+  assert.notEqual(d.binding, other.binding);
+  assert.notEqual(d.sha256, other.sha256);
+  for (const program of [d, other]) {
+    assert.deepEqual(
+      program.elf.slice(0, layout.offset),
+      image.slice(0, layout.offset),
+    );
+    assert.deepEqual(
+      program.elf.slice(layout.offset + layout.size),
+      image.slice(layout.offset + layout.size),
+    );
+  }
+  const tamper = image.slice();
+  tamper[0] ^= 1;
+  await assert.rejects(link(tamper, review(), payer), /template/);
+  await assert.rejects(
+    link(image, review(source, ["owner"]), payer),
+    /approvals/,
+  );
+  await assert.rejects(
+    link(image, review(), payer, { ...example, owner: payer }),
+    /distinct/,
+  );
+  await assert.rejects(
+    link(image, review(), payer, { ...example, decimals: 256 }),
+    /DECIMALS/,
+  );
+});
+test("resumption compares bytes and writes only changed chunks", () => {
+  assert.equal(missing(d, d.elf).length, 0);
+  const altered = d.elf.slice();
+  altered[4096] ^= 1;
+  const writes = missing(d, altered);
+  assert.equal(writes.length, 1);
+  assert.equal(new DataView(writes[0][0].data.buffer).getUint32(4, true), 3840);
+  for (const ix of missing(d))
+    assert.ok(
+      packet(payer, ix, { blockhash: payer, lastValidBlockHeight: 1 }).length <=
+        1232,
+    );
+});
+test("reject changed wallet messages, wrong signature and non-devnet RPC", async (t) => {
+  const original = packet(payer, missing(d)[0], {
+    blockhash: payer,
+    lastValidBlockHeight: 1,
+  });
+  const signed = original.slice();
+  signed.set(
+    new Uint8Array(
+      await crypto.subtle.sign("Ed25519", pair.privateKey, signed.slice(65)),
+    ),
+    1,
+  );
+  assert.ok(await validate(payer, original, signed));
+  await assert.rejects(
+    validate(example.guardian, original, signed),
+    /signature/,
+  );
+  signed[71] ^= 1;
+  await assert.rejects(validate(payer, original, signed), /changed/);
+  t.mock.method(globalThis, "fetch", async (_, opts) =>
+    Response.json({ id: JSON.parse(opts.body).id, result: "other" }),
+  );
+  await assert.rejects(prepare(d), /network/);
+});
+test("finalized receipt requires exact program, bytes, wallet and closed buffer", () => {
+  const account = (bytes, executable = false) => ({
+    executable,
+    owner: loader,
+    data: [getBase64Decoder().decode(bytes), "base64"],
+  });
+  const p = account(
+    Uint8Array.of(2, 0, 0, 0, ...keyBytes(d.programData)),
+    true,
+  );
+  const pd = new Uint8Array(d.elf.length + 45);
+  pd[0] = 3;
+  pd[4] = 77;
+  pd[12] = 1;
+  pd.set(keyBytes(payer), 13);
+  pd.set(d.elf, 45);
+  assert.equal(inspect(d, [p, account(pd), null]).slot, 77);
+  assert.throws(() => inspect(d, [p, account(pd), {}]), /mismatch/);
+  for (const i of [13, 45, pd.length - 1]) {
+    const wrong = pd.slice();
+    wrong[i] ^= 1;
+    assert.throws(() => inspect(d, [p, account(wrong), null]), /mismatch/);
+  }
+  assert.throws(() => inspect(d, [null, null, account(pd)]), /layout/);
+});
+
+test("relink the public browser deployment from source and public keys", async () => {
+  const receipt = JSON.parse(await readFile("browser-devnet.json", "utf8"));
+  const built = await link(image, review(), receipt.payer, receipt.mapping);
+  for (const field of [
+    "program",
+    "programData",
+    "buffer",
+    "binding",
+    "sha256",
+    "policyHash",
+    "sourceHash",
+    "qirHash",
+  ]) {
+    assert.equal(built[field], receipt[field], field);
+  }
+});

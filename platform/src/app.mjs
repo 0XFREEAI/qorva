@@ -35,7 +35,7 @@ import {
   CircleX,
 } from "lucide";
 import { scene } from "./stack.mjs";
-import { deployment } from "./deploy.mjs";
+import { wallets } from "./deploy.mjs";
 const icons = {
   ArrowUpRight,
   SquareTerminal,
@@ -594,8 +594,8 @@ $("file").onchange = async (e) => {
   }
   e.target.value = "";
 };
-$("deploy").onclick = () =>
-  deployment({ project, last, el, dialog, action, $ });
+const deploy = wallets({ el, dialog, action, $, download });
+$("deploy").onclick = () => deploy(last);
 let first = "guarded";
 try {
   const stored = localStorage.getItem("qorva:last");

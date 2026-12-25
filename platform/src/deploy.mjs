@@ -1,149 +1,309 @@
-const LOCAL = "http://127.0.0.1:8742";
-export async function deployment({ project, last, el, dialog, action, $ }) {
+import { getWallets } from "@wallet-standard/app";
+import { example, link, check } from "./link.mjs";
+import { prepare, publish } from "./loader.mjs";
+const registry = getWallets();
+const chain = "solana:devnet",
+  sign = "solana:signTransaction";
+const providers = {
+  Phantom: "https://phantom.com/download",
+  Solflare: "https://solflare.com/download",
+};
+const short = (k) => k.slice(0, 4) + "…" + k.slice(-4);
+const sol = (n) =>
+  (n / 1e9).toFixed(9).replace(/0+$/, "").replace(/\.$/, "") + " devnet SOL";
+const explorer = (kind, id) =>
+  "https://explorer.solana.com/" + kind + "/" + id + "?cluster=devnet";
+export function wallets({ el, dialog, action, $, download }) {
+  let active,
+    stop,
+    locked = false;
   const p = (text) => el("p", text);
   const field = (key, value) => {
     const div = el("div", null, "field");
-    div.append(el("b", key), value);
+    div.append(el("b", key), String(value));
     return div;
   };
-  const link = (label, url) => {
+  const external = (label, url) => {
     const a = el("a", label, "btn secondary");
     a.href = url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     return a;
   };
-  if (location.origin !== LOCAL) {
+  function busy(value) {
+    locked = value;
+    $("close").disabled = value;
+    $("modal").oncancel = value ? (e) => e.preventDefault() : null;
+  }
+  function reset() {
+    stop?.();
+    stop = undefined;
+    active = undefined;
+    $("wallet").textContent = "Connect wallet";
+    $("wallet").removeAttribute("title");
+  }
+  function choose(last) {
+    if (locked) return;
+    if (active && !last) {
+      const current = active;
+      dialog(
+        current.name + " · Devnet",
+        field("Connected account", current.payer),
+        p("This wallet pays deployment rent and retains upgrade authority."),
+        action("Disconnect", async () => {
+          reset();
+          $("modal").close();
+          try {
+            await current.wallet.features["standard:disconnect"]?.disconnect();
+          } catch {
+            /* disconnected locally */
+          }
+        }),
+      );
+      return;
+    }
+    const items = Object.entries(providers).map(([name, url]) => {
+      const wallet = registry
+        .get()
+        .find(
+          (w) =>
+            w.name === name &&
+            w.features["standard:connect"] &&
+            w.features[sign],
+        );
+      if (!wallet) return external("Get " + name + " ↗", url);
+      const b = action(name, async () => {
+        busy(true);
+        try {
+          const { accounts } =
+            await wallet.features["standard:connect"].connect();
+          const selected = accounts.find(
+            (a) => a.chains.includes(chain) && a.features.includes(sign),
+          );
+          check(
+            selected,
+            "Switch to an account with Solana devnet signing enabled.",
+          );
+          const payer = selected.address;
+          const max = wallet.features[sign].maxTransactionsPerRequest;
+          const session = {
+            wallet,
+            name,
+            payer,
+            batch:
+              Number.isSafeInteger(max) && max > 0 ? Math.min(max, 20) : 20,
+            check() {
+              check(
+                active === session &&
+                  wallet.accounts.some(
+                    (a) =>
+                      a.address === payer &&
+                      a.chains.includes(chain) &&
+                      a.features.includes(sign),
+                  ),
+                "Wallet disconnected or changed. Reconnect before continuing.",
+              );
+            },
+            sign(bytes) {
+              session.check();
+              const account = wallet.accounts.find((a) => a.address === payer);
+              return wallet.features[sign].signTransaction(
+                ...bytes.map((transaction) => ({
+                  account,
+                  transaction,
+                  chain,
+                })),
+              );
+            },
+          };
+          active = session;
+          stop = wallet.features["standard:events"]?.on("change", (event) => {
+            if (event.accounts && event.accounts[0]?.address !== payer) {
+              reset();
+              if (!locked && $("modal").open) $("modal").close();
+            }
+          });
+          session.check();
+          $("wallet").textContent = short(payer);
+          $("wallet").title = name + " · " + payer;
+          $("modal").close();
+        } catch (e) {
+          reset();
+          dialog("Connection stopped", p(e.message || "Wallet declined."));
+          return;
+        } finally {
+          busy(false);
+        }
+        if (last) await review(last);
+      });
+      b.classList.add("provider", name.toLowerCase());
+      b.append(el("span", "Connect →"));
+      return b;
+    });
     dialog(
-      "Connect the local signer",
+      "Connect wallet",
       p(
-        "Deployment needs the Solana SBF toolchain and a disposable devnet wallet. Run the signer on your machine, then open this project there.",
+        "Select a Solana wallet for devnet. Connecting shares your public address. Each signing request needs your approval.",
       ),
-      el(
-        "pre",
-        "python3 platform/serve.py --devnet-payer ~/.config/solana/devnet.json --allow-one-deploy",
-      ),
+      ...items,
       p(
-        "Source and policy transfer in a local URL fragment. You’ll review the program before any signing.",
-      ),
-      link(
-        "Open in local IDE ↗",
-        LOCAL + "/#import=" + encodeURIComponent(JSON.stringify(project)),
-      ),
-      link(
-        "Setup instructions ↗",
-        "https://github.com/0XFREEAI/qorva/blob/main/platform/README.md",
+        "Already installed? Unlock the extension in this browser profile, enable devnet and refresh.",
       ),
     );
-    return;
   }
-  const post = async (route, data) => {
-    const res = await fetch(route, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Qorva": "preview" },
-      body: JSON.stringify(data),
-    });
-    if (res.status === 409) throw Error("Another build is running.");
-    const value = await res.json();
-    if (!res.ok) throw Error(value.error || "Request rejected");
-    return value;
-  };
-  function busy(label, text) {
-    dialog(label, p(text));
-    $("close").disabled = true;
-    $("modal").oncancel = (e) => e.preventDefault();
+  function receipt(d) {
+    const { elf, ...record } = d;
+    dialog(
+      "Devnet deployment verified",
+      p(
+        "Finalized at slot " +
+          d.slot +
+          ". Program bytes, upgrade authority and buffer closure match.",
+      ),
+      field("Program ID", d.program),
+      field("Upgrade authority", d.payer),
+      field("ELF SHA-256", d.sha256),
+      external("View program ↗", explorer("address", d.program)),
+      ...(d.signature
+        ? [external("Deployment transaction ↗", explorer("tx", d.signature))]
+        : []),
+      action("Download receipt", () =>
+        download("qorva-devnet.json", JSON.stringify(record, null, 2)),
+      ),
+    );
   }
-  function unlock() {
-    $("close").disabled = false;
-    $("modal").oncancel = null;
-  }
-  busy(
-    "Preparing devnet build",
-    "Checking the source and policy with the native compiler, then building the SBF program. This can take a few minutes. No funds have moved.",
-  );
-  let d;
-  try {
-    d = await post("/prepare", {
-      source: project.source,
-      policy: project.policy,
-      voters: project.voters,
-      qirHash: last.qirHash,
-    });
-    if (d.sourceHash !== last.sourceHash || d.qirHash !== last.qirHash)
-      throw Error("Source changed. Rebuild your project.");
-  } catch (e) {
-    dialog("Build stopped", p(e.message));
-    return;
-  } finally {
-    unlock();
-  }
-  const explorer = link(
-    "View program in Explorer ↗",
-    "https://explorer.solana.com/address/" +
-      encodeURIComponent(d.program) +
-      "?cluster=devnet",
-  );
-  dialog(
-    d.resume ? "Resume devnet deployment" : "Deploy to Solana devnet",
-    p(
-      "Publish a new upgradeable program only. No token accounts are created or funded. All test roles are local.",
-    ),
-    field("Program ID", d.program),
-    field("Payer and upgrade authority", d.payer),
-    field("ELF SHA-256", d.sha256),
-    field(
-      d.resume ? "Additional rent after buffer credit" : "Estimated rent",
-      (d.rent / 1e9).toFixed(9) + " devnet SOL plus transaction fees",
-    ),
-    field("Payer balance", d.balance / 1e9 + " devnet SOL"),
-    field("Upload buffer", d.buffer),
-    action(d.resume ? "Resume deployment" : "Deploy to devnet", async () => {
-      busy(
-        "Deploying to devnet",
-        "Uploading the signed program and checking finalized ProgramData. Keep this window open.",
+  async function review(last, mapping = example) {
+    if (locked) return;
+    if (!active) return choose(last);
+    busy(true);
+    const wallet = active;
+    dialog(
+      "Preparing devnet deployment",
+      p("Checking the vault program, account identities and devnet rent…"),
+    );
+    try {
+      wallet.check();
+      const response = await fetch("./vault.bin");
+      check(response.ok, "SBF template unavailable.");
+      const d = await prepare(
+        await link(
+          new Uint8Array(await response.arrayBuffer()),
+          last,
+          wallet.payer,
+          mapping,
+        ),
       );
-      const status = $("content").querySelector("p");
-      const poll = setInterval(async () => {
-        try {
-          const res = await fetch("/progress");
-          if (res.ok)
-            status.textContent =
-              (await res.json()).message + " Keep this window open.";
-        } catch {
-          /* The POST result is authoritative. */
-        }
-      }, 2000);
-      try {
-        const r = await post("/deploy", { token: d.token });
-        if (
-          !r.verified ||
-          r.program !== d.program ||
-          r.sha256 !== d.sha256 ||
-          r.qirHash !== d.qirHash ||
-          r.sourceHash !== d.sourceHash ||
-          r.payer !== d.payer
-        )
-          throw Error("Receipt mismatch");
-        dialog(
-          "Devnet deployment verified",
-          p(
-            "The finalized program bytes and upgrade authority match the reviewed build.",
-          ),
-          field("Program ID", r.program),
-          field("ProgramData", r.programData),
-          explorer,
-        );
-      } catch (e) {
-        dialog(
-          "Check deployment status",
-          p(e.message),
-          p("Inspect the program and buffer before trying again."),
-          explorer,
-        );
-      } finally {
-        clearInterval(poll);
-        unlock();
-      }
-    }),
-  );
+      wallet.check();
+      if (d.slot) return receipt(d);
+      const details = el("details");
+      const area = el("textarea");
+      area.value = JSON.stringify(mapping, null, 2);
+      area.spellcheck = false;
+      area.setAttribute("aria-label", "Public account mapping");
+      details.append(
+        el("summary", "Public accounts & build details"),
+        field("Upload buffer", d.buffer),
+        field("QIR SHA-256", d.qirHash),
+        field("Policy SHA-256", d.policyHash),
+        p(
+          "Supply distinct public addresses for your vault. Voters must be signing wallets. Never paste secret keys.",
+        ),
+        area,
+        action("Review new mapping", () => {
+          try {
+            const next = JSON.parse(area.value);
+            review(last, next);
+          } catch {
+            area.setCustomValidity("Enter valid JSON.");
+            area.reportValidity();
+          }
+        }),
+      );
+      const button = action(
+        d.resume ? "Resume deployment" : "Deploy to devnet",
+        async () => {
+          if (locked) return;
+          busy(true);
+          const status = p("Checking wallet…"),
+            bar = el("progress");
+          bar.max = d.count;
+          bar.value = 0;
+          status.setAttribute("role", "status");
+          dialog(
+            "Deploying to devnet",
+            status,
+            bar,
+            field("Program ID", d.program),
+            p(
+              "Keep this tab open. You can resume with the same wallet, project and public accounts.",
+            ),
+          );
+          try {
+            const result = await publish(d, wallet, (label, n, count) => {
+              status.textContent = label + " · " + n + "/" + count;
+              bar.value = n;
+            });
+            receipt(result);
+          } catch (e) {
+            dialog(
+              "Deployment paused",
+              p(e.message || "The wallet declined."),
+              p(
+                "Reopen this build to check on-chain progress before retrying.",
+              ),
+              external("Inspect buffer ↗", explorer("address", d.buffer)),
+              action("Check status", () => review(last, mapping)),
+            );
+          } finally {
+            busy(false);
+          }
+        },
+      );
+      area.oninput = () => {
+        button.disabled = true;
+        area.setCustomValidity("");
+      };
+      const estimate = d.cost + d.count * 5000;
+      button.disabled = d.balance < estimate;
+      dialog(
+        d.resume ? "Resume devnet deployment" : "Deploy to Solana devnet",
+        p(
+          "Publish an upgradeable program only. No token accounts are created or funded. Expect multiple wallet approvals.",
+        ),
+        field(wallet.name + " · payer, refund and upgrade authority", d.payer),
+        field("Program ID", d.program),
+        field("ELF SHA-256", d.sha256),
+        field(
+          "Estimated rent and fees",
+          sol(estimate) + " · " + d.count + " transactions in batches",
+        ),
+        field("Wallet balance", sol(d.balance)),
+        ...(button.disabled
+          ? [el("p", "Insufficient devnet SOL for this deployment.", "bad")]
+          : []),
+        p(
+          Object.keys(example).some(
+            (k) => k !== "decimals" && mapping[k] === example[k],
+          )
+            ? "Demo addresses included. Replace the examples below to use your own vault after deployment."
+            : "Using your public account mapping. Save a copy to resume later.",
+        ),
+        details,
+        button,
+        action("Save public mapping", () =>
+          download("qorva-accounts.json", JSON.stringify(mapping, null, 2)),
+        ),
+      );
+    } catch (e) {
+      dialog(
+        "Review stopped",
+        p(e.message),
+        action("Review default accounts", () => review(last)),
+      );
+    } finally {
+      busy(false);
+    }
+  }
+  $("wallet").onclick = () => choose();
+  return review;
 }

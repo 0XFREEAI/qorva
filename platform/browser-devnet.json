@@ -1,0 +1,33 @@
+{
+  "program": "3pH9uW3B3kuxiNdJjZgVNwQL3TZkJBSd2bd1RPqZiVw2",
+  "buffer": "2yWkU3MoKwtdAkDETPeWr6zEQ2oGwHvw6garmKxNVGS5",
+  "programData": "4TvQRQmdJgDMhJ8iFzAg6qtS72rkmkMgdCoNjCU1mMDs",
+  "payer": "5hifa6LSFv5HQQBMDEgCGEnvoiBbxtvkWUyYpeLcdmWp",
+  "seed": "be3fd4d667954e3f38e5f45d3ec608f",
+  "binding": "2950de601723e251883973426a9162abd82e8831e0af2d3e582a3e5f6a074c4b",
+  "sha256": "53a7a0b5ff91642a0389cd423a06cd6d4166338960af070792728a1a3eba261e",
+  "mapping": {
+    "mint": "EBEKB6mRqRVTJAp2s6saEwHDBEKy8WLBwHZMpkyTBoiJ",
+    "source": "GC8Hmdk679ukgRM1sgMcQhwfV2XX84HSAYBkRMNkki7w",
+    "destination": "WVHmPD2f7m4uApR3m5iC6BqkXEw3mKsebbmadTTCMQD",
+    "beneficiary": "7GskPxEnA1cd9rpvBEkrQyxVeZsUBNBWGr8DgpYFwPqi",
+    "owner": "reUYZ1dqR8xw2wG2LJdKSjfy7jP6oVX7QYYabTCsmsP",
+    "guardian": "6fMwkqfczmqSbSS3e91x1Rp1DTuvdTZ8mjAtpzJu9WDk",
+    "backup": "BWt5ViXfq2oirBbMK9EDjKfhWNHqKQTFsVDJHwo1LbTD",
+    "decimals": 0
+  },
+  "sourceHash": "948c22a3b9107dce939b64c3450093adf988b55a69ce750829a333b40cbb8771",
+  "qirHash": "55aa17d4927ec0cabea2fd099fee7b495004602f35af2be64b6a54c2178a4253",
+  "policyHash": "a112e577007ae86219fb614a272beada2d7abc62076d3370ec0dd3eeb4bfff27",
+  "bufferRent": 210895075,
+  "programRent": 422300,
+  "balance": 213000000,
+  "cost": 211337975,
+  "count": 88,
+  "resume": false,
+  "signature": "2ztbQAMb3Mhz1DqRjFZv98SZoKMzHAZ3zeHNV4j3ZUNLjqHzP5SN1jZgog75dMcSD8Jjon22gNT33Q6D5gffEcdG",
+  "slot": 537031554,
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "testWallet": "Disposable Web Crypto Wallet Standard test double",
+  "remainingLamports": 1222025
+}
