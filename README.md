@@ -6,6 +6,14 @@
 
 By **0xFree**. Research preview `0.1.0-dev`.
 
+## Developer platform
+
+[![QORVA browser editor and animated compiler illustration](platform/preview.png)](https://0xfreeai.github.io/qorva/)
+
+[Open the browser IDE](https://0xfreeai.github.io/qorva/#ide) · [Try the playground](https://0xfreeai.github.io/qorva/#playground) · [Check a policy](https://0xfreeai.github.io/qorva/#security) · [Run the local devnet signer](platform/README.md)
+
+Start with the guarded vault. Change the payment amount, toggle signers and inspect the balance changes or rejection. The browser runs the Rust compiler and reference interpreter in WebAssembly. It can export the project, show QIR and generated Rust, and produce a policy report. Devnet publication requires a locally authorized CLI signer and SBF toolchain. The static site holds no wallet keys.
+
 ## Research preview
 
 **Mainnet remains blocked.** The [security review and release criteria](docs/mainnet-readiness.md) cover custody, agent ledger reconciliation, evidence and operational prerequisites.
@@ -92,7 +100,7 @@ The public mapping reproduces a local build. To execute payments, [run the valid
 
 The [recorded run](docs/evidence/m6-localnet.json) includes 95 confirmed transactions across setup, payments and rejection tests. All 73 expected failures preserved the protected accounts, including the two transactions that failed after a successful transfer CPI. Compute costs vary with keys and runtime.
 
-**Localnet only.** The v2 mapping supports unanimous [post-expiry return of source authority](spec/solana.md#opt-in-source-return). Legacy deployments cannot use it. Use disposable assets. [Inspect the emitter](crates/qorva/src/solana/emit.rs) and [account checks](crates/qorva/src/solana/vault.rs.in).
+**Localnet payment rehearsal.** The v2 mapping supports unanimous [post-expiry return of source authority](spec/solana.md#opt-in-source-return). Legacy deployments cannot use it. Use disposable assets. [Inspect the emitter](crates/qorva/src/solana/emit.rs) and [account checks](crates/qorva/src/solana/vault.rs.in).
 
 ## Compile to WebAssembly and compare both engines
 
@@ -216,7 +224,7 @@ Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Win
 
 Milestones 0–6 cover the core language, interpreted and Wasm simulations, and a restricted Solana localnet backend. The generated vault uses on-chain state and ordinary transaction signatures. Policy migration remains an in-memory host feature.
 
-M7 uses the existing [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) devnet program through a separate host adapter. ML-DSA-44 authorizes the vault operation. Solana transaction signing remains Ed25519. The M6 program stays on localnet. M8 coordinates one vault per durable ledger. Operators supply the external signer, submitter and trusted receipt observer.
+M7 uses the existing [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) devnet program through a separate host adapter. ML-DSA-44 authorizes the vault operation. Solana transaction signing remains Ed25519. The M6 payment harness stays on localnet. The developer platform separately supports disposable devnet program publication. M8 coordinates one vault per durable ledger. Operators supply the external signer, submitter and trusted receipt observer.
 
 See [status](STATUS.md), [roadmap](ROADMAP.md), [limitations](KNOWN_LIMITATIONS.md), the [engineering contract](docs/master-engineering-prompt.md) and [language specification](spec/grammar.md).
 

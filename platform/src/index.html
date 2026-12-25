@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#080b0d" />
+    <meta
+      name="description"
+      content="Write, run and verify QORVA smart contracts in the browser. Simulate Solana vault payments, inspect approval rules and deploy to devnet with a local signer."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>QORVA — Solana developer platform</title>
+    <meta property="og:title" content="QORVA — Solana developer platform" />
+    <meta property="og:image" content="https://0xfreeai.github.io/qorva/preview.png" />
+    <meta property="og:url" content="https://0xfreeai.github.io/qorva/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="mark.svg" />
+    <link
+      rel="preload"
+      href="geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#playground">Skip to playground</a>
+    <header>
+      <div class="wrap topbar">
+        <a class="brand" href="#home"
+          ><img src="mark.svg" alt="" width="35" height="35" />QORVA</a
+        >
+        <nav aria-label="Main">
+          <a href="#playground">Playground</a><a href="#security">Security</a
+          ><a href="#docs">Docs</a>
+        </nav>
+        <div class="actions">
+          <a
+            class="github"
+            href="https://github.com/0XFREEAI/qorva"
+            target="_blank"
+            rel="noopener"
+            aria-label="QORVA on GitHub"
+            ><svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.17c-3.22.7-3.9-1.36-3.9-1.36-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.57-.3-5.28-1.3-5.28-5.74 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11.11 11.11 0 0 1 5.8 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.75.81 1.2 1.84 1.2 3.11 0 4.45-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.18c0 .32.2.67.8.56A11.6 11.6 0 0 0 12 .7"
+              /></svg
+            ><span>GitHub</span></a
+          >
+          <a class="btn compact" href="#ide" id="open"
+            >Open IDE <i data-icon="ArrowUpRight"></i
+          ></a>
+          <button
+            class="icon mobile"
+            id="menu"
+            aria-expanded="false"
+            aria-label="Navigation"
+          >
+            <i data-icon="Menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="home">
+      <section class="hero wrap" aria-labelledby="headline">
+        <div class="intro">
+          <div class="eyebrow">
+            <span class="pulse"></span> DEVELOPER PREVIEW
+            <span class="rule"></span> v0.1.0-dev
+          </div>
+          <h1 id="headline">Write contracts.<br /><em>Verify behavior.</em></h1>
+          <p>
+            Build Solana programs with explicit permissions and spending limits.
+            Run QORVA code and test signer approvals right in your browser.
+          </p>
+          <div class="calls">
+            <a class="btn" href="#playground"
+              ><i data-icon="SquareTerminal"></i>Launch playground</a
+            ><a class="btn secondary" href="#docs"
+              ><i data-icon="BookOpen"></i>Read docs</a
+            >
+          </div>
+        </div>
+        <div class="scene">
+          <canvas id="stack" aria-hidden="true"></canvas
+          ><button
+            id="motion"
+            class="icon"
+            aria-label="Pause animation"
+            title="Pause animation"
+          ></button>
+        </div>
+      </section>
+      <section id="playground" class="wrap" aria-labelledby="pgtitle">
+        <div class="sectiontop">
+          <h2 id="pgtitle"><i data-icon="CodeXml"></i> Contract playground</h2>
+          <div class="live">
+            <span class="pulse"></span><span id="engine">Loading compiler</span>
+          </div>
+        </div>
+        <div class="studio">
+          <div class="toolbar">
+            <div class="pick">
+              <i data-icon="Boxes"></i
+              ><select aria-label="Contract example" id="example">
+                <option value="guarded">Guarded vault</option>
+                <option value="solana">Scheduled payment</option>
+                <option value="denied">Missing guard</option>
+                <option value="bounded">Bounded loop</option></select
+              ><i data-icon="ChevronDown"></i>
+            </div>
+            <div class="actions tools">
+              <button
+                id="reset"
+                class="icon"
+                title="Restore example"
+                aria-label="Restore example"
+              >
+                <i data-icon="RotateCcw"></i>
+              </button>
+              <button
+                id="download"
+                class="icon"
+                title="Download project"
+                aria-label="Download project"
+              >
+                <i data-icon="Download"></i>
+              </button>
+              <button
+                id="import"
+                class="icon"
+                title="Open project"
+                aria-label="Open project"
+              >
+                <i data-icon="FolderOpen"></i></button
+              ><input type="file" hidden id="file" accept=".json" />
+              <span class="divider"></span>
+              <button id="run" class="btn compact">
+                <i data-icon="Play"></i>Run<span class="shortcut">Ctrl ↵</span>
+              </button>
+              <button id="deploy" class="btn compact secondary" disabled>
+                <i data-icon="Rocket"></i>Deploy<span> to devnet</span>
+              </button>
+              <a
+                class="icon"
+                href="#ide"
+                id="expand"
+                aria-label="Expand IDE"
+                title="Expand IDE"
+                ><i data-icon="Maximize2"></i
+              ></a>
+            </div>
+          </div>
+          <div class="workspace">
+            <div class="left">
+              <div class="tabs" aria-label="Editor files">
+                <button id="source" aria-pressed="true">
+                  <img src="mark.svg" alt="" width="15" /><span
+                    >guarded.qorva</span
+                  ></button
+                ><button id="policy" aria-pressed="false">
+                  <i data-icon="Braces"></i>treasury.json</button
+                ><button id="ir" aria-pressed="false">QIR</button
+                ><button id="rust" aria-pressed="false">Rust</button>
+              </div>
+              <div id="editor"></div>
+              <div class="statusline">
+                <span id="cursor">Ln 1, Col 1</span
+                ><span id="save">Saved locally</span
+                ><button id="copy"><i data-icon="Copy"></i> Copy</button>
+              </div>
+            </div>
+            <div class="right">
+              <div class="tabs">
+                <button id="output" aria-pressed="true">
+                  <i data-icon="Terminal"></i>Output</button
+                ><button id="checks" aria-pressed="false">
+                  <i data-icon="ShieldCheck"></i>Security<span
+                    id="count"
+                  ></span>
+                </button>
+              </div>
+              <div id="panel">
+                <div id="votes">
+                  <div class="mono">SIMULATED SIGNERS</div>
+                  <div class="voters">
+                    <label><input type="checkbox" value="owner" />Owner</label
+                    ><label
+                      ><input
+                        type="checkbox"
+                        checked
+                        value="guardian"
+                      />Guardian</label
+                    ><label
+                      ><input
+                        type="checkbox"
+                        checked
+                        value="backup"
+                      />Backup</label
+                    >
+                  </div>
+                </div>
+                <div id="result" role="status" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          <span
+            ><i data-icon="LockKeyhole"></i> Code stays in this browser until
+            you choose local deployment.</span
+          ><a href="#security"
+            >View security dashboard <i data-icon="ArrowRight"></i
+          ></a>
+        </div>
+      </section>
+      <section id="security" class="wrap lower">
+        <div class="eyebrow">
+          <i data-icon="ShieldCheck"></i> SECURITY DASHBOARD
+        </div>
+        <div class="sectiontop">
+          <h2>Policy checks</h2>
+          <button id="report" class="btn secondary compact">
+            <i data-icon="Download"></i>Export report
+          </button>
+        </div>
+        <p id="summary"></p>
+        <div id="dashboard"></div>
+        <p class="fine">
+          Checks cover the configured scenarios and finite state bounds. They do
+          not establish real signer identity or replace an independent review.
+        </p>
+      </section>
+      <section id="docs" class="wrap lower">
+        <div class="eyebrow"><i data-icon="BookOpen"></i> DOCUMENTATION</div>
+        <h2>Start building</h2>
+        <div class="guides">
+          <article>
+            <i data-icon="CodeXml"></i>
+            <h3>Write a contract</h3>
+            <p>
+              Open the guarded vault and change the withdrawal from 25 to 30.
+              Run the project to see how the balances change.
+            </p>
+            <a
+              href="https://github.com/0XFREEAI/qorva/blob/main/spec/grammar.md"
+              target="_blank"
+              rel="noopener"
+              >Language reference <i data-icon="ArrowUpRight"></i
+            ></a>
+          </article>
+          <article>
+            <i data-icon="ShieldCheck"></i>
+            <h3>Test your policy</h3>
+            <p>
+              Turn off one signer. The quorum guard should reject the payment.
+              Open the security report to inspect each scenario.
+            </p>
+            <a
+              href="https://github.com/0XFREEAI/qorva/blob/main/spec/policy.md"
+              target="_blank"
+              rel="noopener"
+              >Policy specification <i data-icon="ArrowUpRight"></i
+            ></a>
+          </article>
+          <article>
+            <i data-icon="Rocket"></i>
+            <h3>Deploy to devnet</h3>
+            <p>
+              Run the local signer with a disposable devnet wallet. Review the
+              compiled program, rent and authority before deploying.
+            </p>
+            <a
+              href="https://github.com/0XFREEAI/qorva/blob/main/platform/README.md"
+              target="_blank"
+              rel="noopener"
+              >Deployment guide <i data-icon="ArrowUpRight"></i
+            ></a>
+          </article>
+        </div>
+        <p class="fine">
+          Guarded vault example ·
+          <a class="proof" href="https://explorer.solana.com/tx/5kQWSybKEUWz3q9mJ2EQ6rMUwcGELMXWjawmZ2ydCdcCkUHe5dD99kuUGAtaJ7ZYPib5qK6BrAw9UFeZmLL1izgj?cluster=devnet" target="_blank" rel="noopener">View devnet deployment at slot 537023519 ↗</a>
+        </p>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#home"
+          ><img src="mark.svg" width="26" height="26" alt="" />QORVA</a
+        ><span>By 0xFree</span
+        ><a
+          href="https://github.com/0XFREEAI/qorva/blob/main/docs/mainnet-readiness.md"
+          >Research preview · Mainnet disabled</a
+        >
+      </div>
+    </footer>
+    <dialog id="modal" aria-labelledby="dialogTitle">
+      <div class="sectiontop">
+        <h2 id="dialogTitle">Deploy to devnet</h2>
+        <button id="close" class="icon" aria-label="Close dialog">
+          <i data-icon="X"></i>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>

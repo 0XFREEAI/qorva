@@ -1,0 +1,16 @@
+{
+  "program": "2VS7D1chPrYigo1qumHL62PcteyBwJbAzzWqq6AmsvS8",
+  "programData": "HRCqoZhVWmAwV92tnZY5bYmPABrYvmFGZqitFG9jM3RN",
+  "payer": "3JsUujfUBx6SEKRenK69S78MvUXfsG9rZRMR41uR79Mf",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "sha256": "421c36251c317b82423e019d42b7cc381013568c2bc8b4c1d89ba791a9c4c0c3",
+  "qirHash": "55aa17d4927ec0cabea2fd099fee7b495004602f35af2be64b6a54c2178a4253",
+  "sourceHash": "948c22a3b9107dce939b64c3450093adf988b55a69ce750829a333b40cbb8771",
+  "verified": true,
+  "slot": 537023519,
+  "transaction": "5kQWSybKEUWz3q9mJ2EQ6rMUwcGELMXWjawmZ2ydCdcCkUHe5dD99kuUGAtaJ7ZYPib5qK6BrAw9UFeZmLL1izgj",
+  "programBytes": 79816,
+  "bufferClosed": true,
+  "initialLamports": 250000000,
+  "remainingLamports": 43146025
+}
