@@ -12,7 +12,13 @@ BIN = ROOT / "target" / "debug" / ("qorva.exe" if os.name == "nt" else "qorva")
 
 
 def check(args, exit_code, status, code=None):
-    p = subprocess.run([str(BIN), *args, "--json"], capture_output=True, text=True)
+    p = subprocess.run(
+        [str(BIN), *args, "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="strict",
+    )
     assert p.returncode == exit_code, (args, p.returncode, p.stderr)
     assert not p.stderr, p.stderr
     out = json.loads(p.stdout)
