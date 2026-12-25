@@ -10,7 +10,7 @@ By **0xFree**. Research preview `0.1.0-dev`.
 
 [![QORVA browser editor and animated compiler illustration](platform/preview.png)](https://0xfreeai.github.io/qorva/)
 
-[Open the browser IDE](https://0xfreeai.github.io/qorva/#ide) · [Try the playground](https://0xfreeai.github.io/qorva/#playground) · [Check a policy](https://0xfreeai.github.io/qorva/#security) · [Deploy with Phantom or Solflare](platform/README.md)
+[Developer beta candidate guide](docs/developer-beta.md) · [Open the browser IDE](https://0xfreeai.github.io/qorva/#ide) · [Try the playground](https://0xfreeai.github.io/qorva/#playground) · [Check a policy](https://0xfreeai.github.io/qorva/#security) · [Deploy with Phantom or Solflare](platform/README.md)
 
 Start with the guarded vault. Change the payment amount, toggle signers and inspect the balance changes or rejection. The browser runs the Rust compiler and reference interpreter in WebAssembly. It can export the project, show QIR and generated Rust, and produce a policy report. For a supported vault, connect Phantom or Solflare, review the program identity and rent, and approve each batch in your wallet. Deployment runs directly in your browser. [Verified browser deployment on devnet](https://explorer.solana.com/tx/2ztbQAMb3Mhz1DqRjFZv98SZoKMzHAZ3zeHNV4j3ZUNLjqHzP5SN1jZgog75dMcSD8Jjon22gNT33Q6D5gffEcdG?cluster=devnet) · [Reproducible public receipt](platform/browser-devnet.json).
 
