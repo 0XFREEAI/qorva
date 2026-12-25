@@ -1,0 +1,6 @@
+module rollback
+fn main(c: Cap) -> Result effects(read, write, move, spend) {
+    let funds = withdraw(c, 1, 7, 25)
+    deposit(funds, 2)
+    err(91)
+}

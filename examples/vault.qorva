@@ -1,0 +1,11 @@
+module agent_vault
+
+fn pay(permission: Cap, amount: Int) -> Result effects(read, write, move, spend) {
+    let funds: Asset = withdraw(permission, 1, 7, amount)
+    let credited = deposit(funds, 2)
+    ok(credited)
+}
+
+fn main(permission: Cap) -> Result effects(read, write, move, spend) {
+    pay(permission, 25)
+}

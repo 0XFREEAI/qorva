@@ -37,6 +37,26 @@ check(["check", "conformance/immutable.qorva"], 1, "error", "E_IMMUTABLE")
 check(["check", "conformance/recursive.qorva"], 1, "error", "E_RECURSION")
 check(["build", "--target", "solana"], 2, "error", "E_USAGE")
 check(["run", "missing.qorva"], 4, "error", "E_INPUT")
+check(["check", "examples/vault.qorva"], 0, "checked")
+check(["run", "examples/vault.qorva"], 3, "error", "R_PROFILE")
+check(["simulate", "examples/hello.qorva"], 3, "rolled_back", "R_PROFILE")
+check(["simulate", "conformance/double_move.qorva"], 1, "error", "E_MOVE")
+commit = check(["simulate", "examples/vault.qorva"], 0, "committed")
+assert commit["value"] == 25 and commit["obligations"] == []
+assert commit["balances"] == {"source": 75, "destination": 25, "remaining": 35}
+assert commit["events"] == [{
+    "source": 1, "destination": 2, "asset": 7, "amount": 25,
+    "principal": 42, "version": 1, "domain": 10, "epoch": 0,
+}]
+for name, exit_code, code in [
+    ("rollback", 5, "G_ERR"),
+    ("wrong_destination", 3, "R_DESTINATION"),
+]:
+    rollback = check(["simulate", f"conformance/{name}.qorva"], exit_code, "rolled_back", code)
+    assert rollback["balances"] == {"source": 100, "destination": 0, "remaining": 60}
+    assert rollback["events"] == rollback["obligations"] == []
+    assert "value" not in rollback
+
 with tempfile.TemporaryDirectory() as tmp:
     p = Path(tmp) / 'quote " and unicode Ω.qorva'
     # Quotes are illegal in Windows filenames, so use a different escape there.
@@ -49,4 +69,4 @@ with tempfile.TemporaryDirectory() as tmp:
     check(["check", str(p)], 4, "error", "E_INPUT")
     p.write_bytes(b" " * 262145)
     check(["check", str(p)], 4, "error", "E_INPUT")
-print("CLI conformance passed: real execution, rejection, JSON, exit codes and bounded input")
+print("CLI conformance passed: real execution, vault commit and rollback, rejection, JSON, exit codes and bounded input")

@@ -22,8 +22,14 @@ Observed locally on Windows MSVC with the pinned toolchain
 
 GitHub Actions supplies separate Linux/Windows results for each commit. Repository publication does not publish a package or production release. No unresolved local test failure remains at this checkpoint.
 
+## M2 — Implemented
+
+The [simulated vault](spec/vault.md) accepts checked QORVA programs using linear assets, affine capabilities, explicit results, exhaustive result matching and declared effects. The Rust host issues single-use grants. Only a successful transaction can publish a transfer and spend its allowance.
+
+Local Windows validation passed 44 Rust tests in both debug and release profiles, formatting, workspace checking, strict Clippy, the release build and the CLI conformance script. The tests cover 7,680 deterministic transfer attempts across 256 initial configurations, five cancellation checkpoints, invalid scope and stale grants, ownership errors, caught and propagated errors, and rollback after traps. The CLI conformance script checks actual committed and rolled-back JSON. All balances and events remain in memory.
+
 ## Next gate
 
-M2 starts with a specification for linear simulated assets, scoped capabilities and transaction rollback. Implement a conserved-balance vault and injected-failure tests before introducing real signing or blockchain state.
+M3 will extract protected operations, check missing guard coverage and produce bounded policy evidence. General user-defined structs and enums are outside this restricted M2 implementation.
 
 Solana generation, Q-Day integration, cryptographic survival checks and all later roadmap features remain unimplemented. See [known limitations](KNOWN_LIMITATIONS.md).

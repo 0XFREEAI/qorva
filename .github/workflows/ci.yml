@@ -3,7 +3,7 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  r0:
+  interpreter:
     strategy:
       fail-fast: false
       matrix:
@@ -20,4 +20,5 @@ jobs:
       - run: cargo check --workspace --locked
       - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo build --release --locked --bin qorva
       - run: python tools/check_cli.py

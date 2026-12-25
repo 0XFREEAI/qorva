@@ -1,0 +1,4 @@
+module wrong_destination
+fn main(c: Cap) -> Result effects(read, write, move, spend) {
+    ok(deposit(withdraw(c, 1, 7, 25), 3))
+}

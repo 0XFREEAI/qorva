@@ -31,9 +31,22 @@ impl Default for Limits {
         }
     }
 }
+use crate::vault::{Asset, Transaction};
+
+// Unlike the public scalar API, guest resources cannot be cloned or copied.
+#[derive(Debug, PartialEq, Eq)]
+enum Datum {
+    Int(i64),
+    Bool(bool),
+    Unit,
+    Asset(Asset),
+    Cap,
+    Result(Result<i64, i64>),
+}
+
 enum Flow {
-    Value(Value),
-    Return(Value),
+    Value(Datum),
+    Return(Datum),
 }
 macro_rules! value {
     ($x:expr) => {
@@ -43,10 +56,43 @@ macro_rules! value {
         }
     };
 }
-type Scopes = Vec<HashMap<String, Value>>;
+type Scopes = Vec<HashMap<String, Datum>>;
 
 pub fn run(ast: &Ast, limits: Limits) -> Result<Value, Diagnostic> {
+    let entry = ast.functions.iter().find(|f| f.name == "main").unwrap();
+    if !entry.params.is_empty() {
+        return Err(Diagnostic::new(
+            "R_PROFILE",
+            "use simulate for a vault entry",
+            entry.span,
+        ));
+    }
+    match invoke(ast, limits, None, Vec::new())? {
+        Datum::Int(n) => Ok(Value::Int(n)),
+        Datum::Bool(b) => Ok(Value::Bool(b)),
+        _ => unreachable!(),
+    }
+}
+
+pub(crate) fn simulate(
+    ast: &Ast,
+    limits: Limits,
+    tx: &mut Transaction<'_>,
+) -> Result<Result<i64, i64>, Diagnostic> {
+    let Datum::Result(result) = invoke(ast, limits, Some(tx), vec![Datum::Cap])? else {
+        unreachable!()
+    };
+    Ok(result)
+}
+
+fn invoke(
+    ast: &Ast,
+    limits: Limits,
+    tx: Option<&mut Transaction<'_>>,
+    args: Vec<Datum>,
+) -> Result<Datum, Diagnostic> {
     let mut r = Runtime {
+        tx,
         ast,
         limits,
         fuel: limits.steps,
@@ -54,16 +100,17 @@ pub fn run(ast: &Ast, limits: Limits) -> Result<Value, Diagnostic> {
         expression_depth: 0,
     };
     let i = ast.functions.iter().position(|f| f.name == "main").unwrap();
-    r.call(i, Vec::new(), ast.functions[i].span)
+    r.call(i, args, ast.functions[i].span)
 }
-struct Runtime<'a> {
+struct Runtime<'a, 't> {
+    tx: Option<&'a mut Transaction<'t>>,
     ast: &'a Ast,
     limits: Limits,
     fuel: u64,
     depth: usize,
     expression_depth: usize,
 }
-impl Runtime<'_> {
+impl Runtime<'_, '_> {
     fn tick(&mut self, span: Span) -> Result<(), Diagnostic> {
         if self.fuel == 0 {
             return Err(Diagnostic::new(
@@ -75,7 +122,7 @@ impl Runtime<'_> {
         self.fuel -= 1;
         Ok(())
     }
-    fn call(&mut self, index: usize, args: Vec<Value>, span: Span) -> Result<Value, Diagnostic> {
+    fn call(&mut self, index: usize, args: Vec<Datum>, span: Span) -> Result<Datum, Diagnostic> {
         // Clamp the embedding API's depth setting to the supported host stack bound.
         if self.depth >= self.limits.call_depth.min(64) {
             return Err(Diagnostic::new(
@@ -130,7 +177,7 @@ impl Runtime<'_> {
                     value!(self.expr(*id, scopes));
                 }
                 Stmt::Repeat { count, body } => {
-                    let Value::Int(n) = value!(self.expr(*count, scopes)) else {
+                    let Datum::Int(n) = value!(self.expr(*count, scopes)) else {
                         unreachable!()
                     };
                     if n < 0 || n as u64 > self.limits.iterations {
@@ -148,7 +195,7 @@ impl Runtime<'_> {
         }
         match block.tail {
             Some(id) => self.expr(id, scopes),
-            None => Ok(Flow::Value(Value::Unit)),
+            None => Ok(Flow::Value(Datum::Unit)),
         }
     }
     fn expr(&mut self, id: Id, scopes: &mut Scopes) -> Result<Flow, Diagnostic> {
@@ -168,14 +215,28 @@ impl Runtime<'_> {
         let node = &self.ast.nodes[id];
         self.tick(node.span)?;
         let v = match &node.expr {
-            Expr::Int(n) => Value::Int(*n),
-            Expr::Bool(b) => Value::Bool(*b),
-            Expr::Var(n) => *scopes.iter().rev().find_map(|s| s.get(n)).unwrap(),
+            Expr::Int(n) => Datum::Int(*n),
+            Expr::Bool(b) => Datum::Bool(*b),
+            Expr::Var(n) => {
+                let v = scopes.iter_mut().rev().find_map(|s| s.get_mut(n)).unwrap();
+                match v {
+                    Datum::Int(i) => Datum::Int(*i),
+                    Datum::Bool(b) => Datum::Bool(*b),
+                    Datum::Unit => {
+                        return Err(Diagnostic::new(
+                            "R_MOVED",
+                            "resource has already moved",
+                            node.span,
+                        ))
+                    }
+                    _ => std::mem::replace(v, Datum::Unit),
+                }
+            }
             Expr::Unary(op, child) => {
                 let v = value!(self.expr(*child, scopes));
                 match (op, v) {
-                    (Op::Not, Value::Bool(b)) => Value::Bool(!b),
-                    (Op::Neg, Value::Int(n)) => Value::Int(n.checked_neg().ok_or_else(|| {
+                    (Op::Not, Datum::Bool(b)) => Datum::Bool(!b),
+                    (Op::Neg, Datum::Int(n)) => Datum::Int(n.checked_neg().ok_or_else(|| {
                         Diagnostic::new("R_OVERFLOW", "integer negation overflow", node.span)
                     })?),
                     _ => unreachable!(),
@@ -183,21 +244,21 @@ impl Runtime<'_> {
             }
             Expr::Binary(op, left, right) => {
                 let a = value!(self.expr(*left, scopes));
-                if (*op == Op::And && a == Value::Bool(false))
-                    || (*op == Op::Or && a == Value::Bool(true))
+                if (*op == Op::And && a == Datum::Bool(false))
+                    || (*op == Op::Or && a == Datum::Bool(true))
                 {
                     return Ok(Flow::Value(a));
                 }
                 let b = value!(self.expr(*right, scopes));
                 match (op, a, b) {
-                    (Op::Eq, a, b) => Value::Bool(a == b),
-                    (Op::Ne, a, b) => Value::Bool(a != b),
-                    (Op::And | Op::Or, Value::Bool(_), Value::Bool(b)) => Value::Bool(b),
-                    (Op::Lt, Value::Int(a), Value::Int(b)) => Value::Bool(a < b),
-                    (Op::Le, Value::Int(a), Value::Int(b)) => Value::Bool(a <= b),
-                    (Op::Gt, Value::Int(a), Value::Int(b)) => Value::Bool(a > b),
-                    (Op::Ge, Value::Int(a), Value::Int(b)) => Value::Bool(a >= b),
-                    (op, Value::Int(a), Value::Int(b)) => {
+                    (Op::Eq, a, b) => Datum::Bool(a == b),
+                    (Op::Ne, a, b) => Datum::Bool(a != b),
+                    (Op::And | Op::Or, Datum::Bool(_), Datum::Bool(b)) => Datum::Bool(b),
+                    (Op::Lt, Datum::Int(a), Datum::Int(b)) => Datum::Bool(a < b),
+                    (Op::Le, Datum::Int(a), Datum::Int(b)) => Datum::Bool(a <= b),
+                    (Op::Gt, Datum::Int(a), Datum::Int(b)) => Datum::Bool(a > b),
+                    (Op::Ge, Datum::Int(a), Datum::Int(b)) => Datum::Bool(a >= b),
+                    (op, Datum::Int(a), Datum::Int(b)) => {
                         if matches!(op, Op::Div | Op::Rem) && b == 0 {
                             return Err(Diagnostic::new(
                                 "R_ZERO",
@@ -213,7 +274,7 @@ impl Runtime<'_> {
                             Op::Rem => a.checked_rem(b),
                             _ => unreachable!(),
                         };
-                        Value::Int(result.ok_or_else(|| {
+                        Datum::Int(result.ok_or_else(|| {
                             Diagnostic::new("R_OVERFLOW", "integer arithmetic overflow", node.span)
                         })?)
                     }
@@ -221,7 +282,7 @@ impl Runtime<'_> {
                 }
             }
             Expr::If { condition, yes, no } => {
-                let Value::Bool(b) = value!(self.expr(*condition, scopes)) else {
+                let Datum::Bool(b) = value!(self.expr(*condition, scopes)) else {
                     unreachable!()
                 };
                 return if b {
@@ -229,13 +290,29 @@ impl Runtime<'_> {
                 } else if let Some(block) = no {
                     self.block(block, scopes)
                 } else {
-                    Ok(Flow::Value(Value::Unit))
+                    Ok(Flow::Value(Datum::Unit))
                 };
+            }
+            Expr::Match { input, ok, err } => {
+                let Datum::Result(r) = value!(self.expr(*input, scopes)) else {
+                    unreachable!()
+                };
+                let (arm, v) = match r {
+                    Ok(v) => (ok, v),
+                    Err(v) => (err, v),
+                };
+                scopes.push(HashMap::from([(arm.binding.0.clone(), Datum::Int(v))]));
+                let flow = self.block_inner(&arm.body, scopes);
+                scopes.pop();
+                return flow;
             }
             Expr::Call(name, args) => {
                 let mut values = Vec::new();
                 for arg in args {
                     values.push(value!(self.expr(*arg, scopes)));
+                }
+                if let Some(op) = Builtin::resolve(name) {
+                    return self.builtin(op, values, node.span).map(Flow::Value);
                 }
                 let index = self
                     .ast
@@ -247,5 +324,52 @@ impl Runtime<'_> {
             }
         };
         Ok(Flow::Value(v))
+    }
+
+    fn builtin(&mut self, op: Builtin, args: Vec<Datum>, span: Span) -> Result<Datum, Diagnostic> {
+        self.tick(span)?;
+        let mut it = args.into_iter();
+        let mut next = || it.next().expect("checked arity");
+        let tx = || {
+            Diagnostic::new(
+                "R_PROFILE",
+                "vault access requires host authorization",
+                span,
+            )
+        };
+        match op {
+            Builtin::Withdraw => {
+                let (Datum::Cap, Datum::Int(source), Datum::Int(asset), Datum::Int(amount)) =
+                    (next(), next(), next(), next())
+                else {
+                    unreachable!()
+                };
+                self.tx
+                    .as_mut()
+                    .ok_or_else(tx)?
+                    .withdraw(source, asset, amount, span)
+                    .map(Datum::Asset)
+            }
+            Builtin::Deposit => {
+                let (Datum::Asset(funds), Datum::Int(destination)) = (next(), next()) else {
+                    unreachable!()
+                };
+                self.tx
+                    .as_mut()
+                    .ok_or_else(tx)?
+                    .deposit(funds, destination, span)
+                    .map(Datum::Int)
+            }
+            Builtin::Ok | Builtin::Err => {
+                let Datum::Int(n) = next() else {
+                    unreachable!()
+                };
+                Ok(Datum::Result(if matches!(op, Builtin::Ok) {
+                    Ok(n)
+                } else {
+                    Err(n)
+                }))
+            }
+        }
     }
 }

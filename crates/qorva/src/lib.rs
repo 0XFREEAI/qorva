@@ -1,9 +1,10 @@
-//! QORVA R0. Compilation always precedes execution. No guest host interfaces.
+//! QORVA reference interpreter and isolated simulated vault.
 mod check;
 mod lexer;
 mod parser;
 mod runtime;
 mod syntax;
+pub mod vault;
 
 pub use runtime::{Limits, Value};
 

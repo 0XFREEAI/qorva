@@ -37,11 +37,32 @@ pub fn parse(tokens: Vec<Token>) -> Result<Ast, Diagnostic> {
         p.expect(")")?;
         p.expect("->")?;
         let result = p.ty()?;
+        let mut effects = Effects::default();
+        if p.take("effects") {
+            p.expect("(")?;
+            if !p.is(")") {
+                loop {
+                    let (effect, span) = p.name()?;
+                    if !effects.insert(&effect) {
+                        return Err(Diagnostic::new(
+                            "E_EFFECT",
+                            "unknown or duplicate effect",
+                            span,
+                        ));
+                    }
+                    if !p.take(",") {
+                        break;
+                    }
+                }
+            }
+            p.expect(")")?;
+        }
         let body = p.block()?;
         functions.push(Function {
             name,
             params,
             result,
+            effects,
             body,
             span,
         });
@@ -92,7 +113,7 @@ impl Parser {
         if let Kind::Word(n) = &self.current().kind {
             if [
                 "module", "fn", "let", "mut", "return", "repeat", "if", "else", "true", "false",
-                "Int", "Bool",
+                "Int", "Bool", "Asset", "Cap", "Result", "match", "effects",
             ]
             .contains(&n.as_str())
             {
@@ -110,9 +131,25 @@ impl Parser {
             Ok(Type::Int)
         } else if self.take("Bool") {
             Ok(Type::Bool)
+        } else if self.take("Asset") {
+            Ok(Type::Asset)
+        } else if self.take("Cap") {
+            Ok(Type::Cap)
+        } else if self.take("Result") {
+            Ok(Type::Result)
         } else {
-            Err(self.error("E_TYPE", "expected Int or Bool"))
+            Err(self.error("E_TYPE", "unknown type"))
         }
+    }
+    fn arm(&mut self, tag: &str) -> Result<Arm, Diagnostic> {
+        self.expect(tag)?;
+        self.expect("(")?;
+        let binding = self.name()?;
+        self.expect(")")?;
+        Ok(Arm {
+            binding,
+            body: self.block()?,
+        })
     }
     fn block(&mut self) -> Result<Block, Diagnostic> {
         self.depth += 1;
@@ -211,6 +248,13 @@ impl Parser {
             let value = self.expr(0)?;
             self.expect(")")?;
             value
+        } else if self.take("match") {
+            let input = self.expr(0)?;
+            self.expect("{")?;
+            let ok = self.arm("ok")?;
+            let err = self.arm("err")?;
+            self.expect("}")?;
+            self.node(Expr::Match { input, ok, err }, span)
         } else if self.take("if") {
             let condition = self.expr(0)?;
             let yes = self.block()?;

@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | M0 | R0 specification, threat model, workspace, decisions and CI | Implemented |
 | M1 | Lexer, parser, static checking, reference interpreter, CLI and real programs | Implemented |
-| M2 | Transactional linear resources and capabilities | Planned |
+| M2 | Transactional linear resources and capabilities | Implemented |
 | M3 | Executable guard coverage and finite policy evidence | Planned |
 | M4 | Authorized migration and versioned evidence | Planned |
 | M5 | QIR validation and Wasm differential execution | Planned |
@@ -13,4 +13,4 @@
 | M8 | Durable agent budgets and settlement | Planned |
 | M9 | Research preview hardening and review preparation | Planned |
 
-Next acceptance gate is a simulated asset vault with conserved balances, unforgeable scoped capabilities and atomic rollback after injected failures. Its resource and transaction semantics must be specified before implementation. No production release is scheduled.
+The next gate is executable guard coverage and finite policy evaluation. The [M2 vault](spec/vault.md) supplies the first protected operations for that work. No production release is scheduled.
