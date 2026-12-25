@@ -1,3 +1,4 @@
+mod migration;
 use qorva::vault::{Context, Operation, Policy, Vault};
 use qorva::{compile, policy, run, Diagnostic, Limits, MAX_SOURCE_BYTES};
 use std::{
@@ -57,8 +58,11 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if args == ["--help"] || args.is_empty() {
-        println!("QORVA by 0xFree\nUsage: qorva <check|run|simulate> <file.qorva> [--json]\n       qorva verify <source> <policy.json> [--json]\n       qorva inspect --security-abi <source> <policy.json>\n       qorva replay <source> <policy.json> <report.json>\n       qorva simulate <source> --policy <policy.json> --approve <domain,...> --trust-host\nResearch preview. All balances and approvals are simulated.");
+        println!("QORVA by 0xFree\nUsage: qorva <check|run|simulate> <file.qorva> [--json]\n       qorva verify <source> <policy.json> [--json]\n       qorva inspect --security-abi <source> <policy.json>\n       qorva replay <source> <policy.json> <report.json>\n       qorva simulate <source> --policy <policy.json> --approve <domain,...> --trust-host\n       qorva diff <from.qorva> <from.json> <to.qorva> <to.json>\n       qorva migrate <from.qorva> <from.json> <to.qorva> <to.json> --governors <domains> --approve <domains> --expires-at <slot> --trust-host [--prepay <domains>]\nResearch preview. All balances and approvals are simulated.");
         return ExitCode::SUCCESS;
+    }
+    if matches!(args[0].as_str(), "diff" | "migrate") {
+        return migration::command(&args, json);
     }
     if args[0] == "inspect"
         && args.get(1).is_some_and(|arg| arg == "--security-abi")

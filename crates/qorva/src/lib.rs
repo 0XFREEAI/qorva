@@ -7,6 +7,7 @@ mod runtime;
 mod syntax;
 pub mod vault;
 
+pub use policy::migration;
 pub use runtime::{Limits, Value};
 
 pub const MAX_SOURCE_BYTES: usize = 262_144;

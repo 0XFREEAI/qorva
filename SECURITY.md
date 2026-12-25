@@ -8,3 +8,6 @@ The currently supported security boundary is described in [the interpreter and v
 
 
 Guarded simulation accepts symbolic votes supplied by the local host. Treat a replay as an evidence comparison under the same trusted executable and inputs. Always review the [policy assumptions and bounds](spec/policy.md). Untrusted reports cannot authorize a transaction.
+
+
+The managed migration API uses process-local authority and symbolic approvals. Its replay checks apply to one live vault. The host controls genesis, governor identity, revocation, external obligations and logical time. Review the [migration boundary](spec/migration.md) before interpreting receipts.

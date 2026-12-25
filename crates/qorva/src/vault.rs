@@ -108,6 +108,19 @@ impl Vault {
             events: Vec::new(),
         })
     }
+    pub(crate) fn epoch(&self) -> u64 {
+        self.epoch
+    }
+    pub(crate) fn current_policy(&self) -> Policy {
+        self.policy
+    }
+
+    /// The managed profile validates the proposal under exclusive access.
+    /// There is no balance, allowance, or history write during publication.
+    pub(crate) fn publish_version(&mut self, next: u64, epoch: u64) {
+        self.policy.version = next;
+        self.epoch = epoch;
+    }
     pub fn balances(&self) -> Balances {
         self.balances
     }

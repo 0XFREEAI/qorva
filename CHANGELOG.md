@@ -2,6 +2,8 @@
 
 ## 0.1.0-dev
 
+M4 adds managed vault migration, exhaustive per-guard authority comparisons, exact-version approval commitments, deadline and replay checks, revocation, pending-obligation checks, cancellation and migration receipts. New CLI commands are `diff` and `migrate`. This profile changes policy on a live in-memory vault.
+
 M3 adds function guards, a resolved interpreter dispatch table, strict coverage, finite scenario verification, Security ABI output, report replay and guarded simulation. Serde and RustCrypto SHA-256 provide record handling and artifact digests. Ordinary M2 execution remains available for unannotated programs.
 
 M2 adds the simulated vault, scoped grants, ownership and effect checks, result matching, a `simulate` command with JSON output, injected cancellation tests and conservation checks. The new type names, `effects` and `match` become reserved words. Built-in function names are reserved for the interpreter.

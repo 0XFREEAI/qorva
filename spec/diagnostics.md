@@ -45,3 +45,13 @@ Ordinary simulation outputs `committed` with a value or `rolled_back` with a dia
 See [policy verification](policy.md) for the command forms. `verify --json` emits the full report with status `checked` or `rejected` and separate property results. `inspect --security-abi` prints metadata. `replay` emits `reproduced` on an exact match, including a reproduced rejection. Strict `simulate` prints a committed receipt or a diagnostic.
 
 `E_POLICY` rejects malformed policy inputs, including unknown voting domains. `E_SCHEMA` rejects unsupported policy versions. `E_BINDING` identifies missing local identity evidence. `E_ADMISSION` rejects an incomplete review or missing host trust. `E_VOTE` rejects duplicate approvals. `E_REPLAY` identifies mismatched canonical evidence. Runtime diagnostics `R_AUTH_REQUIRED` and `R_GUARD` distinguish missing review from insufficient votes.
+
+
+## Migration commands
+
+[Migration](migration.md) adds `diff` and `migrate`. A static comparison returns `eligible` or `rejected` and a structured difference. Migration emits `migrated` and a receipt on success. Admission failure exits 6. Invalid flags exit 2. A simulated payment trap exits 3.
+
+- `E_VERSION`, `E_REVIEW`, `E_PROGRAM`, `E_IDENTITY`, `E_BUDGET` and `E_EXPANSION` identify transition blockers.
+- `E_GOVERNANCE`, `E_REVOKED`, `E_INSTANCE` and `E_APPROVAL` reject invalid authority.
+- `E_STATE`, `E_STALE`, `E_OBLIGATION` and `E_PENDING` reject inconsistent state, expired snapshots or invalid obligation changes.
+- `E_EXPIRED`, `E_CLOCK` and `E_NONCE` enforce the live deadline, monotonic logical slot and next nonce. `R_CANCELLED` stops publication at the final cancellation checkpoint.

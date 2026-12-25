@@ -6,6 +6,17 @@
 
 By **0xFree**. Research preview `0.1.0-dev`.
 
+## Migrate a vault after a payment
+
+The managed vault checks which approval combinations gain or lose access before changing policy. Its [v2 policy](examples/treasury-v2.json) tightens the entry rule and lowers the grant limit. The demo transfers 25 units under v1, then applies v2 to the same vault.
+
+```sh
+cargo run --locked --bin qorva -- diff examples/guarded.qorva examples/treasury.json examples/guarded.qorva examples/treasury-v2.json
+cargo run --locked --bin qorva -- migrate examples/guarded.qorva examples/treasury.json examples/guarded.qorva examples/treasury-v2.json --governors guardian,backup --approve guardian,backup --expires-at 80 --trust-host --prepay owner,guardian
+```
+
+The receipt shows 75 source units, 25 destination units and 35 units of remaining allowance on both sides of migration. A [different v2 candidate](conformance/expanded-v2.json) passes its own scenarios but grants two new permissions. The comparison rejects that transition. [Read the migration contract](spec/migration.md).
+
 ## Verify a guarded transfer
 
 The [guarded vault](examples/guarded.qorva) requires two of three approval domains to move funds. The verifier runs the interpreted program under each scenario, including an offline owner and an adversary-controlled owner. Only a committed transfer counts.
@@ -81,13 +92,14 @@ Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Win
 - Linear assets, scoped capabilities, result matching and transitive effect checking.
 - Atomic in-memory transfers with cancellation, allowance tracking and committed events.
 - Executable guards, finite vote scenarios, artifact-bound reports and counterexample replay.
+- Versioned in-memory migration with source-governed approvals, replay rejection and authority comparison.
 - Human-readable errors and versioned JSON diagnostics.
 
 `qorva check` validates syntax, types, resource use and transitive effects. Use `qorva verify` for strict policy coverage and scenario evaluation. It does not execute the program or prove that arithmetic cannot trap. `qorva run` always compiles and checks before execution.
 
 ## Scope
 
-Milestones 0–3 cover the core language and a restricted simulated vault with one asset, two accounts and at most one transfer per transaction. The interpreter exposes no guest filesystem, network, process, environment, signing or blockchain operations.
+Milestones 0–4 cover the core language and a restricted simulated vault with one asset, two accounts and at most one transfer per transaction. The interpreter exposes no guest filesystem, network, process, environment, signing or blockchain operations.
 
 **Solana is the planned first blockchain backend.** [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) is the planned versioned SDK integration case. This repository currently neither generates Solana programs nor calls the Q-Day SDK.
 
@@ -103,6 +115,6 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 python tools/check_cli.py
 ```
 
-The CLI conformance script builds and executes the actual binary. Tests cover arithmetic boundaries, resource limits, malformed inputs, branch typing, lexical scope, recursion, loop behavior, capability checks, conservation, cancellation, rollback, guard coverage, finite scenarios, replay and diagnostic exit codes. CI runs on Linux and Windows. The deterministic malformed-input corpus is a smoke test, with coverage-guided fuzzing deferred.
+The CLI conformance script builds and executes the actual binary. Tests cover arithmetic boundaries, resource limits, malformed inputs, branch typing, lexical scope, recursion, loop behavior, capability checks, conservation, cancellation, rollback, guard coverage, finite scenarios, migration receipts, replay and diagnostic exit codes. CI runs on Linux and Windows. The deterministic malformed-input corpus is a smoke test, with coverage-guided fuzzing deferred.
 
 Licensed under [Apache-2.0](LICENSE). Copyright 2026 0xFree. Internal tests do not establish production security or formal soundness.

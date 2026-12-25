@@ -109,4 +109,36 @@ with tempfile.TemporaryDirectory() as tmp:
     check(["check", str(p)], 4, "error", "E_INPUT")
     p.write_bytes(b" " * 262145)
     check(["check", str(p)], 4, "error", "E_INPUT")
-print("CLI conformance passed: policy replay, real execution, vault commit and rollback, rejection, JSON, exit codes and bounded input")
+v2 = "examples/treasury-v2.json"
+expansion = "conformance/expanded-v2.json"
+pair = [guarded, policy, guarded, v2]
+diff = check(["diff", *pair], 0, "eligible")["difference"]
+assert diff["masks_checked"] == 8 and not diff["expanded"]
+assert diff["evidence_invalidated"] and len(diff["narrowed"]) == 4
+check(["verify", guarded, expansion], 0, "checked")
+blocked = check(["diff", *pair[:-1], expansion], 6, "rejected")["difference"]
+assert blocked["blockers"] == ["E_EXPANSION"]
+assert [entry["votes"] for entry in blocked["expanded"]] == [["guardian"], ["backup"]]
+
+flags = ["--governors", "guardian,backup", "--approve", "backup,guardian",
+         "--expires-at", "80", "--trust-host"]
+output = check(["migrate", *pair, *flags, "--prepay", "owner,guardian"], 0, "migrated")
+assert output["simulation"] and len(output["events"]) == 1
+receipt = output["receipt"]
+intent = receipt["intent"]
+before, after = intent["before"], receipt["after"]
+assert before["artifact"] == diff["source"]
+assert after["artifact"] == diff["target"] == intent["target"]
+assert before["balances"] == after["balances"] == {"source": 75, "destination": 25, "remaining": 35}
+assert before["events_sha256"] == after["events_sha256"]
+assert before["epoch"] == before["last_nonce"] == 0
+assert after["epoch"] == after["last_nonce"] == intent["nonce"] == 1
+assert before["policy"]["version"] == 1 and after["policy"]["version"] == 2
+canonical = json.dumps(["qorva.migration.v1", intent], sort_keys=True, separators=(",", ":"))
+assert hashlib.sha256(canonical.encode()).hexdigest() == receipt["commitment"]
+check(["migrate", *pair[:-1], expansion, *flags], 6, "error", "E_EXPANSION")
+check(["migrate", *pair, *flags[:-1]], 2, "error", "E_USAGE")
+check(["migrate", *pair, *flags[:3], "guardian", *flags[4:]], 6, "error", "E_GOVERNANCE")
+check(["migrate", *pair, *flags[:5], "50", "--trust-host"], 6, "error", "E_EXPIRED")
+check(["migrate", *pair, *flags, "--prepay", "owner"], 3, "error", "R_GUARD")
+print("CLI conformance passed: migration, policy replay, vault transactions, diagnostics and bounded input")

@@ -20,18 +20,18 @@ pub(super) struct Model {
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Initial {
-    source: i64,
-    destination: i64,
-    grant_limit: i64,
-    expires_at: u64,
-    slot: u64,
+    pub source: i64,
+    pub destination: i64,
+    pub grant_limit: i64,
+    pub expires_at: u64,
+    pub slot: u64,
 }
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Domain {
     pub id: String,
-    principal: i64,
+    pub principal: i64,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -146,7 +146,7 @@ impl Model {
         }
         Ok(m)
     }
-    fn fresh(&self) -> Result<Vault, Diagnostic> {
+    pub fn fresh(&self) -> Result<Vault, Diagnostic> {
         Vault::new(self.vault, self.initial.source, self.initial.destination)
             .map_err(|e| invalid("E_POLICY", e))
     }
@@ -184,10 +184,8 @@ impl Model {
         }
     }
 
-    // Both model exploration and admitted execution take this exact path.
-    pub fn attempt(&self, p: &Program, mask: u16, revoked: bool) -> Result<Receipt, Diagnostic> {
-        let permissions: Vec<_> = p
-            .ast
+    pub fn permissions(&self, p: &Program, mask: u16) -> Vec<bool> {
+        p.ast
             .functions
             .iter()
             .map(|f| {
@@ -197,7 +195,12 @@ impl Model {
                     .and_then(|g| self.rule(&g.rule))
                     .is_some_and(|r| self.allows(r, mask))
             })
-            .collect();
+            .collect()
+    }
+
+    // Exploration, admitted execution and migration share one rule evaluator.
+    pub fn attempt(&self, p: &Program, mask: u16, revoked: bool) -> Result<Receipt, Diagnostic> {
+        let permissions = self.permissions(p, mask);
         let mut vault = self.fresh()?;
         let grant = vault.issue(
             Operation::Transfer,

@@ -34,6 +34,12 @@ Local Windows validation passed 44 Rust tests in both debug and release profiles
 
 Local Windows validation passed 56 Rust tests in debug and release, workspace checking, strict Clippy, formatting and CLI conformance. The finite search matched a vote-count oracle across 81 cases. Release execution reproduced the two-of-three policy result, the one-of-three counterexample and the omitted-guard failure.
 
+## M4 — Implemented for live in-memory vaults
+
+[Managed migration](spec/migration.md) compares all domain vote sets, requires exact source and target artifacts, enforces the next policy version, and checks the original migration electorate. Approvals bind a live snapshot, expiry and nonce. Publication invalidates old grants while retaining balances, allowance, payment history and revoked domains.
+
+Local Windows validation passed 71 Rust tests in debug and release, strict Clippy, formatting, workspace checking and CLI conformance. Fifteen migration tests include 32 balance configurations, replay, stale state, cross-instance approval rejection, cancellation, outstanding obligations and expansion detection. The CLI test independently recomputes the approval commitment.
+
 ## Next gate
 
-M4 covers exact-version authorized migration, replay prevention, state preservation and authority changes. QIR, Solana generation and Q-Day integration remain future work. See [known limitations](KNOWN_LIMITATIONS.md).
+M5 covers validated QIR and differential Wasm execution. Solana generation and Q-Day integration remain future work. See [known limitations](KNOWN_LIMITATIONS.md).

@@ -10,4 +10,6 @@ The [simulated vault](vault.md) additionally trusts the embedding to configure t
 
 The [M3 verifier](policy.md) models approval decisions symbolically. A trusted host defines principal identities, credential domains, policy, executable path and current binary. SHA-256 binds local artifacts for reproducibility. A substituted host, fraudulent approval or misleading domain assumption falls outside this guarantee. Only strict verification establishes the reported conditional results. The ordinary M2 fixture accepts unannotated source. No secret handles, real signing, financial operations or blockchain backend are provided.
 
+The [M4 migration profile](migration.md) trusts the host to select and authenticate the original governors, report revocations and external obligations, advance time and retain one managed instance. The CLI accepts symbolic names only. A receipt conveys no execution rights. A restarted process cannot recover replay history. The bare M2 vault remains a separate host-controlled fixture.
+
 Current assurance consists of executable tests and specified behavior. Formal soundness, completeness, sandbox escape resistance, production hardening and independent review are outstanding.

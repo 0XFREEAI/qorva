@@ -1,4 +1,5 @@
 //! Strict, finite policy checks for the single-transfer interpreter profile.
+pub mod migration;
 mod model;
 mod search;
 
