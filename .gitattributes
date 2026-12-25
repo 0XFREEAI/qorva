@@ -1,4 +1,12 @@
-# Keep embedded SBF source and dependency identities stable on Windows.
+# Source, dependency identities and public evidence must survive a checkout.
+*.rs text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+*.sql text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.qorva text eol=lf
 crates/qorva/src/solana/* text eol=lf
 examples/*.qorva text eol=lf
 examples/*.json text eol=lf

@@ -26,6 +26,11 @@ jobs:
       - run: node tools/agent/demo.mjs
       - run: cargo test --release --workspace --locked
       - run: python tools/check_cli.py
+      - run: python tools/check_cli.py --binary target/release/qorva${{ runner.os == 'Windows' && '.exe' || '' }}
+      - run: python tools/preview/conformance.py
+      - run: python tools/preview/mutate.py
+      - run: python tools/preview/test_preview.py
+      - run: python tools/preview/verify.py
   qday:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -48,3 +53,25 @@ jobs:
         run: |
           node verify.mjs fixtures/fresh.json
           node verify.mjs fixtures/retained.json
+
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.98.1 --profile minimal
+      - run: cargo fetch --locked --target x86_64-unknown-linux-gnu
+      - name: Compare two independent frozen builds and archives
+        run: python3 tools/preview/rebuild.py --out target-m9
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.98.1 --profile minimal
+      - run: cargo install cargo-audit --locked --version 0.23.0
+      - run: python3 tools/preview/dependencies.py --audit

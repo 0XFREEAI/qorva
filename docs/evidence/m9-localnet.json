@@ -1,0 +1,2180 @@
+{
+  "binaries": {
+    "qorva": "96b81716861fdced21cb9dc98c3008eb562e82f2d0fc6807e7c54db38de431ca",
+    "qorva-agent": "d5c5ca514fb2cb14beddda6c632be2f219236759d97eb42e6c2121f38dfcb509"
+  },
+  "qday": {
+    "fresh": {
+      "cacheAndUploadClosed": true,
+      "cacheRefundLamports": 144378240,
+      "checkedSlot": 66,
+      "claimSigners": [
+        "68BQmhgMamxRMiXaQWbizZ3CGx3U2WVdohfXQ7bnfQgE",
+        "CiaQ9B8mCanYH3GTZTcZ1HZ944dLKPCQPDYwrekfLCno"
+      ],
+      "claimSlot": 65,
+      "cutoff": "56",
+      "deployment": {
+        "authority": "11111111111111111111111111111111",
+        "elf": "07651cb58a19a4d36e6a6a9e78ecc27eca2b86941b8e4911e867bc52058f192b",
+        "genesis": "8c2y6vkxwMRW2zzBXWJubHAniy9L45V3Rdsu9ZwvLb9Z",
+        "slot": 0
+      },
+      "destination": "CiaQ9B8mCanYH3GTZTcZ1HZ944dLKPCQPDYwrekfLCno",
+      "evidenceSha256": "eaebcd51506c853a47bb619ebe30759b4cf9c9c2162b8558b7a99f4c850b0cec",
+      "fees": {
+        "enroll": 10000,
+        "lock": 50000,
+        "recover": 50000
+      },
+      "frame": "9eKDKkZoxvEi5apTqvmUkDAMpFq7mRGrGMK2UvWQTs3v",
+      "genesis": "8c2y6vkxwMRW2zzBXWJubHAniy9L45V3Rdsu9ZwvLb9Z",
+      "ids": {
+        "enroll": [
+          "5KzXhznCfX6dR84GWxJWi4WUTzgnqXhDyMJmsryXV18rPsLvf6hh2zdrbSHxZaBtJhCoXrwsVFq5v5isRBHVZaPh"
+        ],
+        "lock": [
+          "3y4Q6id77DcVt1sJm5MXhaYEstnKLnax24gaNgHTGkHGRUKKMnaZi3A9K7N8LJsVft9Tjh2gubmQ3Um2BnnNAEhL",
+          "5oNxkGuX8t3jTZcNaVQqoLz79aAaJUuedeEhgVsGcSyMeuVUKhrpDgnnHJprNbyBKfc3u6264kMc4kaqQMRTkiny",
+          "62nXnFC2469nkFdEruR4DaCtqNESpeSGEk96UC4MKtY5cTucZ4hU36ULUBRLBh5GCu6pQP5icCEEeR6Y7uhjBrqM",
+          "4dXAmEP6XZQGRKYdxk46HU6n84R5utJER8fA1Kgo89XZx9j6yPTeNuYGX6nLUmxmT6v8xBheqoaqZDCBm59pPZPi",
+          "5EGqijHrPxi4Pj9fuW1M7Dpb7XBcVgYnj92A2ZcFwpAx463pMT7PR6bJiYhr2nztRuPv5RNzkus6SX96Se7zvFHX",
+          "4ZJCtWhs1yaadJUJM4dpAmDot24AqC44Z9HDMpJ4rfSQt12Wm4GJbtxxBcrXnpL4KsG296pP7BETwhjG1zeMaW1k",
+          "3Ybb8YKL9XvKsfReSvdj77kg3XrEGaR1eYsbhnpuE5szzVSDv3XmGpEoKUZEsLpoFEiL2W36NymFYQjzC6jwUVLt",
+          "57PnPTDRCdsLFWS8Smwio7y3tokhp3GNM5vG2FQ2fv184yfvG1YA39gRTXeA2dhdnHX4iRHyzwPPuv8UaemLa4Jr"
+        ],
+        "recover": [
+          "F4m5rbJB5qSbKfoxxfuGAzqRtBBWn83GGd9tNLhzQcBH2VbaiAuBG6JTr5HGcm4yad5grYgWNr7TKMGVjyqogDa",
+          "3zy9qmThxamUzFTYNW3NQPQkn16Yvwd5QTWMv3LJcC6AWnMMwy43LBZt66Lr6F9NPk2NJDdbFyyrTUPnuV8ExT86",
+          "7E2EjFpR8iZTCdDiaDM4adjDw7qJNAFiG2bweZULTGz5DDmFgTVDh8o1t1zw1L4ZtTSN4n9PWZYZUKCkyjoKHBQ",
+          "2ntgvFHgBTgcXGFB6rTTDn9x3pJX5k7LjYxdxd2FcgwngrnPJXdgcvLFp1WHfaUn35ovSC5tV6CFQy1bVRUzN58e",
+          "3QUabFFm4b6nZyXHGMBHN4DCD65XUi1EBomZGsr2Fe63B9cVM4AxfL8nmWwEXQjcoj4dBgEZYYtEccHxj644hjei",
+          "2MpHzqJ4wxTW3hBD2tdKQPY54EoJNpuxcuEogQyWw2nhToyY54CycbxdyuQz6wQU2bTMVq7szQNkNRiW75p7vftQ",
+          "4oxGJjWivgHfpWxUhiKHs5Vx7aG9q9e4ejNamXXwEYwZ5idMo9fKqC4w73oZBYo49Dkxa2u5sFrucxZyK82kMBVN",
+          "5npgq9cvxVmcufQiKacQj7mMMBmhnLMBAaPVoibGPgAeVxKs8nLdvJUrM9ot13hkeofcnnmj7AuwXmVYgRegwSJr"
+        ]
+      },
+      "intentIds": {
+        "enroll": "b14b900fa2225d391dfe834a7b26e87dbffdc62d40b688feca202da49663cbcc",
+        "lock": "f9cde404dee3de3940dda1076b4e2b31fdee85287425a5acb7b63701d34de5ee",
+        "recover": "ca733c9a093aafe9176b12671941344a5b25af7f26e758a800ab6d2ca2ed4ce6"
+      },
+      "keyHash": "a5944cb4dcae6d208fe2f0e1c8580c4931199e033945fa7337acd53a33cbdbb0",
+      "lamports": "1000000",
+      "lockSlot": 11,
+      "mint": "Apd7nrJm97tRACu3fBgzouTu71UC67TiadBhB5ojaocS",
+      "negativeSimulations": [
+        {
+          "error": {
+            "InstructionError": [
+              0,
+              {
+                "Custom": 6012
+              }
+            ]
+          },
+          "reason": "InvalidChunk",
+          "units": 2963
+        },
+        {
+          "error": {
+            "InstructionError": [
+              1,
+              {
+                "Custom": 6010
+              }
+            ]
+          },
+          "reason": "InvalidRecoveryProof",
+          "units": 274714
+        }
+      ],
+      "network": "localnet",
+      "operations": [
+        "register_vault",
+        "begin_upload",
+        "append",
+        "append",
+        "append",
+        "append",
+        "append",
+        "prepare",
+        "lock_vault",
+        "release_cache",
+        "begin_upload",
+        "append",
+        "append",
+        "append",
+        "append",
+        "append",
+        "prepare",
+        "recover_vault",
+        "release_cache"
+      ],
+      "originalInRecovery": false,
+      "owner": "tHxQTHEFwr5zHvnYatvYbt6oJzcFGMK4Jj9PDbzUpwt",
+      "policy": "absent",
+      "profile": "classic SPL, delayed v4 recovery",
+      "program": "8TBPZA3Fn7vyUtJHVKmPDBf4fh1vY8cXQwzNyeB4tGmn",
+      "proof": "ML-DSA-44 lock and claim signatures verified against signed upload chunks",
+      "rawAmount": "100",
+      "recoveryTransactions": 8,
+      "relay": "68BQmhgMamxRMiXaQWbizZ3CGx3U2WVdohfXQ7bnfQgE",
+      "retained": false,
+      "schema": 1,
+      "scope": "finalized RPC read, execution metadata trusted",
+      "sdk": "0.3.0-rc.6",
+      "setupId": "4E1cR26aM3UY3jKFdENjJqKYvSsDNiddJRwouodQxHz4ER1WzGXjyWr3vWamUWXzXPjMb2DKMqeDEH4BGrSfTLem",
+      "token": "AUzmhcCYFvSoRuAo8Xqtozcm9oPkrLWhziDXkV4628U5",
+      "uploadRefundLamports": 26949120
+    },
+    "retained": {
+      "cacheAndUploadClosed": true,
+      "cacheRefundLamports": 144378240,
+      "checkedSlot": 74,
+      "claimSigners": [
+        "68BQmhgMamxRMiXaQWbizZ3CGx3U2WVdohfXQ7bnfQgE",
+        "FgBChMvVrKW3FysUa3yL7WnpwERVRXkVB2AiX2JdrC13"
+      ],
+      "claimSlot": 74,
+      "cutoff": "66",
+      "deployment": {
+        "authority": "11111111111111111111111111111111",
+        "elf": "07651cb58a19a4d36e6a6a9e78ecc27eca2b86941b8e4911e867bc52058f192b",
+        "genesis": "8c2y6vkxwMRW2zzBXWJubHAniy9L45V3Rdsu9ZwvLb9Z",
+        "slot": 0
+      },
+      "destination": "FgBChMvVrKW3FysUa3yL7WnpwERVRXkVB2AiX2JdrC13",
+      "evidenceSha256": "9ef1716364167d92ba2411fff54833a42008e4fa8aa19527f475b50d448946ae",
+      "fees": {
+        "enroll": 10000,
+        "lock": 50000,
+        "recover": 40000
+      },
+      "frame": "4F3H8FQ9XiZNPcWCh982RmHC9cFqj6RHep8T9D3Uz59B",
+      "genesis": "8c2y6vkxwMRW2zzBXWJubHAniy9L45V3Rdsu9ZwvLb9Z",
+      "ids": {
+        "enroll": [
+          "yopMx8JQuLaBDC9VkfWNuers1E7tJaXoGDddCnGrwEyA4QkrqKtR39YC37bimnEQ9Bw4bhGiZrfswFSanqoQ2HE"
+        ],
+        "lock": [
+          "3sPojVNLGKLTXt6rexgygwCTbA8wem2vnNEDGEALAPxGC9Mi4QomLc2rpnbxVyuFTh9awdvwSK3oouMtDHyDbxdG",
+          "64vvgk2aU7wyZwQ1UVLUey4R2GVwS2hKC4GFo9n5Z1uwXw97TB2pW8FkY1uUwRBySvwDU9KRAH6huPcK6AgKvHZ8",
+          "2kS6JUyzf8v7xkZxcBTxDeHDxP4oPUyGZWv4kBuKjVHxd9Q91u7RBYsxzooTevpp2eMk9Asing5p7MkbZgpKYoBs",
+          "9CVNgpZBBZwdreyT3ajKaMLQHgZQbhkwywa4hK4ZnMAiEfSjMAxyDxWBRBUwjhRwjzBRWxossrjosMMzzeH7ev6",
+          "3KM51g5srXYWr1fFPymW6GnARzi9FvACg3hT1cXW9wA6FXUM5D57fiUbTcJDvYXi2jyaEtNVqu6foENyZhgukNfW",
+          "4yfhM8Z4Fd4ggKbaqdFhNC5XF5T7LFtKzUTtdroyyhJQxrFf7WFZf8ibWD66spyPZwqKke3ovKsGfRAHRzvbq2NT",
+          "3DvfoeXVdUJETjWvxrRQCjKtgRcYzf67uGfbJXiSGYa9qAqzhRDMc67CncizEUr4cEfThBYiuF37WgjPw4khg9ax",
+          "4Krb9Eti6K5JMrkSx6pyqDeqKmBQwJiB8DsTgoqUAYS6ex8mztvmTVWEydM4zpvoAF6RypSKC7Qzvoq1tMuBFcwP"
+        ],
+        "recover": [
+          "2knq679YCuv8MbhPdz2k1kiCb5XyXPSM7XusWyhSJB4rsGxvUwXQ6b7c9YFwzuc7DaWc1a5cxmj2XVXKT1A9B9UN",
+          "4QQpLZV9LVFUsNepr3uC579NGTwFBndRooq2khpmKmMC8WoUF8aafRfQXLjf6h3YuKiPoooL72qBSVe7RRdTKKY",
+          "2Hrtvcm7SC2f2Cuh6q5kr86RRSMxWBKKnBmgzpgrNBHntUaqjNQoeRMAztqUK9xdgFn8UHTeh14PGFQ81vDgtfoX",
+          "2Ff6Cj1mEpRWLSTHpY4pCnkUAW7ncXrLWwLmNprRai4WW5a6d5aUiwNP2aacrKh1EcrqKBTkR7kXxhNzkK874TYW",
+          "5xw8zSKhY2KZYCG1D2CmsxZudVfXmBJA14myUELf3qbCeT9Syf6QeAkUksR1AENRXS6gAbUzJDahvadWDBQCNEiF",
+          "4rfnuZVvv8MHzoKTJ93Gyv9Q7TwUqBBVDAk47YejuZXs79bqtS5pckFCABcU5mjGKi1G9n7aGQjAEHVvUrsw93ma",
+          "4W93TiheZhgKdF8eqhmXkapwEJHMe7kCChy2vEuUxqQKmQ6J1LFxtFaAhcY5DG7Ku6v2GNBVbGcNLaNjuTiELyUi"
+        ]
+      },
+      "intentIds": {
+        "enroll": "7776925f2170788e93efa93feff0fac7c6a7346380aff293ab58524d969b221c",
+        "lock": "18aae292a96c11934bc6b173f25768333b73adc70a5691c9dd80a68c7ec8cc6c",
+        "recover": "413e00121a08dffaa62f88b12d14df7b6c31082a1480c764a9c0c49c627b16eb"
+      },
+      "keyHash": "a5944cb4dcae6d208fe2f0e1c8580c4931199e033945fa7337acd53a33cbdbb0",
+      "lamports": "1000000",
+      "lockSlot": 21,
+      "mint": "8Tv1TpHipZ21QYaWMEzcoZt1bXhLaPn4o6Cp69YnZX59",
+      "negativeSimulations": [
+        {
+          "error": {
+            "InstructionError": [
+              0,
+              {
+                "Custom": 6012
+              }
+            ]
+          },
+          "reason": "InvalidChunk",
+          "units": 2963
+        },
+        {
+          "error": {
+            "InstructionError": [
+              1,
+              {
+                "Custom": 6010
+              }
+            ]
+          },
+          "reason": "InvalidRecoveryProof",
+          "units": 271943
+        }
+      ],
+      "network": "localnet",
+      "operations": [
+        "register_vault",
+        "begin_upload",
+        "append",
+        "append",
+        "append",
+        "append",
+        "append",
+        "prepare",
+        "lock_vault",
+        "begin_upload",
+        "append",
+        "append",
+        "append",
+        "append",
+        "append",
+        "recover_vault",
+        "release_cache"
+      ],
+      "originalInRecovery": false,
+      "owner": "BWGNBcFhWHXbUjxdBydM95Q6Tva985nguse6WSgEPw9n",
+      "policy": "absent",
+      "profile": "classic SPL, delayed v4 recovery",
+      "program": "8TBPZA3Fn7vyUtJHVKmPDBf4fh1vY8cXQwzNyeB4tGmn",
+      "proof": "ML-DSA-44 lock and claim signatures verified against signed upload chunks",
+      "rawAmount": "100",
+      "recoveryTransactions": 7,
+      "relay": "68BQmhgMamxRMiXaQWbizZ3CGx3U2WVdohfXQ7bnfQgE",
+      "retained": true,
+      "schema": 1,
+      "scope": "finalized RPC read, execution metadata trusted",
+      "sdk": "0.3.0-rc.6",
+      "setupId": "4dfRegUbRXDAmc8tDiTAKxCD8jjJPw94n94Rn8byvxwwaEVnE5M26B9Ko7jUufiwMP8txg4nc6TinXQvW8bv2bht",
+      "token": "F4DgYupYWJXyRojU3GJBRFkMqqYo6L12fMxoXF1fdStU",
+      "uploadRefundLamports": 26949120
+    }
+  },
+  "schema": 1,
+  "vaults": {
+    "agent": {
+      "broadcast": false,
+      "budget": {
+        "available": 35,
+        "available_fees": 25000,
+        "held_fees": 0,
+        "paid_fees": 15000,
+        "period": 20812,
+        "reserved": 0,
+        "settled": 25
+      },
+      "changed": true,
+      "duplicate_permits": 0,
+      "duplicate_settlement_changed": false,
+      "elf_sha256": "68238d8729647bce5978b833057c1df18fd94ddc4679ab3b15215d8d4ba0f915",
+      "events": [
+        {
+          "at": 1798215637,
+          "phase": "proposed",
+          "request": {
+            "command": "propose",
+            "intent": {
+              "amount": 25,
+              "compute_units": 200000,
+              "expires_at": 1798215757,
+              "fee_cap_lamports": 20000,
+              "nonce": 1,
+              "schema": 1,
+              "scope": {
+                "artifact": "32573393a99af1bd535327150dfbb53d0a87c1ca2a29ab19b242b34cd1578b17",
+                "asset": "d22c26c0bcfc99e5424a12b61647a3f1029b9453a7e9cd3fc085ea952b94d28e",
+                "chain": "e0f07debf3f3aec4e7c102786bb5e868c3433004b684426fd4a506ddb3e671eb",
+                "destination": "87063e8c6f10fe6986e45db3c1d2b744c0eacaf6d45774149ed87aee09b70d6b",
+                "operation": "vault_transfer",
+                "policy_version": 1,
+                "principal": 42,
+                "program": "4738a55d75e0b193631ecad5d81b99bd7b04cb17c11ba9fad6d311441c4dbab5",
+                "source": "dfa9028a212237481a0e017c19e3568e5911423bb3a098473e19fbf68c95e34d",
+                "unit": "spl_raw"
+              }
+            }
+          },
+          "sequence": 1
+        },
+        {
+          "at": 1798215637,
+          "phase": "validated",
+          "request": {
+            "command": "validate",
+            "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+          },
+          "sequence": 2
+        },
+        {
+          "at": 1798215637,
+          "phase": "reserved",
+          "request": {
+            "command": "reserve",
+            "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+          },
+          "sequence": 3
+        },
+        {
+          "at": 1798215637,
+          "phase": "approved",
+          "request": {
+            "command": "authorize",
+            "proof": "3de5dbaab33ac734b2edb78044b0605fe65b1d79c120687a738a62f9e7702d4237a1eaf0cb668b8a84df6464ada7cc5f6eda369397848884eb350c33f0e7f901",
+            "statement": {
+              "action": {
+                "action": "approve"
+              },
+              "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+            }
+          },
+          "sequence": 4
+        },
+        {
+          "at": 1798215637,
+          "phase": "signed",
+          "request": {
+            "command": "authorize",
+            "proof": "8489c018a1dc4821ade7e499c31e45b4a9b6563ecfbdec96e0ca1809e30c53e8bbee2d7011e29eda69b9cd26d1cce55ef74d70ab5c21c8d0eaafe9395438b40f",
+            "statement": {
+              "action": {
+                "action": "signed",
+                "wire": {
+                  "last_valid_height": 193,
+                  "tx_signature": "3a43f9d4780a947ee89e7acd2d171b3a38dccd66d21b36eed5f48155b53663db74bb14f83fd6c2f0a5b19fa1bc922d78c964fd3eaed52235ba934704b8112007",
+                  "wire_sha256": "389648325c2a10cf98f8c54b897e809aa80903636b42f839ffba1e396ff8b3a4"
+                }
+              },
+              "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+            }
+          },
+          "sequence": 5
+        },
+        {
+          "at": 1798215637,
+          "phase": "submitted",
+          "request": {
+            "command": "authorize",
+            "proof": "4fd2d1c0591e61b57d147d8e14b1a6abef76aa941b49dfd4a3ce9e941b72a8ffaf41d47f52e72f2b270c53a78cbd5a21521a700ac418d45fee9e8d36b44dfd03",
+            "statement": {
+              "action": {
+                "action": "dispatch",
+                "attempt": 1,
+                "wire_sha256": "389648325c2a10cf98f8c54b897e809aa80903636b42f839ffba1e396ff8b3a4"
+              },
+              "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+            }
+          },
+          "sequence": 6
+        },
+        {
+          "at": 1798215637,
+          "phase": "reconciliation_required",
+          "request": {
+            "attempt": 1,
+            "command": "uncertain",
+            "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+          },
+          "sequence": 7
+        },
+        {
+          "at": 1798215637,
+          "phase": "retry_ready",
+          "request": {
+            "command": "authorize",
+            "proof": "334db0e41ecd7e252cdd65b457f56fdcf65d9fcfb12d7962dbff3e57f629b08dea6f3fe347bb448afd1da9f4b0b845f829685dd52961e49a7f15f0a1cba39e0e",
+            "statement": {
+              "action": {
+                "action": "absent",
+                "attempt": 1,
+                "block_height": 43,
+                "observed_at": 1798215637,
+                "tx_signature": "3a43f9d4780a947ee89e7acd2d171b3a38dccd66d21b36eed5f48155b53663db74bb14f83fd6c2f0a5b19fa1bc922d78c964fd3eaed52235ba934704b8112007",
+                "vault_nonce": 0
+              },
+              "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+            }
+          },
+          "sequence": 8
+        },
+        {
+          "at": 1798215637,
+          "phase": "submitted",
+          "request": {
+            "command": "authorize",
+            "proof": "4d3519a6aaf286123a620b8cdad1e8fafb8880f3cddd5d4d1826fbda4085ca368d5cb5788cc67ca1a0c85461088ed5e38c5baf7e578612d51ed2f7fa9f800301",
+            "statement": {
+              "action": {
+                "action": "dispatch",
+                "attempt": 2,
+                "wire_sha256": "389648325c2a10cf98f8c54b897e809aa80903636b42f839ffba1e396ff8b3a4"
+              },
+              "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+            }
+          },
+          "sequence": 9
+        },
+        {
+          "at": 1798215637,
+          "phase": "reconciliation_required",
+          "request": {
+            "attempt": 2,
+            "command": "uncertain",
+            "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+          },
+          "sequence": 10
+        },
+        {
+          "at": 1798215666,
+          "phase": "finalized",
+          "request": {
+            "command": "authorize",
+            "proof": "db9571470170ede6beebd23788eb7a8192252be7b5225972e6b3ca152fc41761280a9562cf7626cce0a0ca83e77f2d50eb11b3a0ce7e3a3a50e1bfe08ae02e07",
+            "statement": {
+              "action": {
+                "action": "settle",
+                "receipt": {
+                  "amount": 25,
+                  "fee_lamports": 15000,
+                  "finalized_slot": 44,
+                  "outcome": "paid",
+                  "tx_signature": "3a43f9d4780a947ee89e7acd2d171b3a38dccd66d21b36eed5f48155b53663db74bb14f83fd6c2f0a5b19fa1bc922d78c964fd3eaed52235ba934704b8112007",
+                  "vault_nonce": 1
+                }
+              },
+              "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7"
+            }
+          },
+          "sequence": 11
+        }
+      ],
+      "genesis": "G951xdiTZhMPc9gCRqi9xpF1eoKL82u3WdKKJnbeJbmt",
+      "lost_response": "reconciliation_required",
+      "network": "disposable-localnet",
+      "operation": {
+        "attempt": 2,
+        "id": "a7e4f9bc2e1005a69a12a964e077059fd6bf583b7a7f4d7638611c40727f65d7",
+        "intent": {
+          "amount": 25,
+          "compute_units": 200000,
+          "expires_at": 1798215757,
+          "fee_cap_lamports": 20000,
+          "nonce": 1,
+          "schema": 1,
+          "scope": {
+            "artifact": "32573393a99af1bd535327150dfbb53d0a87c1ca2a29ab19b242b34cd1578b17",
+            "asset": "d22c26c0bcfc99e5424a12b61647a3f1029b9453a7e9cd3fc085ea952b94d28e",
+            "chain": "e0f07debf3f3aec4e7c102786bb5e868c3433004b684426fd4a506ddb3e671eb",
+            "destination": "87063e8c6f10fe6986e45db3c1d2b744c0eacaf6d45774149ed87aee09b70d6b",
+            "operation": "vault_transfer",
+            "policy_version": 1,
+            "principal": 42,
+            "program": "4738a55d75e0b193631ecad5d81b99bd7b04cb17c11ba9fad6d311441c4dbab5",
+            "source": "dfa9028a212237481a0e017c19e3568e5911423bb3a098473e19fbf68c95e34d",
+            "unit": "spl_raw"
+          }
+        },
+        "period": 20812,
+        "phase": "finalized",
+        "receipt": {
+          "amount": 25,
+          "fee_lamports": 15000,
+          "finalized_slot": 44,
+          "outcome": "paid",
+          "tx_signature": "3a43f9d4780a947ee89e7acd2d171b3a38dccd66d21b36eed5f48155b53663db74bb14f83fd6c2f0a5b19fa1bc922d78c964fd3eaed52235ba934704b8112007",
+          "vault_nonce": 1
+        },
+        "retry_until": null,
+        "sequence": 11,
+        "submitted_at": 1798215637,
+        "wire": {
+          "last_valid_height": 193,
+          "tx_signature": "3a43f9d4780a947ee89e7acd2d171b3a38dccd66d21b36eed5f48155b53663db74bb14f83fd6c2f0a5b19fa1bc922d78c964fd3eaed52235ba934704b8112007",
+          "wire_sha256": "389648325c2a10cf98f8c54b897e809aa80903636b42f839ffba1e396ff8b3a4"
+        }
+      },
+      "policy": {
+        "approver": "de1e36d1fd65e43c6722e7f08a1b0e92c0d7e6a3ebb79c4bea1107bb4fb02a8d",
+        "compute_units": 200000,
+        "fee_limit_lamports": 40000,
+        "limit": 60,
+        "max_fee_lamports": 20000,
+        "observer": "786594467cc642061ff9bf063ed469658c3e81725546f4fe8298756b709396dd",
+        "period_seconds": 86400,
+        "schema": 1,
+        "scope": {
+          "artifact": "32573393a99af1bd535327150dfbb53d0a87c1ca2a29ab19b242b34cd1578b17",
+          "asset": "d22c26c0bcfc99e5424a12b61647a3f1029b9453a7e9cd3fc085ea952b94d28e",
+          "chain": "e0f07debf3f3aec4e7c102786bb5e868c3433004b684426fd4a506ddb3e671eb",
+          "destination": "87063e8c6f10fe6986e45db3c1d2b744c0eacaf6d45774149ed87aee09b70d6b",
+          "operation": "vault_transfer",
+          "policy_version": 1,
+          "principal": 42,
+          "program": "4738a55d75e0b193631ecad5d81b99bd7b04cb17c11ba9fad6d311441c4dbab5",
+          "source": "dfa9028a212237481a0e017c19e3568e5911423bb3a098473e19fbf68c95e34d",
+          "unit": "spl_raw"
+        },
+        "signer": "f5176ef0e0070bc89312389af0b98dc6fe4e326c21f5045ef670baf32a3bf8c8",
+        "submitter": "5f0e6faed06c0a71de8377d024be583d4e8b047470bf37523322ac556b9edaef",
+        "transfer_amount": 25
+      },
+      "policy_id": "262baf2cd45b9e284eec4653eea469ed9eec01819a2d61bddd5db7a7670d69db",
+      "post_balances": [
+        75,
+        25
+      ],
+      "pre_balances": [
+        100,
+        0
+      ],
+      "program": "5o23ajzs3j3Y7Agj9iVDhp6VHtCkP9y1WamYDkjMpebv",
+      "schema": 1,
+      "states": [
+        "proposed",
+        "validated",
+        "reserved",
+        "approved",
+        "signed",
+        "submitted",
+        "reconciliation_required",
+        "retry_ready",
+        "submitted",
+        "reconciliation_required",
+        "finalized"
+      ],
+      "transaction": "2AZmpEBqbGFTWrREjSK8vdXtvGBoZxSdi68XXFP2x9HYsc56mDQfq3iQaLhJbvYQb2m1RP4rUmMjCu4x86YEiuV8",
+      "validator": {
+        "feature-set": 2681577653,
+        "solana-core": "4.4.2"
+      }
+    },
+    "genesis": "G951xdiTZhMPc9gCRqi9xpF1eoKL82u3WdKKJnbeJbmt",
+    "network": "disposable-localnet",
+    "runtime": {
+      "feature-set": 2681577653,
+      "solana-core": "4.4.2"
+    },
+    "schema_version": 1,
+    "tools": {
+      "cargo-build-sbf": "cargo-build-sbf 4.5.0\nDefault platform-tools: v1.57\nDefault Rust: 1.95.0",
+      "solana-test-validator": "solana-test-validator 4.4.2 (src:1def29ed; feat:9fd5a0b5, client:Agave)"
+    },
+    "transactions": [
+      {
+        "case": "guarded/mint",
+        "error": null,
+        "fee": 10000,
+        "limit": 200000,
+        "message_keys": 5,
+        "signature": "3EfQbEUWiehBwgsLepi7JDAWpX7zjUNhXeEqeQc7PabLP3ePnLB1sfGrD99b22gsahEaq4NZRLRPajzE5eoVL4q5",
+        "slot": 2,
+        "units": 502,
+        "wire_bytes": 430
+      },
+      {
+        "case": "guarded/accounts",
+        "error": null,
+        "fee": 15000,
+        "limit": 199999,
+        "message_keys": 7,
+        "signature": "5aVWLB4j65SCRWvY8238MtufQubacjv8KnjPorh1pSi9Wq7kS1pitWiwqXeXfzxiGK4kpDB5MtEgNm5ch4UKLAmJ",
+        "slot": 3,
+        "units": 916,
+        "wire_bytes": 652
+      },
+      {
+        "case": "guarded/fund",
+        "error": null,
+        "fee": 5000,
+        "limit": 199998,
+        "message_keys": 5,
+        "signature": "3WwswEi4NJF57DtrqkhSS54xNcpkAGiJprAWjnJBBVYXTktEwxh7jvPmBqXxLZqTBZCGo2tFWbhYFaoCq5d3SZTR",
+        "slot": 4,
+        "units": 270,
+        "wire_bytes": 285
+      },
+      {
+        "case": "guarded/live_mint",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 6
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199997,
+        "message_keys": 12,
+        "signature": "48yuBqsHt37uQPA9JkXcNsCjzSBjrBhnB8NypQKrpcFCKSsRV6rgfwHVmHhUowcRPPogLkaaXv4F6BjmzAVoD253",
+        "slot": 5,
+        "units": 9275,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/seal_mint",
+        "error": null,
+        "fee": 5000,
+        "limit": 199996,
+        "message_keys": 4,
+        "signature": "5iTLaQUKMyFfnAwTBEBS4kVFZViU8hSoqZdwBZZtNZJhcZWXxJDYcv5Fe7vPYes9DUG1H5EaK1iuHv3Cn7xarhL2",
+        "slot": 6,
+        "units": 265,
+        "wire_bytes": 246
+      },
+      {
+        "case": "guarded/wrong_beneficiary",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 6
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199995,
+        "message_keys": 12,
+        "signature": "PZAtzFWZekHVSoeXa9HynTHPghTvXwdeVG6AkdzrpCRvHmHqLPJ3TyGxMZhfRcvdqUP8QsAarApjcVDw9bjbAaT",
+        "slot": 7,
+        "units": 9676,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/set_beneficiary",
+        "error": null,
+        "fee": 5000,
+        "limit": 199994,
+        "message_keys": 4,
+        "signature": "33udGNuWLojHRmGYeNToYXiyjV3FDPMzLRy53uDmgUEUmMsnKEE1wFk9jQbDZyxW1xpHTRVKphJ152hoeHYnqdHh",
+        "slot": 8,
+        "units": 268,
+        "wire_bytes": 278
+      },
+      {
+        "case": "guarded/delegate",
+        "error": null,
+        "fee": 10000,
+        "limit": 199993,
+        "message_keys": 5,
+        "signature": "ydCwcpixLM7X8kFmBf7MEhLp6aBzwtW16biunDf6SHsNXcxh5PkjmYqTMLVYc4hoyEG4C3bZFmqNaYfffX4tA2c",
+        "slot": 9,
+        "units": 273,
+        "wire_bytes": 349
+      },
+      {
+        "case": "guarded/delegated_destination",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 6
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199992,
+        "message_keys": 12,
+        "signature": "3StAFS7kW7ZE9dJ7d3Cs8HmbV8zNjHpZvuiNv3HvBNpgYWkfS8mPTaLPwgChPktSuwc9VJL8U1TZjFojdMpxHX7Y",
+        "slot": 10,
+        "units": 9708,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/revoke",
+        "error": null,
+        "fee": 10000,
+        "limit": 199991,
+        "message_keys": 5,
+        "signature": "4WwndTf34mjU2owV21NyH9yRBKXH5aPmesPBLndmakhK1vxB23VXiMeEX7earHwy1fFh8uCZSuKHKaQnPVbfmyxy",
+        "slot": 11,
+        "units": 252,
+        "wire_bytes": 340
+      },
+      {
+        "case": "guarded/before_init",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 7
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199990,
+        "message_keys": 12,
+        "signature": "478i3YgreLHRTrpH3ftVqRS3YT8gwb4XVEWHKiKEDSGQZcUGnzn73UKnNoQKF6LpNhmdpjtxSgx4bSbq5YfH8sQq",
+        "slot": 12,
+        "units": 10023,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/missing_founder",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 15000,
+        "limit": 199989,
+        "message_keys": 12,
+        "signature": "5gwNkCSXUEaWkqYyGd7KR85ryQcRMcLLMqDoV7LSXW9XquK5yyQeK99N2xzjMN8FcerVxYhbwitvuo2urEgP4JWL",
+        "slot": 13,
+        "units": 10023,
+        "wire_bytes": 653
+      },
+      {
+        "case": "guarded/bad_init_nonce",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 9
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199988,
+        "message_keys": 12,
+        "signature": "5yK1FhgoZ91n6jqJRpVnkJThN9c5vxeWNLAgAwEQS1PGKssTS9i3V96ZkL8PTeaH4L4TF4XQMivMwMFVkxezCvbt",
+        "slot": 14,
+        "units": 10024,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/init",
+        "error": null,
+        "fee": 20000,
+        "limit": 199987,
+        "message_keys": 12,
+        "signature": "5BJjBRd6yuEmsxnAZDpMj4qU4LLtLKPQ1EEy3cgiWpyFxLB1A2SyGPenvtJr3CT15S8JUCyas9drf7dLzrz9EoRs",
+        "slot": 15,
+        "units": 15133,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/reinitialize",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 7
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199986,
+        "message_keys": 12,
+        "signature": "4yekYPMWwRkxCUNe2VTybSzygRiaSbr3iP6a4jQExZJZEZLgzRjnCrfkorw4XJL8xjVXta7nQm46JZGkydbFyR8n",
+        "slot": 16,
+        "units": 10029,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/missing_signers",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 5000,
+        "limit": 199985,
+        "message_keys": 12,
+        "signature": "3xgGchn5ptaQRK3xnUadxxbiYT14FMfbgA9ZV2hJ6D878vo5u5AxHWjCJydbZLTexXvpt2NLktjPtDLLoz2t7rKJ",
+        "slot": 17,
+        "units": 10128,
+        "wire_bytes": 525
+      },
+      {
+        "case": "guarded/single_vote_1",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 10000,
+        "limit": 199984,
+        "message_keys": 12,
+        "signature": "5z6sNJai6dzrYf31nKqyEHeaeyD6qNSHEv2N5Gijphu8dk7KH3RAvqZ8vNkFhZPJEUPQjhp28QNzSG3EXiQfSjAf",
+        "slot": 18,
+        "units": 10125,
+        "wire_bytes": 589
+      },
+      {
+        "case": "guarded/single_vote_2",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 10000,
+        "limit": 199983,
+        "message_keys": 12,
+        "signature": "3LLicaZTSyUuKa9mtd6S1e5Rw4LLWSg912E5g7rRXZyt1XSweQBZ1Zun8hpuXm5Hz2YG6juEE3ADTU3GfurgPSJi",
+        "slot": 19,
+        "units": 10125,
+        "wire_bytes": 589
+      },
+      {
+        "case": "guarded/single_vote_4",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 10000,
+        "limit": 199982,
+        "message_keys": 12,
+        "signature": "3dKTU7CvJRiadQzMVLUosC1HpqAqAT9Wqr47D6rTPHXJx3cmmdEHuvd2eD8oRK22Bsc1oCR2hfnxaSucezXjkTaG",
+        "slot": 20,
+        "units": 10125,
+        "wire_bytes": 589
+      },
+      {
+        "case": "guarded/truncated",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199981,
+        "message_keys": 12,
+        "signature": "5QGppnkvDB9RS6zsCLrLUugM287TooAq6bWhoN5mpFsGQNTF5aDG8DXFCvXhkrmdyvYfdoyktowtx79FezcdAY76",
+        "slot": 21,
+        "units": 2282,
+        "wire_bytes": 700
+      },
+      {
+        "case": "guarded/trailing_data",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199980,
+        "message_keys": 12,
+        "signature": "28uJMstmw1sfUNXf2WzyxLXQfxYFaggDh5gan4ojhy7V2b85Ch24P58Lv9xgKx8kDTgV37TJd5ezHK7UfAmsBG36",
+        "slot": 22,
+        "units": 2282,
+        "wire_bytes": 718
+      },
+      {
+        "case": "guarded/unknown_opcode",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199979,
+        "message_keys": 12,
+        "signature": "4Pu7bYu4XpD5nkHfGu4ejt7N5CXqHJVQZhAhYpVYSVJCiFcfs8KH8EzyHDfr7q5HAVep59Sy7MJfLtF7DAXt8sjm",
+        "slot": 23,
+        "units": 2288,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/wrong_version",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 8
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199978,
+        "message_keys": 12,
+        "signature": "3h5oyCCd4qMkHnj4JCzfG2Sb9rgKvqbcH3JtDMuwEMh4e16rx9NwANfVjAf9kPKg8vNvWyE6dDGZsK7QbTM6iijF",
+        "slot": 24,
+        "units": 2291,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/bad_bump",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 5
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199977,
+        "message_keys": 12,
+        "signature": "2ktU3YNx7LtCvLwbBWk1a92rgqLgKdd3RhUVK3gsaqvsyGseZVMbVzsFsLWWqNJtkQKopJZ9fNcfJ7eG51mfdTbp",
+        "slot": 25,
+        "units": 9132,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/wrong_pda",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 5
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199976,
+        "message_keys": 12,
+        "signature": "41MCe4pRGVSChCTAtQuv6u8ZQQwdpBRF74PGW2fjEXS2RDB4HHZeLoSfuJTAZDn96vDjDeZjYFkoRG3srPtm9qsT",
+        "slot": 26,
+        "units": 9114,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/readonly_source",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199975,
+        "message_keys": 12,
+        "signature": "59vxRTVhmK5PnhhCyp1bpsDg7a6pY4jMf3dFwByxLrFmFTXQHsJGDxLVkFk64k47sqNn877oDEyn97FeZhcmuLom",
+        "slot": 27,
+        "units": 2341,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/writable_mint",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199974,
+        "message_keys": 12,
+        "signature": "xxC4SFM1g3tAn8kcznrQ8MpCYCHxzmNSGzWZrBBqSLsxijK7y8u9RLxGuoT3toamjmwvs2cYF9HT7bgVPBEmnro",
+        "slot": 28,
+        "units": 2436,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/alias",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 4
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199973,
+        "message_keys": 11,
+        "signature": "4Hwd17bzvnZnmU62DDjtduQhX3adfvkVtrqivrquDWbMSjK9TPiQsboCvwqh1k9LLHZsVGbsG9CNW8LbwJHzM7Ua",
+        "slot": 29,
+        "units": 2271,
+        "wire_bytes": 685
+      },
+      {
+        "case": "guarded/wrong_mint",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199972,
+        "message_keys": 12,
+        "signature": "5TbEdPYoHA4P7VJYBUf4RqZvtNi1xnakHWm757e3yZFuhwVg8AfnsvV9Qbdk8macV4zErfiiG5CKknYWdSR4pmgu",
+        "slot": 30,
+        "units": 2938,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/wrong_destination",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199971,
+        "message_keys": 12,
+        "signature": "47dqEYkygEgePikqmt9jjt6ENf12ZEXyGAPuBtK6TEEULRoXTij1tjkCamHsFRKndhSjGcidMZ5RGcXjuGR5MFzB",
+        "slot": 31,
+        "units": 2917,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/voter_substitution",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 15000,
+        "limit": 199970,
+        "message_keys": 12,
+        "signature": "3ZiuBuJgw4wtpPN8vdBUn68ZESFURtRY58M432a1HPW1NNpPbxuvrjHn2sn5BeZxWGwXs3hDLv6e73FK7ZNo9Xa",
+        "slot": 32,
+        "units": 3007,
+        "wire_bytes": 653
+      },
+      {
+        "case": "guarded/foreign_token_program",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199969,
+        "message_keys": 12,
+        "signature": "sjsRuZNPF6AXKK4ka1KDjTzcMcwLMiC6dq37q4jb2zdFyA1w5Rc6YuMDk3Vfx2uSoeCUNVeunSuXP7tTDaomaqV",
+        "slot": 33,
+        "units": 2958,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/readonly_state",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199968,
+        "message_keys": 12,
+        "signature": "5dUJRmomCY51pb2qp1FMpv9N85wUX93YJFCfTLb9d4CsYj8fSejt4Dov46FcgkpZ18TmdtiPkGYiQH6LuUa1iANu",
+        "slot": 34,
+        "units": 2306,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/readonly_destination",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199967,
+        "message_keys": 12,
+        "signature": "eCvZGyer7u63RuwMVwTGmFogxx37fJPoeUetqqB8YsYLr31igBkuJRwApooFexeMyztwuPZENjkQmjFPvAzdqhp",
+        "slot": 35,
+        "units": 2386,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/writable_voter",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199966,
+        "message_keys": 12,
+        "signature": "454quQvQPZLzQUs8f86bp2UziFi8CC1iEyByr7awfg35EP54SWEYQaSre2XGmzFtWujbrtbQ5pfxrdaFpNuR4EE7",
+        "slot": 36,
+        "units": 2560,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/wrong_source",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199965,
+        "message_keys": 12,
+        "signature": "2b45VtXinpV1XUC2ttxT2NpYsXNrqysxLCFh9NZTf4Wick3Zrvc9B4vSi3NZjQPMTmDHTAaVyJQuiUihc4XxGuD",
+        "slot": 37,
+        "units": 2901,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/duplicate_voter",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 4
+            }
+          ]
+        },
+        "fee": 15000,
+        "limit": 199964,
+        "message_keys": 11,
+        "signature": "2J4SeiAtGeouwrJSYSnuZ7Asptdt7HwrYUTFPjSrhx6M99tGTG7aoPzBDmC9YWEw8hfquhJq57SbvPsVuGkJ9ooz",
+        "slot": 38,
+        "units": 2519,
+        "wire_bytes": 621
+      },
+      {
+        "case": "guarded/non_executable_token",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199963,
+        "message_keys": 12,
+        "signature": "4NRZvSKuhi45FiLFqT4nm1SM2MwCRjQHWiBYnr3hPQSfXBthz7uSaGKgqwKFWT4YSU4qPLNFSWrrn3dpzGYrr9xL",
+        "slot": 39,
+        "units": 2508,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/missing_account",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199962,
+        "message_keys": 11,
+        "signature": "3v98WGPNomR2onucf8oHoigvY9KtnshPGz3FrDAvfQxDurFpPXxmANTAST1Y1hDenMKSK9BQs3Kj16dSNkWF1Zh",
+        "slot": 40,
+        "units": 2087,
+        "wire_bytes": 684
+      },
+      {
+        "case": "guarded/extra_account",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199961,
+        "message_keys": 12,
+        "signature": "5swrzj8NifpMWT59qjcmfAFf41VrLsMZXvQfbVBr1Youn3whgTrox15RV2x17YR8i7Ez57yTMNvVoHNCJ9wdUBkd",
+        "slot": 41,
+        "units": 2365,
+        "wire_bytes": 718
+      },
+      {
+        "case": "guarded/nonce_gap",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 9
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199960,
+        "message_keys": 12,
+        "signature": "2mL2X5jJE1Lv9gPH6Yqzxg1n4D74Y7FW4U23khJfb1VLKhK1yt4gmYkL6wzN3Fey7SpkzC7v2JQKEYcTX5wrK7oi",
+        "slot": 42,
+        "units": 10103,
+        "wire_bytes": 717
+      },
+      {
+        "case": "guarded/transaction_rollback",
+        "error": {
+          "InstructionError": [
+            2,
+            {
+              "Custom": 9
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199959,
+        "message_keys": 12,
+        "signature": "5d2GS48p8pCUTa9un6tWJ2ZkS7VsCu7QbNVB6GTRebdnYe2Gj9MsChr7wKgJLQQkobShFQDJ2dMyHZqtygiXRNK5",
+        "slot": 43,
+        "units": 22498,
+        "wire_bytes": 748
+      },
+      {
+        "case": "guarded/pay_1",
+        "error": null,
+        "fee": 15000,
+        "limit": 200000,
+        "message_keys": 12,
+        "receipt": [
+          25,
+          25,
+          35,
+          1
+        ],
+        "signature": "2AZmpEBqbGFTWrREjSK8vdXtvGBoZxSdi68XXFP2x9HYsc56mDQfq3iQaLhJbvYQb2m1RP4rUmMjCu4x86YEiuV8",
+        "slot": 44,
+        "units": 12548,
+        "wire_bytes": 653
+      },
+      {
+        "case": "guarded/replay_fresh_message",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 9
+            }
+          ]
+        },
+        "fee": 15000,
+        "limit": 199957,
+        "message_keys": 12,
+        "signature": "cVGSvwHqzgPiroQBxcCrwyLUGcUJEeVj6h75bRTFzHTiUsjHHRofy7dscGREedXRwzCTwxJhqQfisWGxmsLwBAy",
+        "slot": 45,
+        "units": 10106,
+        "wire_bytes": 653
+      },
+      {
+        "case": "guarded/pay_2",
+        "error": null,
+        "fee": 15000,
+        "limit": 199956,
+        "message_keys": 12,
+        "receipt": [
+          25,
+          25,
+          10,
+          2
+        ],
+        "signature": "esJAQpiQn65f8a53KH5T27LnWMg9LHs5LQABhQnXBoENwVNr5RrXDidPbQVmfnd4DHkcccURqNGKefooZ5Qfkmc",
+        "slot": 46,
+        "units": 12548,
+        "wire_bytes": 653
+      },
+      {
+        "case": "guarded/budget_exhausted",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 12
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199955,
+        "message_keys": 12,
+        "signature": "5J3sbx5CzL4jXLk6XKeq951saHixCeDQy5H8iD5RJ1bHC5PCVXw9rBkGAng1Kjwy2Essxwin9oC28ZL5rmbJw5vy",
+        "slot": 47,
+        "units": 10164,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/mint",
+        "error": null,
+        "fee": 10000,
+        "limit": 199954,
+        "message_keys": 5,
+        "signature": "53mmaifqsrr1yXP3CHYv3RwpLA9bwiXxQas9TCjU45pA4sQiJKLogKq6u62c2gwobcRBM36JZzxUTSzzGN94Xvut",
+        "slot": 48,
+        "units": 502,
+        "wire_bytes": 430
+      },
+      {
+        "case": "solana/accounts",
+        "error": null,
+        "fee": 15000,
+        "limit": 199953,
+        "message_keys": 7,
+        "signature": "3axQj8xmc7eXkYqevHqug5fm3izbQKEjUG5GPv8y2JHUE5aMg1URyruQMQh4KK5QX6kePxpBypomyLnqtLW5oezZ",
+        "slot": 49,
+        "units": 916,
+        "wire_bytes": 652
+      },
+      {
+        "case": "solana/fund",
+        "error": null,
+        "fee": 5000,
+        "limit": 199952,
+        "message_keys": 5,
+        "signature": "3v5bNaTHRFfCgScezECKynfmegGi9bBMSqxkGeg6kMbJC4SmuX25uLazbQfKMaPiBSEZJaNzWSNbQSRq3na5FbD",
+        "slot": 50,
+        "units": 270,
+        "wire_bytes": 285
+      },
+      {
+        "case": "solana/live_mint",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 6
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199951,
+        "message_keys": 12,
+        "signature": "e1R2KYi8WPtw9fTGv1baUVuVvWjQzGiRMRetEbSbKZmNXsgm8KymhE9RQXaFHqAcQ5NndvyaexBrNSRBpPHzU8y",
+        "slot": 51,
+        "units": 6275,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/seal_mint",
+        "error": null,
+        "fee": 5000,
+        "limit": 199950,
+        "message_keys": 4,
+        "signature": "25hoGkgB9nHyNQ3vzsNYea99JbWrps6Kg3YVJd8abaCNQHZSqeMMtsWZYN3hqv9Jrib5XFQ6UnS514eX1rNDh5EY",
+        "slot": 52,
+        "units": 265,
+        "wire_bytes": 246
+      },
+      {
+        "case": "solana/wrong_beneficiary",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 6
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199949,
+        "message_keys": 12,
+        "signature": "4yyGZUW434tvm7sCg863VuPtpjndYZjxMuUhF4aPFS6PvVGADukznwwtgD59CuiGE5J6Pxfz7bCXGiA9Pkrfo62d",
+        "slot": 53,
+        "units": 6676,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/set_beneficiary",
+        "error": null,
+        "fee": 5000,
+        "limit": 199948,
+        "message_keys": 4,
+        "signature": "4DjaLd6NM35NLu9bP58zQDGQ15vhAtXXsmYgyJJWpMxxyVNRWu2pAPSxcVd9PMNK3wGxEGQEaAQmHm9baffzytpn",
+        "slot": 54,
+        "units": 268,
+        "wire_bytes": 278
+      },
+      {
+        "case": "solana/delegate",
+        "error": null,
+        "fee": 10000,
+        "limit": 199947,
+        "message_keys": 5,
+        "signature": "3Gvxptq986bx2UxdS8aRbfj6JC3aJdMULhpQJcMdUVSY66Wy3W8BdJTgdeFqexHPTfqFcbmJw9E1oRjTrvAvvQHo",
+        "slot": 55,
+        "units": 273,
+        "wire_bytes": 349
+      },
+      {
+        "case": "solana/delegated_destination",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 6
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199946,
+        "message_keys": 12,
+        "signature": "qB22PmAt3uWgPRrwLjWppcstHsJK8ufncYCweNTMP6yw9JEMyG5jnGjLF1yCKnWNyj9DGaKWqiogWeuZqhjrQoU",
+        "slot": 56,
+        "units": 6708,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/revoke",
+        "error": null,
+        "fee": 10000,
+        "limit": 199945,
+        "message_keys": 5,
+        "signature": "2K89LcKn54KpdFc7hdWFgQtezWjGNHNL7M2RTydd4MC2TcDnEFyzpwhgcPXV9uURbXbsk2rvWbmoF1jhmWoivXuk",
+        "slot": 57,
+        "units": 252,
+        "wire_bytes": 340
+      },
+      {
+        "case": "solana/before_init",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 7
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199944,
+        "message_keys": 12,
+        "signature": "4ifKXX2FMeUQyF7ywboQfstoejehXXNCexhyUZes7ZWYb73bcWREAaritDP83r9Nr2uHkRLXGdE7DYfKbHuiYx2g",
+        "slot": 58,
+        "units": 7022,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/missing_founder",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 15000,
+        "limit": 199943,
+        "message_keys": 12,
+        "signature": "2De5LZuvY7er37x5AVEgNwZEZh9XnrcHNCLQTqoXaTd8Mig6fyrpq4Vkr5kGsRFNuSeJtiW8WwFhcppFbMXyBfg8",
+        "slot": 59,
+        "units": 7022,
+        "wire_bytes": 653
+      },
+      {
+        "case": "solana/bad_init_nonce",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 9
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199942,
+        "message_keys": 12,
+        "signature": "V4X18QQrHKFCA8oxPkWRySZExQp7NnqQBzXoJyGqjP4G8bvLYzh7kyfcEXV3EXCT3RKiCtPWMcewmj68iXjQK4V",
+        "slot": 60,
+        "units": 7023,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/prefund",
+        "error": null,
+        "fee": 5000,
+        "limit": 199941,
+        "message_keys": 4,
+        "signature": "3uo9vx1LkNytufSKvLJKNxogLdQLSRGUmZKnUACMAzw9Njr8XMfDf15hMDqC7mwjYdr8BiHGe48ZwcxoPY1iY94Q",
+        "slot": 61,
+        "units": 300,
+        "wire_bytes": 255
+      },
+      {
+        "case": "solana/init",
+        "error": null,
+        "fee": 20000,
+        "limit": 199940,
+        "message_keys": 12,
+        "signature": "BeSkgepFF8p5BykeYBrQ9Goh1CWzquAdKnFmhDG8omwQgRcRPXeWoUULddM3LhEusFSZ4k2UmFCyRmnm7Khgy4i",
+        "slot": 62,
+        "units": 12132,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/reinitialize",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 7
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199939,
+        "message_keys": 12,
+        "signature": "4SvuN4sVDdqjTzh1QM45t8Rbc6qSQvLjKRzUw1iQ6DYufyDXueq1cNNqZ2LXjUoUDfYgmWKpjTEtqHMbaArAy9F8",
+        "slot": 63,
+        "units": 7028,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/missing_signers",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 5000,
+        "limit": 199938,
+        "message_keys": 12,
+        "signature": "jvuBVcykt4CKZX25dkZ8HdtVbyQDjjAkqCs1Q27entwt8HUf3fG6FEcfB3yoVpM5ZNWWQdyjisB8RnZEKaxsHbz",
+        "slot": 64,
+        "units": 7124,
+        "wire_bytes": 525
+      },
+      {
+        "case": "solana/single_vote_1",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 10000,
+        "limit": 199937,
+        "message_keys": 12,
+        "signature": "3paFyKrTSD7Fs85t1Nz1A2Re9H7dL5nv3U6fsZvX8R2kMvAFpgByaJzDSnqqGbNMo5aKeyUuctrHDG6QUzxKwSyi",
+        "slot": 65,
+        "units": 7121,
+        "wire_bytes": 589
+      },
+      {
+        "case": "solana/single_vote_2",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 10000,
+        "limit": 199936,
+        "message_keys": 12,
+        "signature": "3NjpQbdYBANb7LAscqj6Mhd3kLtuBrBLSzeRGL4fnPqSnfp2GUiWKNwcuhs4Ds36R9t9NURrVBzGSLBJZX5VggS7",
+        "slot": 66,
+        "units": 7121,
+        "wire_bytes": 589
+      },
+      {
+        "case": "solana/single_vote_4",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 10
+            }
+          ]
+        },
+        "fee": 10000,
+        "limit": 199935,
+        "message_keys": 12,
+        "signature": "59s4sP1sQRmD3jXJjpCFqTRxGgJRp8PYyoEyTE6LFnTGdL1Eqd1fs2HRup5Q94BcHcux5nLb5eS7t6L82sPbndcX",
+        "slot": 67,
+        "units": 7121,
+        "wire_bytes": 589
+      },
+      {
+        "case": "solana/truncated",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199934,
+        "message_keys": 12,
+        "signature": "3sXpnAJBaMHGXJatjiWJhZCysMeoEpTBr6LJYYRKSUrLCKnaaWQCBwFqWR4K4rSqxkaEaXeE7uipqvAwFxKfB62g",
+        "slot": 68,
+        "units": 2282,
+        "wire_bytes": 700
+      },
+      {
+        "case": "solana/trailing_data",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199933,
+        "message_keys": 12,
+        "signature": "5zpqiWtyvAfqRz4SnbNnXyHKdrg9Jvg3yRzJ7b85AYRqnguhkM5n5LddZ3X8v2wJqTEZoTHzmK4LGRUpCpZoAkVQ",
+        "slot": 69,
+        "units": 2282,
+        "wire_bytes": 718
+      },
+      {
+        "case": "solana/unknown_opcode",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199932,
+        "message_keys": 12,
+        "signature": "539AU3r9WEajVdvvqcmsrQf2d8exdFi1k7DJxzd8UNNEwN7bbNjyvrk45yqDmpsntVsDqEzyKxi2ijm8rsURYj9J",
+        "slot": 70,
+        "units": 2288,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/wrong_version",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 8
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199931,
+        "message_keys": 12,
+        "signature": "27ie8oxUjePDAiQ36PUPVM5LUSPEGRZSdwSUHH8usVhPKtNr7pCDz6cYicgxJrQuSDQwHeVTHHkYmhx2PRa5UWbm",
+        "slot": 71,
+        "units": 2291,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/bad_bump",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 5
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199930,
+        "message_keys": 12,
+        "signature": "2oKGzbtiN3zqSGcNVQJUByjQBgKYDC2mEGdSVGtLikndH7cyjG2XUCgfdwtgGhTqLe6WubtAcXEH9X91kGcsy4Rd",
+        "slot": 72,
+        "units": 6132,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/wrong_pda",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 5
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199929,
+        "message_keys": 12,
+        "signature": "4BHTuXe4AZMknRteAmUasRUADXk5JLXACN2ehmsqZspRVvKeysGUDXNwoGFgAZevqk9veZoMofXDFTsS6TvDZNn4",
+        "slot": 73,
+        "units": 6114,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/readonly_source",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199928,
+        "message_keys": 12,
+        "signature": "5s7Ac6b8TeDBTsZ1G3EYKnu5wLjmZ3JuEh2ExHhgidsbna1c7KbCMoaXA3BhoXHuiGaSMXVbDmWK61sMYRCgBZrN",
+        "slot": 74,
+        "units": 2341,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/writable_mint",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199927,
+        "message_keys": 12,
+        "signature": "2tPfbeu5ZTo6nybL1vNFQFRuFmr53JuHJUiR95ApNMjuE4NAp5b6RMw6UAT3WUV57inkAPBR7JeaS39x4MedQGo1",
+        "slot": 75,
+        "units": 2436,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/alias",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 4
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199926,
+        "message_keys": 11,
+        "signature": "5K8GvdSjtVXShzHN9cYd7Fq6rVPYv1eNuFRcH5po1FYN8Jscr8vuj8YAx7Xdh2EZwXZrCVS5iRya9w8CA8LZZT24",
+        "slot": 76,
+        "units": 2271,
+        "wire_bytes": 685
+      },
+      {
+        "case": "solana/wrong_mint",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199925,
+        "message_keys": 12,
+        "signature": "5sHUfPG26518Y7XYuiJ4JvTvHKCErkNYZj1yo4ogzVnW3cGXYkqDQNYJZxmWQBySTq3KFjnxyH99A3m6X1XqgrM",
+        "slot": 77,
+        "units": 2938,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/wrong_destination",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199924,
+        "message_keys": 12,
+        "signature": "3W5APgzj9Ut4nHJSU3UZwgcXpGYxWqbu2SnzxSeMzpBLCQyTs554MirvmhRJtGhVqgsc9SDAhjUX7my9CUgtFUYr",
+        "slot": 78,
+        "units": 2917,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/voter_substitution",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 15000,
+        "limit": 199923,
+        "message_keys": 12,
+        "signature": "3YPDKVuvaLnny631LtBW2FyceD1xNtM93hkzS7kYAxNpFnSCyEEhTZYftoHBATdo4vxFsHSoFp1vW2xvm4rXcmvW",
+        "slot": 79,
+        "units": 3007,
+        "wire_bytes": 653
+      },
+      {
+        "case": "solana/foreign_token_program",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199922,
+        "message_keys": 12,
+        "signature": "32UNyrEP2AkJVichnRHUxwbaDFGMwfPVBtmdmfxMBcV292rfVjjKX7jofaLtG6nVuKd8SNaURAbWvm8UaKvpVxDY",
+        "slot": 80,
+        "units": 2958,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/readonly_state",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199921,
+        "message_keys": 12,
+        "signature": "2cxojkcJman63g5ZCvanEgPnW8HnbbUih2Q7dkiaaDDT3vSqCNkiGfPX5wrKW8XBGHkdYBqSkNKTE7qzrYkyBCQW",
+        "slot": 81,
+        "units": 2306,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/readonly_destination",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199920,
+        "message_keys": 12,
+        "signature": "5vcpxTpz7gS5PFAFjDQn8pP17q9r5WepzyzbbTLwQR4kfKsAxFjKoEFmimrkEs4MKYWpz2MPoQRq7ks8zrAaj2XN",
+        "slot": 82,
+        "units": 2386,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/writable_voter",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199919,
+        "message_keys": 12,
+        "signature": "5XtcCmkTwLvwfsRvRoVi12v9UGGsUKWDCfhbXzhW6kjBRRFboi2jKWpYv4nkhkYDGVWZETJaQZmhLFEFcXuG8nPk",
+        "slot": 83,
+        "units": 2560,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/wrong_source",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 2
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199918,
+        "message_keys": 12,
+        "signature": "9CV7vSYNQHbj6vsPufXgFNSYyyocyg19S87PWe7YL5pRNR7kaJ453FLEvHYC8c7SzMSwUaGNHqD5yATDpMtdntU",
+        "slot": 84,
+        "units": 2901,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/duplicate_voter",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 4
+            }
+          ]
+        },
+        "fee": 15000,
+        "limit": 199917,
+        "message_keys": 11,
+        "signature": "51tGQiGpC8Xqi5hop8uTeWR9ymyuE7WSq6RycnBS6ikJD1Lj5ECs3C53PtjKt5Lr1MrEeohuJu9ZiQDaMjRWk3y4",
+        "slot": 85,
+        "units": 2519,
+        "wire_bytes": 621
+      },
+      {
+        "case": "solana/non_executable_token",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 3
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199916,
+        "message_keys": 12,
+        "signature": "6E3F9psVj3jPSs64oZBsWK9bSkJmG78LSLaWXqM1594m7YHBwe374x8h59zP17YCjYMFsX8mnu3M7niqmUWPo7K",
+        "slot": 86,
+        "units": 2508,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/missing_account",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199915,
+        "message_keys": 11,
+        "signature": "rqp8p5mwQA4UPjTnWGTUQGvHukGhvZ5FrPMCeJQpEaCqK3h8NBCLaZTZeBujBYS1mHyKSP5JeZzss7Y7eWNQkpH",
+        "slot": 87,
+        "units": 2087,
+        "wire_bytes": 684
+      },
+      {
+        "case": "solana/extra_account",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 1
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199914,
+        "message_keys": 12,
+        "signature": "5E6gRZsfzkCfisNTsb8kRJMSKsjyy7wUcPxPtiCCwb9LG2zNTgM8ZgiPnQFKDzfrKLNG5zT8Kx8cWVLwK9Z9mvKZ",
+        "slot": 88,
+        "units": 2365,
+        "wire_bytes": 718
+      },
+      {
+        "case": "solana/nonce_gap",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 9
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199913,
+        "message_keys": 12,
+        "signature": "iRyhP1YnsiMSaDbQbqYzVDHCdEzQXZQnERq9cPRaVZzmeJXc8C3hnPvbKcFNAJCPo1hL23nBkr41YNsYTzu7Gmf",
+        "slot": 89,
+        "units": 7102,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/transaction_rollback",
+        "error": {
+          "InstructionError": [
+            2,
+            {
+              "Custom": 9
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199912,
+        "message_keys": 12,
+        "signature": "3YTGPG6HHKyvdDn4Dgh1neZheGEyWVKE7VUKA7RgkZg8h8UUX9R92GK1cnWieJ3U5bXm7xB5z8KQxz6Q9sRBW6jg",
+        "slot": 90,
+        "units": 16443,
+        "wire_bytes": 748
+      },
+      {
+        "case": "solana/pay_1",
+        "error": null,
+        "fee": 15000,
+        "limit": 199911,
+        "message_keys": 12,
+        "receipt": [
+          20,
+          20,
+          40,
+          1
+        ],
+        "signature": "27VGSb5UHu9T28W7HKa7senBjCpKseP77Xk3zK4k76je3rSosNgYHseGz8nfzoChztjq5wicWNaBimVmR18xSjo3",
+        "slot": 91,
+        "units": 9494,
+        "wire_bytes": 653
+      },
+      {
+        "case": "solana/replay_fresh_message",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 9
+            }
+          ]
+        },
+        "fee": 15000,
+        "limit": 199910,
+        "message_keys": 12,
+        "signature": "2ZbFwVtQiQTyi5uZPwn8z2T8xx4uWYWjXDH2dNvkeEBXhiqusXbX34zW38haT9cz9pVjbiQDVJMBU6VME6dTY8ZU",
+        "slot": 92,
+        "units": 7105,
+        "wire_bytes": 653
+      },
+      {
+        "case": "solana/pay_2",
+        "error": null,
+        "fee": 20000,
+        "limit": 199909,
+        "message_keys": 12,
+        "receipt": [
+          20,
+          20,
+          20,
+          2
+        ],
+        "signature": "5GT7hJTN4ZAFGCxKAqR3T3SzU6ujs4DJLCaPkwwwLyiai7BzbX577vUkXgj9sEQrXjr4kR93M6G4BfQjg1y5qJsP",
+        "slot": 93,
+        "units": 9491,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/pay_3",
+        "error": null,
+        "fee": 15000,
+        "limit": 199908,
+        "message_keys": 12,
+        "receipt": [
+          20,
+          20,
+          0,
+          3
+        ],
+        "signature": "3qMUGqphzAmXaEfoqwatohNwDhfNK6Cg8dEiq99s4ppyZDmqV4jwFDeFqvFL4dJaxxTPTb8Yo2H6AVeAgxZdU5ts",
+        "slot": 94,
+        "units": 9494,
+        "wire_bytes": 653
+      },
+      {
+        "case": "solana/budget_exhausted",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 12
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199907,
+        "message_keys": 12,
+        "signature": "3fNWTVAYRs4J5j39uaKz6Q2vQU2p2FzjkVK2UMZx4fUScaEq7MHvraCNxhqpM9UXr9h27jo2FpeUQeQyCNvoQU9P",
+        "slot": 95,
+        "units": 7120,
+        "wire_bytes": 717
+      },
+      {
+        "case": "solana/expired_grant",
+        "error": {
+          "InstructionError": [
+            1,
+            {
+              "Custom": 15
+            }
+          ]
+        },
+        "fee": 20000,
+        "limit": 199906,
+        "message_keys": 12,
+        "signature": "nXBiHUk93CMTFhHM3rFh7yKiboyh27Uss5fZd4x1iajdk1zr9w9CJhxV4DaUSCf7mquoPyWrBw3iZ87GFEhdN4k",
+        "slot": 113,
+        "units": 7108,
+        "wire_bytes": 717
+      }
+    ],
+    "vaults": [
+      {
+        "balances": [
+          50,
+          50
+        ],
+        "binding": "32573393a99af1bd535327150dfbb53d0a87c1ca2a29ab19b242b34cd1578b17",
+        "elf_sha256": "68238d8729647bce5978b833057c1df18fd94ddc4679ab3b15215d8d4ba0f915",
+        "expiry": 65,
+        "mint": "F9RfXUnf5V7afHgq7Uvx1gWu1PXSjdosSm3Ps9drs1rM",
+        "payments": 2,
+        "pda": "3fFaxeUKhgcHf6kGFkBV5xewSkS3gf1V16ZrNWNTA2MY",
+        "program": "5o23ajzs3j3Y7Agj9iVDhp6VHtCkP9y1WamYDkjMpebv",
+        "remaining": 10
+      },
+      {
+        "balances": [
+          40,
+          60
+        ],
+        "binding": "e41f312ca1193ad4c3777c42706c7cd6f2c861f8b6e52992dbe7e0b87a956d97",
+        "elf_sha256": "6111d2cdd142316940e2c34d92f79f14554c8b88b1e50cb5dc528b960125f02a",
+        "expiry": 112,
+        "mint": "8URV66JXdAq4g4aUEeaPm44D4JvxxAawq2HzXW1D6pVg",
+        "payments": 3,
+        "pda": "CNtKVKixCWv8fTYD9zveWXzL2CghM2646Dx6E3SsJmuG",
+        "program": "98Qo8txZzoSWwwcy6U8TgMZ5SqCDicwXLGVyxDRqfw8X",
+        "remaining": 0
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 """Exercise the actual binary and parse its JSON through a separate implementation."""
+import argparse
 import hashlib
 import json
 import os
@@ -8,8 +9,16 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
-subprocess.run(["cargo", "build", "--locked", "--bin", "qorva"], check=True)
-BIN = ROOT / "target" / "debug" / ("qorva.exe" if os.name == "nt" else "qorva")
+if not __debug__:
+    raise SystemExit("conformance requires Python assertions")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--binary", type=Path, help="test this CLI instead of building debug")
+options = parser.parse_args()
+if options.binary:
+    BIN = options.binary.resolve(strict=True)
+else:
+    subprocess.run(["cargo", "build", "--locked", "--bin", "qorva"], check=True)
+    BIN = ROOT / "target" / "debug" / ("qorva.exe" if os.name == "nt" else "qorva")
 
 
 def check(args, exit_code, status, code=None):

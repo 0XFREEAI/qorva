@@ -6,6 +6,26 @@
 
 By **0xFree**. Research preview `0.1.0-dev`.
 
+## Research preview
+
+[Start here](docs/preview.md) · [Rebuild the artifacts](docs/preview.md#rebuild-the-release-artifacts) · [Benchmarks](docs/benchmarks.md) · [Independent review brief](docs/security-review.md)
+
+QORVA checks who may move an asset, compiles guarded payments to Wasm and Solana, and records what happened when a payment response goes missing. Start with a scalar program, then compare the same payment across two engines.
+
+```sh
+cargo run --locked --bin qorva -- run examples/hello.qorva
+cargo run --locked --bin qorva -- differential examples/guarded.qorva --policy examples/treasury.json --approve guardian,backup --trust-host --json
+```
+
+| Evidence | Recorded result |
+| --- | --- |
+| [Reproducible build](docs/evidence/m9-rebuild.json) | Two clean Linux builds, 12 byte-identical files and matching ZIPs |
+| [Validator rehearsal](docs/evidence/m9-localnet.json) | 95 vault transactions, 73 expected rejections, one recovered agent payment and two separate Q-Day recoveries |
+| [Process latency](docs/evidence/m9-benchmarks.json) | 310 measured samples across ten workloads |
+| [Dependency inventory](docs/evidence/m9-dependencies.json) | Host, Solana program and adapter locks, with [one maintenance warning](docs/security-review.md#explicit-trust-and-attention-areas) |
+
+Use disposable assets only. External review is pending. The release fixture uses a public account mapping and has no associated signing keys.
+
 ## Recover a payment after a lost response
 
 A model proposes a payment. The [Rust agent host](crates/qorva-agent) checks the policy, reserves tokens and fees in SQLite, and waits for signed instructions from the operator roles. If the sender exits before reporting the result, the next worker can find the payment by ID and reconcile it without spending again.
@@ -207,8 +227,9 @@ cargo test --workspace --locked
 cargo test --workspace --release --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 python tools/check_cli.py
+python tools/preview/verify.py
 ```
 
-The CLI conformance script builds and executes the actual binary. Tests cover arithmetic boundaries, resource limits, malformed inputs, branch typing, lexical scope, recursion, loop behavior, capability checks, conservation, cancellation, rollback, guard coverage, finite scenarios, migration receipts, replay, malformed QIR, artifact substitution, Wasmtime limits, differential outcomes and diagnostic exit codes. CI runs on Linux and Windows. The deterministic malformed-input corpus is a smoke test, with coverage-guided fuzzing deferred.
+The CLI conformance script builds and executes the actual binary. Tests cover arithmetic boundaries, resource limits, malformed inputs, branch typing, lexical scope, recursion, loop behavior, capability checks, conservation, cancellation, rollback, guard coverage, finite scenarios, migration receipts, replay, malformed QIR, artifact substitution, Wasmtime limits, differential outcomes and diagnostic exit codes. CI runs on Linux and Windows. The [preview checks](docs/preview.md#run-the-regression-gates) add seeded differential, malformed-input and artifact rejection tests. Coverage-guided fuzzing remains deferred.
 
 Licensed under [Apache-2.0](LICENSE). Copyright 2026 0xFree. Internal tests do not establish production security or formal soundness.

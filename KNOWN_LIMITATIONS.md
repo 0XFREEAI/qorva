@@ -14,7 +14,8 @@
 - [M6](spec/solana.md) emits only a restricted native Solana vault for localnet. The profile fixes three signer domains, one mint and one transfer pair. Policy changes, closure, recovery, Token-2022 and external DeFi programs are unsupported. Expiry can strand assets. Use only disposable local tokens.
 - [M7](spec/qday.md) supports sponsored, delayed v4 Q-Day recovery on one classic SPL account. Guardian operations are inspection-only. Token-2022, browser signing, hardware custody, durable restart, production governance and mainnet remain outside this profile. RPC execution metadata and finality require trust. Devnet history can expire.
 - [M8](spec/agent.md) expects one trusted local SQLite ledger per vault, a reliable clock and authenticated external services. A missing receipt can hold funds indefinitely. No autonomous private key custody, distributed consensus, live AI service, mainnet sender or rollback-resistant backup is provided.
-- No coverage-guided fuzz campaign, performance benchmark or independent security audit has been completed.
+- [M9](docs/preview.md) reproduces the full archive on one Linux x86_64 toolchain profile. Native executable and host-bound report hashes can vary across systems. The [benchmark](docs/benchmarks.md) covers fresh processes on one machine. It establishes no throughput or production service level.
+- No coverage-guided fuzz campaign or independent security audit has been completed. The generated Solana dependency lock contains an [unmaintained bincode release](docs/security-review.md#explicit-trust-and-attention-areas).
 - Local validation initially runs on Windows MSVC. CI exercises Linux and Windows; outcomes are visible in GitHub Actions.
 
 See the [specification](spec/semantics.md) for exact configured limits and [threat model](spec/threat-model.md) for the trusted computing base.

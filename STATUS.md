@@ -66,6 +66,12 @@ The [agent host](spec/agent.md) accepts bounded payment proposals, reserves asse
 
 The 16 agent tests cover malformed intents, competing spend, nonce reuse, role substitution, rollover, late receipts, stale retries and process termination before and after commits. The [validator run](docs/evidence/m8-localnet.json) exercised a generated M6 payment with a dropped first dispatch and a lost response after broadcast. The recovered receipt settled once.
 
-## Next gate
+## M9 — Research preview implemented
 
-M9 covers research preview reproducibility, conformance, measurements and independent review preparation. See [known limitations](KNOWN_LIMITATIONS.md).
+The [rebuild report](docs/evidence/m9-rebuild.json) records two clean Linux x86_64 builds from separate paths. Twelve artifacts matched byte for byte, including the compiler, agent, QIR, Wasm, generated Rust, policy evidence and official SBF ELF. The resulting ZIP files matched. Windows and Linux generated the same six portable file hashes. The [benchmark](docs/benchmarks.md) includes 31 samples for each of ten workloads.
+
+Local checks passed 108 Rust tests per profile, both CLI profiles, 16 adapter tests, eight release-gate tests, 32 arithmetic cases, 32 lexical rejections, 96 malformed JSON inputs and three artifact tampering cases. The [validator report](docs/evidence/m9-localnet.json) records 95 vault transactions with 73 expected rejections and two Q-Day recovery workflows on a separate disposable ledger. The agent settled the interrupted first payment once.
+
+## Remaining assurance work
+
+The ten engineering milestones now have scoped implementations. Independent review and any production decision remain separate. Reviewers should start with the [handoff](docs/security-review.md), [reproduction steps](docs/preview.md) and [known limitations](KNOWN_LIMITATIONS.md).
