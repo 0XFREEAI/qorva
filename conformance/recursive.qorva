@@ -1,0 +1,4 @@
+module invalid
+fn a() -> Int { return b() }
+fn b() -> Int { return a() }
+fn main() -> Int { return a() }

@@ -1,0 +1,11 @@
+module bounded
+
+fn choose(large: Bool, a: Int, b: Int) -> Int {
+    if large { a } else { b }
+}
+
+fn main() -> Int {
+    let mut total = 0
+    repeat 6 { total = total + 7 }
+    return choose(total == 42, total, 0)
+}

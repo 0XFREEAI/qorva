@@ -1,0 +1,19 @@
+[package]
+name = "qorva-cli"
+description = "Command line interface for the QORVA research language"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "qorva"
+path = "src/main.rs"
+
+[dependencies]
+qorva = { path = "../qorva", version = "=0.1.0-dev" }
+
+[lints]
+workspace = true
