@@ -114,12 +114,23 @@ function deploy(d) {
     ),
   ];
 }
-export function packet(payer, instructions, lifetime) {
+// The guarded vault's create, write and deploy transactions each used
+// under 3,000 CU in the measured devnet run. A fixed limit leaves room
+// for runtime variance and avoids pricing two-instruction packets at 400k.
+export function packet(
+  payer,
+  instructions,
+  lifetime,
+  { solflare = false } = {},
+) {
   const message = pipe(
     // V0 keeps legacy wallet adapters from recompiling and reordering keys.
     createTransactionMessage({ version: 0 }),
     (m) =>
-      setTransactionMessageComputeUnitLimit(instructions.length * 200000, m),
+      setTransactionMessageComputeUnitLimit(
+        solflare ? 50000 : instructions.length * 200000,
+        m,
+      ),
     (m) => setTransactionMessageComputeUnitPrice(0n, m),
     (m) => setTransactionMessageFeePayer(payer, m),
     (m) => setTransactionMessageLifetimeUsingBlockhash(lifetime, m),
@@ -441,7 +452,9 @@ export async function publish(
     const { value: lifetime } = await rpc("getLatestBlockhash", {
       commitment: "confirmed",
     });
-    const unsigned = groups.map((g) => packet(d.payer, g, lifetime));
+    const unsigned = groups.map((g) =>
+      packet(d.payer, g, lifetime, { solflare }),
+    );
     status(
       "Approve " +
         label +

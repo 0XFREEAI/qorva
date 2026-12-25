@@ -22,6 +22,15 @@ The [reference run](../platform/browser-devnet.json) used a disposable browser t
 - Keep priority fees at zero. If Solflare proposes a fee, review the [optional cap](../platform/README.md#deploy-from-the-browser) before choosing whether to proceed.
 - Wait for **Devnet deployment verified**. Save the receipt privately and compare the program ID in Explorer with the original review.
 
+## Extension test status
+
+| Browser wallet | Devnet result |
+| --- | --- |
+| Phantom | The guarded example finalized at slot 537069964. All 88 transactions succeeded, 81,736 uploaded bytes matched the expected image, and the buffer closed. Rent and fees totaled 0.211777975 devnet SOL. |
+| Solflare | Verification pending. A fee above the cap stopped an earlier run before submission. The lower compute request has passed devnet simulation for buffer creation. |
+
+If the fee exceeds the cap, the IDE sends nothing from that batch. Lower the priority fee in the wallet and check the on-chain status before retrying. Leave the program and account mapping unchanged.
+
 ## Verify the default example independently of the browser session
 
 After [building the platform](../platform/README.md#build-and-test-locally), run this from the repository root. Replace the address with your public devnet payer to check your own unchanged demo. No signer or key file is needed.

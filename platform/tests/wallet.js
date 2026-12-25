@@ -50,7 +50,10 @@ window.testWallet = (name, address, signer) => {
                 const view = new DataView(signedTransaction.buffer);
                 if (view.getUint8(ix + 3) !== 2 || view.getUint8(ix + 11) !== 3)
                   throw Error("Budget layout changed");
-                view.setUint32(ix + 4, 450000, true);
+                if (view.getUint32(ix + 4, true) !== 50000)
+                  throw Error("Unexpected Solflare compute limit");
+                if (window.overrideLimit)
+                  view.setUint32(ix + 4, window.overrideLimit, true);
                 view.setBigUint64(ix + 12, BigInt(window.adjustBudget), true);
               }
               const signature = await signer(signedTransaction.slice(65));

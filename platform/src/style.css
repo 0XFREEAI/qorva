@@ -743,6 +743,8 @@ pre {
 }
 .proof {
   color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .lower .fine {
   font-size: 13px;

@@ -275,3 +275,25 @@ test("Solflare verifies the actual signature and admits only bounded budget chan
     /changed/,
   );
 });
+
+test("Solflare requests 50k CU at zero price for single and paired operations", () => {
+  const write = {
+    programAddress: loader,
+    accounts: [],
+    data: Uint8Array.of(0, 0, 0, 0),
+  };
+  for (const operations of [[write], [write, write]]) {
+    const unsigned = packet(
+      payer,
+      operations,
+      { blockhash: payer, lastValidBlockHeight: 1 },
+      { solflare: true },
+    );
+    const { instructions } = getCompiledTransactionMessageDecoder().decode(
+      unsigned.slice(65),
+    );
+    assert.equal(instructions.length, operations.length + 2);
+    assert.deepEqual([...instructions[0].data], [2, 80, 195, 0, 0]);
+    assert.deepEqual([...instructions[1].data], [3, 0, 0, 0, 0, 0, 0, 0, 0]);
+  }
+});
