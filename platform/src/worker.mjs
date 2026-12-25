@@ -1,5 +1,5 @@
 import { engine } from "./engine.mjs";
-const ready = fetch("./compiler.wasm")
+const ready = fetch("./compiler.wasm" + new URL(import.meta.url).search)
   .then((response) => {
     if (!response.ok) throw Error("Compiler unavailable. Refresh to retry.");
     return response.arrayBuffer();

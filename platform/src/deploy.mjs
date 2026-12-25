@@ -232,7 +232,9 @@ export function wallets({ el, dialog, action, $, download }) {
     );
     try {
       wallet.check();
-      const response = await fetch("./vault.bin");
+      const response = await fetch(
+        "./vault.bin" + new URL(import.meta.url).search,
+      );
       check(response.ok, "SBF template unavailable.");
       const d = await prepare(
         await link(

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import { mkdir, copyFile, readFile, writeFile } from "node:fs/promises";
 const out = "site";
@@ -6,7 +7,6 @@ const copy = (path, name) => copyFile(path, out + "/" + name);
 await Promise.all([
   copy("sbf/vault.bin", "vault.bin"),
   copy("preview.png", "preview.png"),
-  copy("src/index.html", "index.html"),
   copy("src/mark.svg", "mark.svg"),
   copy("src/style.css", "style.css"),
   copy(
@@ -44,6 +44,29 @@ await build({
   target: "es2022",
   define: { EXAMPLES: JSON.stringify(examples) },
 });
+// The entry point, worker and binaries must refresh together on GitHub Pages.
+const digest = createHash("sha256");
+for (const name of [
+  "app.js",
+  "worker.js",
+  "style.css",
+  "compiler.wasm",
+  "vault.bin",
+]) {
+  digest.update(
+    createHash("sha256")
+      .update(await readFile(out + "/" + name))
+      .digest(),
+  );
+}
+const version = digest.digest("hex").slice(0, 20);
+const html = await readFile("src/index.html", "utf8");
+await writeFile(
+  out + "/index.html",
+  html
+    .replace('src="app.js"', `src="app.js?v=${version}"`)
+    .replace('href="style.css"', `href="style.css?v=${version}"`),
+);
 const licenses = [];
 for (const path of Object.keys(
   JSON.parse(await readFile("package-lock.json", "utf8")).packages,

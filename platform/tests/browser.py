@@ -2,6 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 import os
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,11 +12,17 @@ with sync_playwright() as driver:
     for width in [375, 768, 1440]:
         page = browser.new_page(viewport={"width": width, "height": 920}, reduced_motion="reduce")
         errors = []
+        requests = []
+        page.on("request", lambda request: requests.append(request.url))
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.add_init_script(path=ROOT/"node_modules/axe-core/axe.min.js")
         page.goto(url)
         output = page.locator("#result")
         expect(output).to_contain_text("Transferred 25")
+        versions = {name: tag for address in requests
+                    if (match := re.search(r"/(app\.js|style\.css|worker\.js|compiler\.wasm)\?v=([a-f0-9]{20})$", address))
+                    for name, tag in [match.groups()]}
+        assert len(versions) == 4 and len(set(versions.values())) == 1, versions
         expect(page.locator("#count")).to_have_text("8/8")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.evaluate("document.fonts.ready")

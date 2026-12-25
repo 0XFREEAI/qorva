@@ -469,7 +469,10 @@ function invalidate() {
 function run() {
   invalidate();
   $("engine").textContent = "Compiling";
-  const job = (worker = new Worker("./worker.js", { type: "module" }));
+  const job = (worker = new Worker(
+    "./worker.js" + new URL(import.meta.url).search,
+    { type: "module" },
+  ));
   const finish = (result) => {
     if (job !== worker) return;
     job.terminate();
