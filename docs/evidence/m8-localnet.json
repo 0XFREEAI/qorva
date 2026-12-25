@@ -1,0 +1,295 @@
+{
+  "network": "disposable-localnet",
+  "genesis": "EBxcazU1FcaPJevJHizZ4dSTWavs46pqR2X3CpysxEaM",
+  "policy_id": "202eff3afbc88b253616ddd999324b89b2b9aabbff0038606929bb43acf2a07f",
+  "program": "6mfotKaWoSfgq3DZHscZBZ28LLtVkwEBegQorNbx24N1",
+  "elf_sha256": "854ef1c3f77c33a716223acbd74ce82009ccd268c6936d7887f0902a122227c2",
+  "transaction": "3tKxibPxWv53HGdU9vnxZyUDYN3mqjxjUPoUp9nrJT9woq7FEjMMpWpcHFzpENxauLPd3NGJecUb3GHPuq9FZKRt",
+  "policy": {
+    "schema": 1,
+    "scope": {
+      "principal": 42,
+      "operation": "vault_transfer",
+      "chain": "c3f69ede2db1a3d96101513b72ac56592e8bd947dfa13d41d58c50eb1df3645a",
+      "program": "55bbdef8b8be8812856c71ccc8bca87476790cf6b97128de89f942c0c4a8a1c6",
+      "source": "c6f26adc6239c2c40f6f121974dbc467cebf6d9835407f3952013b1c88a4cc9a",
+      "asset": "fabb717cf00709ae585b830121e8b2f192c79d3eda8794f186578ca400f2e8b9",
+      "destination": "27a0fcabd0a7577291f687e12cd1ff762af0846c2e491d09436c5cbc475895cd",
+      "unit": "spl_raw",
+      "policy_version": 1,
+      "artifact": "4ae6b801260920bcf961353d6551325fbcb51e6761db460f1b97a94063a52d30"
+    },
+    "period_seconds": 86400,
+    "limit": 60,
+    "fee_limit_lamports": 40000,
+    "transfer_amount": 25,
+    "max_fee_lamports": 20000,
+    "compute_units": 200000,
+    "approver": "4c325c4b158d2ecf310e1cbfeee5cc034a458211faf911ce062f87e23f8b8eb6",
+    "signer": "c87ead405b0fec70da149774753fbc10f2b53a6478f55865e6c416e81cfe228c",
+    "submitter": "72d95dc014f251126cab13912ef637f0c8535067d2e6a9c482e1c54198a1c020",
+    "observer": "13338180ee44a74d97ac432fa5a45b535696b4bfc7ddfd45488cdea98a5b615c"
+  },
+  "events": [
+    {
+      "at": 1798214190,
+      "phase": "proposed",
+      "request": {
+        "command": "propose",
+        "intent": {
+          "amount": 25,
+          "compute_units": 200000,
+          "expires_at": 1798214310,
+          "fee_cap_lamports": 20000,
+          "nonce": 1,
+          "schema": 1,
+          "scope": {
+            "artifact": "4ae6b801260920bcf961353d6551325fbcb51e6761db460f1b97a94063a52d30",
+            "asset": "fabb717cf00709ae585b830121e8b2f192c79d3eda8794f186578ca400f2e8b9",
+            "chain": "c3f69ede2db1a3d96101513b72ac56592e8bd947dfa13d41d58c50eb1df3645a",
+            "destination": "27a0fcabd0a7577291f687e12cd1ff762af0846c2e491d09436c5cbc475895cd",
+            "operation": "vault_transfer",
+            "policy_version": 1,
+            "principal": 42,
+            "program": "55bbdef8b8be8812856c71ccc8bca87476790cf6b97128de89f942c0c4a8a1c6",
+            "source": "c6f26adc6239c2c40f6f121974dbc467cebf6d9835407f3952013b1c88a4cc9a",
+            "unit": "spl_raw"
+          }
+        }
+      },
+      "sequence": 1
+    },
+    {
+      "at": 1798214190,
+      "phase": "validated",
+      "request": {
+        "command": "validate",
+        "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+      },
+      "sequence": 2
+    },
+    {
+      "at": 1798214190,
+      "phase": "reserved",
+      "request": {
+        "command": "reserve",
+        "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+      },
+      "sequence": 3
+    },
+    {
+      "at": 1798214190,
+      "phase": "approved",
+      "request": {
+        "command": "authorize",
+        "proof": "c46aadbaf79bb54a434680c299124c86a0c3f67adcc925c17a01c4c9c11eed47fc65a3957b90fe11a8699ab49376771ea8663df1830bc24043365f927bd26107",
+        "statement": {
+          "action": {
+            "action": "approve"
+          },
+          "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+        }
+      },
+      "sequence": 4
+    },
+    {
+      "at": 1798214190,
+      "phase": "signed",
+      "request": {
+        "command": "authorize",
+        "proof": "4d3bdb7254213bf2fd2f418a6bc811e1bb9b0f959b30ff04c09c499bbd11ed3bfdbb069d07a62c69d00c9a5c274c644aae0dd6d643a944e5319e725e4b11b50e",
+        "statement": {
+          "action": {
+            "action": "signed",
+            "wire": {
+              "last_valid_height": 193,
+              "tx_signature": "904bdf232eae67fa02b02591c705f0a4d8181d2fb0acd593fc17aa147cf1192457a680aaf1f6e8ee48ea8113c80b5129b46af7ff38cb4840c5ee990723f9cb0b",
+              "wire_sha256": "897a469d44149ada247360ddeec2c0fb1c045290285d5bc8d4eb238abd9e2d09"
+            }
+          },
+          "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+        }
+      },
+      "sequence": 5
+    },
+    {
+      "at": 1798214190,
+      "phase": "submitted",
+      "request": {
+        "command": "authorize",
+        "proof": "13f00c920e98ca614e09d0dd47f11d6003818bbc2ddfa7b84dd1018feae7f2820df199c38165b1cd0b43dc92479baf1e4858480796c68749d686f4af70399102",
+        "statement": {
+          "action": {
+            "action": "dispatch",
+            "attempt": 1,
+            "wire_sha256": "897a469d44149ada247360ddeec2c0fb1c045290285d5bc8d4eb238abd9e2d09"
+          },
+          "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+        }
+      },
+      "sequence": 6
+    },
+    {
+      "at": 1798214190,
+      "phase": "reconciliation_required",
+      "request": {
+        "attempt": 1,
+        "command": "uncertain",
+        "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+      },
+      "sequence": 7
+    },
+    {
+      "at": 1798214190,
+      "phase": "retry_ready",
+      "request": {
+        "command": "authorize",
+        "proof": "c8b7d72e884878f4b22038f78e381c559714fe42122d08ddd1abf0dfcf397ecd6270d58888c5df5248e0174295bc59e51091ba4d82287280670d3d35d89bb10d",
+        "statement": {
+          "action": {
+            "action": "absent",
+            "attempt": 1,
+            "block_height": 44,
+            "observed_at": 1798214190,
+            "tx_signature": "904bdf232eae67fa02b02591c705f0a4d8181d2fb0acd593fc17aa147cf1192457a680aaf1f6e8ee48ea8113c80b5129b46af7ff38cb4840c5ee990723f9cb0b",
+            "vault_nonce": 0
+          },
+          "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+        }
+      },
+      "sequence": 8
+    },
+    {
+      "at": 1798214190,
+      "phase": "submitted",
+      "request": {
+        "command": "authorize",
+        "proof": "2083a7e92ce2c9be32549075eea671afab682ed4c39fbd66d9867a2068d582d4a3e75e41e1933e98c96d0df21b066b09bb1d1ac45d5dc99dcdfa00b1535aa30c",
+        "statement": {
+          "action": {
+            "action": "dispatch",
+            "attempt": 2,
+            "wire_sha256": "897a469d44149ada247360ddeec2c0fb1c045290285d5bc8d4eb238abd9e2d09"
+          },
+          "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+        }
+      },
+      "sequence": 9
+    },
+    {
+      "at": 1798214191,
+      "phase": "reconciliation_required",
+      "request": {
+        "attempt": 2,
+        "command": "uncertain",
+        "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+      },
+      "sequence": 10
+    },
+    {
+      "at": 1798214220,
+      "phase": "finalized",
+      "request": {
+        "command": "authorize",
+        "proof": "dae90947c645f2d98faeb7f78e414b622ee80f9679804ca010188242d1ef301a6097859b2f2ac68e947a277b56fcac62e276c205316e7587aab3074412f43e01",
+        "statement": {
+          "action": {
+            "action": "settle",
+            "receipt": {
+              "amount": 25,
+              "fee_lamports": 15000,
+              "finalized_slot": 46,
+              "outcome": "paid",
+              "tx_signature": "904bdf232eae67fa02b02591c705f0a4d8181d2fb0acd593fc17aa147cf1192457a680aaf1f6e8ee48ea8113c80b5129b46af7ff38cb4840c5ee990723f9cb0b",
+              "vault_nonce": 1
+            }
+          },
+          "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612"
+        }
+      },
+      "sequence": 11
+    }
+  ],
+  "validator": {
+    "feature-set": 2681577653,
+    "solana-core": "4.4.2"
+  },
+  "states": [
+    "proposed",
+    "validated",
+    "reserved",
+    "approved",
+    "signed",
+    "submitted",
+    "reconciliation_required",
+    "retry_ready",
+    "submitted",
+    "reconciliation_required",
+    "finalized"
+  ],
+  "lost_response": "reconciliation_required",
+  "duplicate_permits": 0,
+  "duplicate_settlement_changed": false,
+  "pre_balances": [
+    100,
+    0
+  ],
+  "post_balances": [
+    75,
+    25
+  ],
+  "broadcast": false,
+  "budget": {
+    "available": 35,
+    "available_fees": 25000,
+    "held_fees": 0,
+    "paid_fees": 15000,
+    "period": 20812,
+    "reserved": 0,
+    "settled": 25
+  },
+  "changed": true,
+  "operation": {
+    "attempt": 2,
+    "id": "1cb18ab065ed36a581c221cf1b341e91ed7685e019f1e6c6b505ac3e24a18612",
+    "intent": {
+      "amount": 25,
+      "compute_units": 200000,
+      "expires_at": 1798214310,
+      "fee_cap_lamports": 20000,
+      "nonce": 1,
+      "schema": 1,
+      "scope": {
+        "artifact": "4ae6b801260920bcf961353d6551325fbcb51e6761db460f1b97a94063a52d30",
+        "asset": "fabb717cf00709ae585b830121e8b2f192c79d3eda8794f186578ca400f2e8b9",
+        "chain": "c3f69ede2db1a3d96101513b72ac56592e8bd947dfa13d41d58c50eb1df3645a",
+        "destination": "27a0fcabd0a7577291f687e12cd1ff762af0846c2e491d09436c5cbc475895cd",
+        "operation": "vault_transfer",
+        "policy_version": 1,
+        "principal": 42,
+        "program": "55bbdef8b8be8812856c71ccc8bca87476790cf6b97128de89f942c0c4a8a1c6",
+        "source": "c6f26adc6239c2c40f6f121974dbc467cebf6d9835407f3952013b1c88a4cc9a",
+        "unit": "spl_raw"
+      }
+    },
+    "period": 20812,
+    "phase": "finalized",
+    "receipt": {
+      "amount": 25,
+      "fee_lamports": 15000,
+      "finalized_slot": 46,
+      "outcome": "paid",
+      "tx_signature": "904bdf232eae67fa02b02591c705f0a4d8181d2fb0acd593fc17aa147cf1192457a680aaf1f6e8ee48ea8113c80b5129b46af7ff38cb4840c5ee990723f9cb0b",
+      "vault_nonce": 1
+    },
+    "retry_until": null,
+    "sequence": 11,
+    "submitted_at": 1798214190,
+    "wire": {
+      "last_valid_height": 193,
+      "tx_signature": "904bdf232eae67fa02b02591c705f0a4d8181d2fb0acd593fc17aa147cf1192457a680aaf1f6e8ee48ea8113c80b5129b46af7ff38cb4840c5ee990723f9cb0b",
+      "wire_sha256": "897a469d44149ada247360ddeec2c0fb1c045290285d5bc8d4eb238abd9e2d09"
+    }
+  },
+  "schema": 1
+}

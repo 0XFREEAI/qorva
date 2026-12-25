@@ -16,3 +16,5 @@ The [Wasm profile](spec/qir-wasm.md) trusts the pinned parser, compiler, engine 
 Run the [generated Solana program](spec/solana.md) on a disposable local validator only. Review public identities, policy, source and deployed program bytes together. Never use real assets. There is no rescue path for expired or exhausted vaults. The program assumes a trusted deployment and ordinary Solana signer checks.
 
 The [Q-Day adapter](spec/qday.md) keeps signing in the host. Only use disposable test assets. A report authenticates no publisher and grants no spending rights. Verify the trusted program, deployment and intent before signing. The test driver discards its temporary keypairs, including the recovery key. Never supply a mainnet payer or a wallet export.
+
+[Agent operators](spec/agent.md) must isolate the model from the host process, raw database, filesystem and privileged commands. Only forward bounded intent proposals. Keep the SQLite database, WAL and shared memory files together on local storage. Never open two independently restored copies for payments. Unknown outcomes require reconciliation. A timeout cannot authorize a refund.

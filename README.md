@@ -6,6 +6,28 @@
 
 By **0xFree**. Research preview `0.1.0-dev`.
 
+## Recover a payment after a lost response
+
+A model proposes a payment. The [Rust agent host](crates/qorva-agent) checks the policy, reserves tokens and fees in SQLite, and waits for signed instructions from the operator roles. If the sender exits before reporting the result, the next worker can find the payment by ID and reconcile it without spending again.
+
+```sh
+cargo build --locked --release --bin qorva-agent
+node tools/agent/demo.mjs
+```
+
+The [offline demo](tools/agent/demo.mjs) starts a fresh process for every command, generates disposable Ed25519 role keys and simulates the network. It needs no wallet or API credentials.
+
+| [Generated Solana vault on localnet](docs/evidence/m8-localnet.json) | Result |
+| --- | --- |
+| First dispatch | Dropped before broadcast |
+| Retry | Same signed transaction after checking the signature and vault nonce |
+| Sender failure | Process exited after RPC acceptance |
+| Finalized transfer | 25 raw units, balances 100 / 0 → 75 / 25 |
+| Fee | 15,000 lamports charged once, 5,000 released |
+| Outstanding reservations | 0 |
+
+[Host protocol and recovery procedure](spec/agent.md) · [Crash and concurrency tests](crates/qorva-agent/src/tests.rs) · [Local validator harness](tools/solana/agent_localnet.py)
+
 ## Verify a recovery on Solana devnet
 
 Two vaults each locked **0.001 devnet SOL and 100 classic SPL units**. After the cutoff, the relay and a new destination signed the final claim. The original owner signed none of the recovery transactions. QORVA's [Node adapter](adapters/qday) reconstructs both ML-DSA-44 proofs from signed uploads and checks every transaction against the intended vault.
@@ -172,7 +194,7 @@ Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Win
 
 Milestones 0–6 cover the core language, interpreted and Wasm simulations, and a restricted Solana localnet backend. The generated vault uses on-chain state and ordinary transaction signatures. Policy migration remains an in-memory host feature.
 
-M7 uses the existing [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) devnet program through a separate host adapter. ML-DSA-44 authorizes the vault operation. Solana transaction signing remains Ed25519. The M6 program stays on localnet.
+M7 uses the existing [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) devnet program through a separate host adapter. ML-DSA-44 authorizes the vault operation. Solana transaction signing remains Ed25519. The M6 program stays on localnet. M8 coordinates one vault per durable ledger. Operators supply the external signer, submitter and trusted receipt observer.
 
 See [status](STATUS.md), [roadmap](ROADMAP.md), [limitations](KNOWN_LIMITATIONS.md), the [engineering contract](docs/master-engineering-prompt.md) and [language specification](spec/grammar.md).
 

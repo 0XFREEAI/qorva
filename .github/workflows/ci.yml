@@ -18,11 +18,12 @@ jobs:
         run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
       - run: cargo fmt --all -- --check
       - run: rustfmt --edition 2021 --check crates/qorva/src/solana/vault.rs.in
-      - run: python -m py_compile tools/solana/localnet.py
+      - run: python -m py_compile tools/solana/localnet.py tools/solana/agent_localnet.py
       - run: cargo check --workspace --locked
       - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo build --release --locked --bin qorva
+      - run: cargo build --release --locked --bin qorva --bin qorva-agent
+      - run: node tools/agent/demo.mjs
       - run: cargo test --release --workspace --locked
       - run: python tools/check_cli.py
   qday:

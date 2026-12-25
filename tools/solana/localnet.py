@@ -162,7 +162,9 @@ class Vault:
         shutil.copytree(self.base / "generated", build)
         cmd = ["cargo-build-sbf", "--tools-version", "v1.57", "--arch", "v3",
                "--sbf-out-dir", str(build / "elf"), "--", "--locked"]
-        env = dict(os.environ, CARGO_TARGET_DIR=str(work / "target"))
+        # The generated packages share a Cargo name and version. A shared target
+        # can reuse the other public mapping's binary when source mtimes coincide.
+        env = dict(os.environ, CARGO_TARGET_DIR=str(build / "target"))
         result = subprocess.run(cmd, cwd=build, env=env, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT)
         (self.base / "build.log").write_text(result.stdout)
@@ -321,7 +323,7 @@ class Vault:
                     payments=nonce, balances=[100-total, total], remaining=60-total, expiry=expiry)
 
 
-def run(compiler, output):
+def run(compiler, output, agent=None):
     output.mkdir()
     with socket.socket() as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -331,7 +333,7 @@ def run(compiler, output):
         version = subprocess.check_output([command, "--version"], text=True)
         check(version.splitlines()[0].split()[1] == expected, version)
         versions[command] = version.strip()
-    local = Local()
+    local = agent if agent is not None else Local()
     vaults = [Vault("guarded", "treasury", 1), Vault("solana", "treasury-v2", 2)]
     with tempfile.TemporaryDirectory(prefix="qorva-sbf-") as tmp:
         work = Path(tmp)
@@ -341,6 +343,7 @@ def run(compiler, output):
         for vault in vaults:
             vault.build(compiler, work, output)
             cmd.extend(["--bpf-program", str(vault.program), str(vault.elf)])
+        check(len({sha(v.elf) for v in vaults}) == len(vaults), "duplicate generated ELF")
         with (output / "validator.log").open("w") as log:
             validator = subprocess.Popen(cmd, cwd=work, stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -366,9 +369,14 @@ def run(compiler, output):
                 check(owner == str(loader) and data[:4] == struct.pack("<I", 3)
                       and data[12:45] == b"\x01" + bytes(32), "unexpected upgrade authority")
                 check(data[45:] == vault.elf.read_bytes(), "genesis ELF mismatch")
+            if agent is not None:
+                agent.attach(vaults[0])
             results = [v.exercise(local) for v in vaults]
             report = dict(schema_version=1, network="disposable-localnet", genesis=rpc("getGenesisHash"),
                           runtime=version, tools=versions, vaults=results, transactions=local.records)
+            if agent is not None:
+                report["agent"] = agent.resolve()
+                dump(output / "agent.json", report["agent"])
             dump(output / "report.json", report)
             print("Localnet passed", len(local.records), "confirmed transactions")
         finally:

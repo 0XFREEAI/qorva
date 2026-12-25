@@ -2,6 +2,8 @@
 
 ## 0.1.0-dev
 
+M8 adds the [Rust agent host](spec/agent.md), separate token and fee reservations, role-signed actions, retry and reconciliation controls, crash tests and a [localnet receipt](docs/evidence/m8-localnet.json). The Solana test harness now isolates generated Cargo targets and rejects duplicate ELFs across distinct fixture programs.
+
 M7 adds a [Q-Day host adapter](spec/qday.md) with exact SDK and deployment pins, plan validation, interrupted upload recovery, ML-DSA-44 proof checks, finalized devnet receipts and offline replay. The [two recorded runs](docs/evidence/m7-devnet.json) cover fresh and retained preparation.
 
 M6 adds a restricted Solana Rust generator, deployment-bound manifest, native account runtime, classic SPL Token transfers and a two-program local validator harness. The CLI accepts `build --target solana` with a policy and public deployment map. The [recorded transactions](docs/evidence/m6-localnet.json) cover positive and negative cases.

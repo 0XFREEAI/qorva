@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/qorva", "crates/qorva-cli"]
+members = ["crates/qorva", "crates/qorva-cli", "crates/qorva-agent"]
 resolver = "2"
 
 [workspace.package]

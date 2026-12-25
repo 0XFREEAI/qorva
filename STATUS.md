@@ -4,7 +4,7 @@ Author — 0xFree
 
 ## M0 — Implemented
 
-The repository contains a two-crate Cargo workspace, Rust 1.98.1 toolchain pin, committed lockfile, R0 grammar and semantics, diagnostic schema, resource limits, threat model, architecture decisions, contribution and security policies, and Linux/Windows CI.
+The repository contains a Cargo workspace, Rust 1.98.1 toolchain pin, committed lockfile, R0 grammar and semantics, diagnostic schema, resource limits, threat model, architecture decisions, contribution and security policies, and Linux/Windows CI.
 
 ## M1 — Implemented
 
@@ -60,6 +60,12 @@ The [host integration](spec/qday.md) pins the SDK, program deployment and vault 
 
 The suite covers signed upload reconstruction, proof verification, plan mutation, signer behavior, cache and refund binding, stale state, expiry and receipt reconciliation. Offline replay runs in CI. Live checks used disposable Node signers. Phantom, Solflare and hardware signing remain untested in this adapter.
 
+## M8 — Implemented for a single durable agent vault
+
+The [agent host](spec/agent.md) accepts bounded payment proposals, reserves asset and fee allowances together, verifies four distinct operator roles, journals state in SQLite and recovers pending obligations after a restart. The operator can run a scheduler step or drive each transition explicitly.
+
+The 16 agent tests cover malformed intents, competing spend, nonce reuse, role substitution, rollover, late receipts, stale retries and process termination before and after commits. The [validator run](docs/evidence/m8-localnet.json) exercised a generated M6 payment with a dropped first dispatch and a lost response after broadcast. The recovered receipt settled once.
+
 ## Next gate
 
-M8 covers durable agent budgets, reservations and settlement across crashes. See [known limitations](KNOWN_LIMITATIONS.md).
+M9 covers research preview reproducibility, conformance, measurements and independent review preparation. See [known limitations](KNOWN_LIMITATIONS.md).

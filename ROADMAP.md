@@ -10,7 +10,7 @@
 | M5 | QIR validation and Wasm differential execution | Implemented |
 | M6 | Restricted Solana backend and local validator tests | Implemented |
 | M7 | Versioned Q-Day adapter and authorized devnet workflows | Implemented for delayed v4 recovery |
-| M8 | Durable agent budgets and settlement | Planned |
+| M8 | Durable agent budgets and settlement | Implemented for one vault per ledger |
 | M9 | Research preview hardening and review preparation | Planned |
 
-The [M4 migration profile](spec/migration.md) covers in-memory policy upgrades on the interpreted vault. The [M5 profile](spec/qir-wasm.md) compares the reference interpreter with compiled WebAssembly. The [M6 backend](spec/solana.md) runs generated Rust programs on a local validator. The [M7 host adapter](spec/qday.md) verifies Q-Day recovery locally and on devnet. No production release is scheduled.
+The [M4 migration profile](spec/migration.md) covers in-memory policy upgrades on the interpreted vault. The [M5 profile](spec/qir-wasm.md) compares the reference interpreter with compiled WebAssembly. The [M6 backend](spec/solana.md) runs generated Rust programs on a local validator. The [M7 host adapter](spec/qday.md) verifies Q-Day recovery locally and on devnet. The [M8 agent host](spec/agent.md) coordinates approved payments and crash recovery. No production release is scheduled.

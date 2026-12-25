@@ -18,4 +18,6 @@ The [M5 backend](qir-wasm.md) adds the QIR and Wasm validators, encoder, Wasmtim
 
 [M7](qday.md) trusts the host, pinned SDK, Node crypto implementation, deployment authority, validator and RPC. The adapter checks transaction signatures and ML-DSA-44 proofs against an admitted intent. Execution metadata, cluster identity and finality depend on RPC. The live deployment can change after inspection. Key custody, operator identity and reliable resumption after a process crash remain external responsibilities.
 
+[M8](agent.md) trusts the scheduler, OS clock, SQLite storage, immutable configuration and four operator roles. The model can supply an intent only. A valid role signature identifies which key made an assertion. External signers and observers must independently check the chain, deployed program, wire, nonce, fees and result. An incorrect observer assertion, a copied ledger or a transport broadcasting without a committed permit can violate accounting assumptions.
+
 Current assurance consists of executable tests and specified behavior. Formal soundness, completeness, sandbox escape resistance, production hardening and independent review are outstanding.
