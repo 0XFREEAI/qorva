@@ -44,6 +44,15 @@ window.testWallet = (name, address, signer) => {
               )
                 throw Error("Unexpected signing request");
               const signedTransaction = r.transaction.slice();
+              if (name === "Solflare" && window.adjustBudget) {
+                // Fixture for a v0 wallet changing the two compute parameters.
+                const ix = 65 + 5 + signedTransaction[69] * 32 + 32 + 1;
+                const view = new DataView(signedTransaction.buffer);
+                if (view.getUint8(ix + 3) !== 2 || view.getUint8(ix + 11) !== 3)
+                  throw Error("Budget layout changed");
+                view.setUint32(ix + 4, 450000, true);
+                view.setBigUint64(ix + 12, BigInt(window.adjustBudget), true);
+              }
               const signature = await signer(signedTransaction.slice(65));
               signedTransaction.set(signature, 1);
               return { signedTransaction };

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   getCompiledTransactionMessageDecoder,
+  getCompiledTransactionMessageEncoder,
   getAddressDecoder,
   getBase64Decoder,
 } from "@solana/kit";
@@ -200,4 +201,77 @@ test("manual signing keeps the final deployment separate from remaining writes",
     label: "Deploy program",
     size: 1,
   });
+});
+
+test("Solflare verifies the actual signature and admits only bounded budget changes", async () => {
+  const original = packet(payer, missing(d).at(-1), {
+    blockhash: payer,
+    lastValidBlockHeight: 1,
+  });
+  const solflare = { solflare: true };
+  const allowed = { ...solflare, allowPriority: true };
+  async function sign(edit) {
+    const msg = getCompiledTransactionMessageDecoder().decode(
+      original.slice(65),
+    );
+    const [a, b, c] = msg.instructions;
+    const limit = (n) =>
+      new DataView(a.data.buffer, a.data.byteOffset).setUint32(1, n, true);
+    const price = (n) =>
+      new DataView(b.data.buffer, b.data.byteOffset).setBigUint64(1, n, true);
+    edit({ msg, a, b, c, limit, price });
+    const bytes = getCompiledTransactionMessageEncoder().encode(msg);
+    const sig = new Uint8Array(
+      await crypto.subtle.sign("Ed25519", pair.privateKey, bytes),
+    );
+    return Uint8Array.of(1, ...sig, ...bytes);
+  }
+  const reordered = await sign(({ msg, a, b, c, limit }) => {
+    limit(450000);
+    msg.instructions = [b, c, a];
+  });
+  assert.ok(await validate(payer, original, reordered, solflare));
+  await assert.rejects(validate(payer, original, reordered), /changed/);
+  reordered[1] ^= 1;
+  await assert.rejects(
+    validate(payer, original, reordered, allowed),
+    /signature/,
+  );
+  const exact = await sign(({ price }) => price(100000n));
+  await assert.rejects(
+    validate(payer, original, exact, solflare),
+    /20000 priority lamports/,
+  );
+  assert.ok(await validate(payer, original, exact, allowed));
+  for (const p of [100001n, 18446744073709551615n])
+    await assert.rejects(
+      validate(payer, original, await sign(({ price }) => price(p)), allowed),
+      /Above/,
+    );
+  await assert.rejects(
+    validate(payer, original, await sign(({ price }) => price(1n)), solflare),
+    /1 priority lamports/,
+  );
+  for (const edit of [
+    ({ limit }) => limit(0),
+    ({ limit }) => limit(1400001),
+    ({ msg }) => (msg.lifetimeToken = example.guardian),
+    ({ msg }) => (msg.staticAccounts[0] = example.guardian),
+    ({ msg }) => msg.header.numReadonlyNonSignerAccounts--,
+    ({ a }) => (a.accountIndices = [0]),
+    ({ a, b }) => (a.data = b.data),
+    ({ c }) => (c.data[17] ^= 1),
+    ({ c }) => c.accountIndices.reverse(),
+    ({ c }) => (c.programAddressIndex = 0),
+    ({ msg, c }) => msg.instructions.push(c),
+  ]) {
+    await assert.rejects(
+      validate(payer, original, await sign(edit), allowed),
+      /changed the deployment message/,
+    );
+  }
+  await assert.rejects(
+    validate(payer, original, Uint8Array.of(...exact, 0), allowed),
+    /changed/,
+  );
 });

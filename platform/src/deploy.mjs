@@ -1,6 +1,12 @@
 import { getWallets } from "@wallet-standard/app";
 import { example, link, check } from "./link.mjs";
-import { prepare, publish, signingWindowMs, nextBatch } from "./loader.mjs";
+import {
+  prepare,
+  publish,
+  signingWindowMs,
+  nextBatch,
+  priorityCap,
+} from "./loader.mjs";
 const registry = getWallets();
 const chain = "solana:devnet",
   sign = "solana:signTransaction";
@@ -18,6 +24,8 @@ const explorer = (kind, id) =>
 function pauseReason(message) {
   if (/signing timed out/i.test(message))
     return "Signing timed out. Dismiss the expired prompt before retrying.";
+  if (/^Solflare requested \d+ priority lamports/.test(message))
+    return "Solflare added a priority fee. Check the fee setting before retrying.";
   if (/changed the deployment message/.test(message)) {
     const cause = message.match(
       /\((compute budget or priority fee|blockhash|transaction version|fee payer|instruction count|account list or order|program instruction|signature count or size|invalid transaction format|account permissions or instruction references)\)/,
@@ -213,7 +221,7 @@ export function wallets({ el, dialog, action, $, download }) {
       ),
     );
   }
-  async function review(last, mapping = example, stepMode) {
+  async function review(last, mapping = example, stepMode, feeOptIn = false) {
     if (locked) return;
     if (!active) return choose(last);
     busy(true);
@@ -243,6 +251,17 @@ export function wallets({ el, dialog, action, $, download }) {
       manual.checked = stepMode ?? !!previous?.startsWith("Signing timed out");
       const option = el("label", null, "step-mode");
       option.append(manual, "Wait for my click before each wallet request");
+      const isSolflare = wallet.name === "Solflare";
+      const priority = el("input");
+      priority.type = "checkbox";
+      priority.checked = isSolflare && feeOptIn;
+      const feeOption = el("label", null, "step-mode");
+      feeOption.append(
+        priority,
+        "Allow Solflare priority fees up to " +
+          priorityCap +
+          " lamports per transaction (optional)",
+      );
       const next = nextBatch(d, wallet.batch);
       const hint = el("p");
       const normal = d.resume ? "Resume deployment" : "Deploy to devnet";
@@ -326,7 +345,7 @@ export function wallets({ el, dialog, action, $, download }) {
                 interval = setInterval(refresh, 1000);
               }
             },
-            { singleBatch: manual.checked },
+            { singleBatch: manual.checked, allowPriority: priority.checked },
           );
           lastAttempt(d.program, null);
           if (result) receipt(result);
@@ -350,7 +369,7 @@ export function wallets({ el, dialog, action, $, download }) {
           clearPrompt();
           busy(false);
         }
-        if (advance) await review(last, mapping, true);
+        if (advance) await review(last, mapping, true, priority.checked);
       });
       manual.onchange = () => {
         button.textContent = manual.checked
@@ -369,16 +388,28 @@ export function wallets({ el, dialog, action, $, download }) {
           : "Wallet requests will open automatically after each batch confirms.";
       };
       manual.onchange();
+      const estimate = d.cost + d.count * 5000;
+      const extra = el("p");
+      const updateCost = () => {
+        const max = estimate + (priority.checked ? d.count * priorityCap : 0);
+        button.disabled =
+          d.balance < max || area.value !== JSON.stringify(mapping, null, 2);
+        extra.textContent = priority.checked
+          ? "Estimated total at the fee cap · " +
+            sol(max) +
+            (d.balance < max ? " · Insufficient balance" : "")
+          : "Priority fee must be zero. Solflare may adjust the compute limit.";
+      };
       area.oninput = () => {
-        button.disabled = true;
+        updateCost();
         area.setCustomValidity("");
       };
-      const estimate = d.cost + d.count * 5000;
-      button.disabled = d.balance < estimate;
+      priority.onchange = updateCost;
+      updateCost();
       dialog(
         d.resume ? "Resume devnet deployment" : "Deploy to Solana devnet",
         p(
-          "Publish an upgradeable program only. No token accounts are created or funded. Expect multiple wallet approvals. Use the requested zero priority fee.",
+          "Publish an upgradeable program only. No token accounts are created or funded. Expect multiple wallet approvals. The IDE requests zero priority fees.",
         ),
         field(
           "On-chain progress",
@@ -392,7 +423,7 @@ export function wallets({ el, dialog, action, $, download }) {
         field("Program ID", d.program),
         field("ELF SHA-256", d.sha256),
         field(
-          "Estimated rent and fees",
+          "Estimated rent and base fees",
           sol(estimate) +
             " · " +
             d.count +
@@ -410,6 +441,7 @@ export function wallets({ el, dialog, action, $, download }) {
             : "Using your public account mapping. Save a copy to resume later.",
         ),
         details,
+        ...(isSolflare ? [feeOption, extra] : []),
         option,
         hint,
         button,

@@ -74,9 +74,19 @@ def main(name):
             click("Check status")
             expect(page.locator("#content")).to_contain_text("The wallet declined the signing request.")
             if name == "Solflare":
+                page.evaluate("window.adjustBudget=1000")
+                click("Deploy to devnet")
+                expect(page.locator("#content")).to_contain_text("450 priority lamports")
+                click("Check status")
+                expect(page.locator("#content")).to_contain_text("0/88")
+                fee = page.get_by_label("Allow Solflare priority fees")
+                expect(fee).not_to_be_checked()
+                fee.check()
+                expect(page.locator("#content")).to_contain_text("Estimated total at the fee cap")
                 page.get_by_label("Wait for my click").check()
                 click("Open Solflare · 1 transaction")
                 expect(page.locator("#content")).to_contain_text("1/88", timeout=30000)
+                expect(fee).to_be_checked()
                 page.get_by_label("Wait for my click").uncheck()
                 page.evaluate("window.stopAt=2")
             else:
@@ -95,6 +105,8 @@ def main(name):
                     click(f"Open Phantom · {count} transaction" + ("s" if count > 1 else ""))
                     expect(page.locator("progress")).to_have_attribute("max", "88")
             else:
+                expect(fee).not_to_be_checked()
+                fee.check()
                 click("Resume deployment")
                 expect(page.locator("progress")).to_have_attribute("max","88")
                 expect(page.locator("progress")).to_have_attribute("value","21")

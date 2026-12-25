@@ -10,6 +10,7 @@ import {
   compileTransaction,
   getTransactionEncoder,
   getCompiledTransactionMessageDecoder,
+  getCompiledTransactionMessageEncoder,
   setTransactionMessageComputeUnitLimit,
   setTransactionMessageComputeUnitPrice,
   pipe,
@@ -182,17 +183,97 @@ export async function requestSignatures(
   }
 }
 
-export async function validate(payer, unsigned, signed) {
+// Solflare may adjust the compute budget before signing. Reconstruct the
+// entire allowed message from our original, using only two bounded scalars
+// and the position of the two account-free budget instructions as input.
+export const priorityCap = 20000;
+function checkBudget(original, response, allowPriority) {
+  const decoder = getCompiledTransactionMessageDecoder();
+  const expected = decoder.decode(original);
+  const actual = decoder.decode(response);
+  const budget = expected.staticAccounts.indexOf(
+    "ComputeBudget111111111111111111111111111111",
+  );
+  const [limitIx, priceIx, ...operations] = expected.instructions;
+  const mismatch =
+    "Wallet changed the deployment message beyond the permitted compute budget. Nothing sent.";
+  check(
+    budget >= 0 &&
+      limitIx.programAddressIndex === budget &&
+      priceIx.programAddressIndex === budget &&
+      limitIx.data[0] === 2 &&
+      priceIx.data[0] === 3 &&
+      actual.instructions.length === expected.instructions.length,
+    mismatch,
+  );
+  let limit,
+    price,
+    operation = 0;
+  const instructions = actual.instructions.map((ix) => {
+    if (ix.programAddressIndex !== budget) {
+      check(operation < operations.length, mismatch);
+      return operations[operation++];
+    }
+    const data = ix.data;
+    check(data && !ix.accountIndices?.length, mismatch);
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    if (data[0] === 2 && data.length === 5 && limit === undefined) {
+      limit = view.getUint32(1, true);
+      return { ...limitIx, data };
+    }
+    check(data[0] === 3 && data.length === 9 && price === undefined, mismatch);
+    price = view.getBigUint64(1, true);
+    return { ...priceIx, data };
+  });
+  check(
+    limit > 0 &&
+      limit <= 1400000 &&
+      price !== undefined &&
+      operation === operations.length,
+    mismatch,
+  );
+  const rebuilt = getCompiledTransactionMessageEncoder().encode({
+    ...expected,
+    instructions,
+  });
+  check(equal(rebuilt, response), mismatch);
+  const fee = (BigInt(limit) * price + 999999n) / 1000000n;
+  check(
+    fee <= BigInt(priorityCap),
+    "Solflare requested " +
+      fee +
+      " priority lamports. Above the " +
+      priorityCap +
+      " limit per transaction. Lower the wallet fee. Nothing sent.",
+  );
+  check(
+    fee === 0n || allowPriority === true,
+    "Solflare requested " +
+      fee +
+      " priority lamports. Select zero in the wallet or explicitly allow capped priority fees in Check status. Nothing sent.",
+  );
+}
+
+export async function validate(
+  payer,
+  unsigned,
+  signed,
+  { solflare = false, allowPriority = false } = {},
+) {
   check(
     signed instanceof Uint8Array && signed[0] === 1 && signed.length <= 1232,
     "Wallet changed the deployment message (signature count or size).",
   );
-  if (!equal(signed.subarray(65), unsigned.subarray(65)))
-    throw Error(
-      "Wallet changed the deployment message (" +
-        messageDifference(unsigned, signed) +
-        "). Nothing from this batch was sent.",
-    );
+  const response = signed.slice(65);
+  if (!equal(response, unsigned.subarray(65))) {
+    if (solflare) checkBudget(unsigned.subarray(65), response, allowPriority);
+    else
+      throw Error(
+        "Wallet changed the deployment message (" +
+          messageDifference(unsigned, signed) +
+          "). Nothing from this batch was sent.",
+      );
+  }
   const key = await crypto.subtle.importKey(
     "raw",
     keyBytes(payer),
@@ -201,12 +282,7 @@ export async function validate(payer, unsigned, signed) {
     ["verify"],
   );
   check(
-    await crypto.subtle.verify(
-      "Ed25519",
-      key,
-      signed.slice(1, 65),
-      unsigned.subarray(65),
-    ),
+    await crypto.subtle.verify("Ed25519", key, signed.slice(1, 65), response),
     "Wrong wallet signature.",
   );
   return getBase58Decoder().decode(signed.slice(1, 65));
@@ -346,7 +422,18 @@ export function nextBatch(d, limit) {
   if (d.count === 1) return { label: "Deploy program", size: 1 };
   return { label: "Upload program", size: Math.min(d.count - 1, limit) };
 }
-export async function publish(d, wallet, status, { singleBatch = false } = {}) {
+export async function publish(
+  d,
+  wallet,
+  status,
+  { singleBatch = false, allowPriority = false } = {},
+) {
+  const solflare = wallet.name === "Solflare";
+  if (allowPriority)
+    check(
+      solflare && d.balance >= d.cost + d.count * (5000 + priorityCap),
+      "Insufficient balance for capped priority fees.",
+    );
   await network();
   let done = 0;
   async function send(groups, label) {
@@ -372,9 +459,13 @@ export async function publish(d, wallet, status, { singleBatch = false } = {}) {
     status("Validating " + wallet.name + " signatures", done, d.count);
     wallet.check();
     check(output.length === unsigned.length, "Incomplete wallet response.");
-    const signed = output.map((s) => new Uint8Array(s.signedTransaction));
+    const signed = output.map((s) =>
+      new Uint8Array(s.signedTransaction).slice(),
+    );
     const ids = await Promise.all(
-      signed.map((b, i) => validate(d.payer, unsigned[i], b)),
+      signed.map((b, i) =>
+        validate(d.payer, unsigned[i], b, { solflare, allowPriority }),
+      ),
     );
     check(
       (await rpc("getBlockHeight", { commitment: "confirmed" })) + 10 <
