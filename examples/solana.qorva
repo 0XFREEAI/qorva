@@ -1,0 +1,16 @@
+module scheduled_vault
+
+fn amount() -> Int {
+    let mut units = 0
+    repeat 4 { units = units + 5 }
+    if units == 20 { units } else { 1 }
+}
+
+fn main(c: Cap) -> Result effects(read, write, move, spend) guard(treasury, quorum) {
+    let funds = withdraw(c, 1, 7, amount())
+    let paid = deposit(funds, 2)
+    match ok(paid) {
+        ok(n) { ok(n) }
+        err(e) { err(e) }
+    }
+}

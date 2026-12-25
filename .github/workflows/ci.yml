@@ -17,6 +17,8 @@ jobs:
       - name: Install pinned compiler
         run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
       - run: cargo fmt --all -- --check
+      - run: rustfmt --edition 2021 --check crates/qorva/src/solana/vault.rs.in
+      - run: python -m py_compile tools/solana/localnet.py
       - run: cargo check --workspace --locked
       - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings

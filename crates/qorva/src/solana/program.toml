@@ -1,0 +1,31 @@
+[workspace]
+
+[package]
+name = "qorva-vault"
+version = "0.1.0"
+edition = "2021"
+authors = ["0xFree"]
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+solana-account-info = "=3.1.1"
+solana-program-entrypoint = "=3.1.1"
+solana-program-error = "=3.0.1"
+solana-program-pack = "=3.1.0"
+solana-pubkey = "=4.4.0"
+solana-cpi = "=3.1.0"
+solana-instruction = { version = "=4.0.0", features = ["syscalls"] }
+solana-sysvar = "=5.0.0"
+solana-system-interface = { version = "=3.3.0", features = ["bincode"] }
+spl-token-interface = "=3.0.0"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("custom-heap", "custom-panic"))'] }

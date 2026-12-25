@@ -65,3 +65,10 @@ See [policy verification](policy.md) for the command forms. `verify --json` emit
 - `Q_FLOW`, `Q_DEF`, `Q_USE`, `Q_TYPE`, `Q_MOVE`, `Q_JOIN`, `Q_EFFECT` and `Q_GUARD` identify structural failures.
 - `W_PROFILE`, `W_LIMIT`, `W_INVALID` and `W_BINDING` reject unsupported configurations or altered bundles.
 - `W_ENGINE`, `W_FUEL`, `W_QUOTA` and `W_TRAP` represent engine, interruption and host failures. `W_MISMATCH` reports a differential disagreement. All QIR and backend errors exit 6.
+
+
+## Solana target
+
+[Native generation](solana.md) returns `built` with the target manifest. `S_DEPLOY` identifies malformed public account mappings. `S_SUBSET` rejects graphs or policy semantics outside the supported profile. `E_ADMISSION` requires the current passing review. These and QIR checks exit 6 before any output directory is created.
+
+On-chain custom error numbers in the generated runtime identify format (1), identity (2), privilege or role (3), alias (4), PDA or bump (5), token state (6), vault state (7), version (8), nonce (9), approval (10), scope (11), allowance or funds (12), arithmetic (13), guest error (14), expiry (15) and conservation (16). System and SPL Token CPI failures can also propagate their own errors. Inspect the failing program and transaction logs.

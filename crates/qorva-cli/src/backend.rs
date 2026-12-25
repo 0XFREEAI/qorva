@@ -58,6 +58,9 @@ fn execute(args: &[String], json: bool) -> Result<(), ExitCode> {
         )
     };
     let command = args[0].as_str();
+    if command == "build" && args.get(3).is_some_and(|target| target == "solana") {
+        return solana(args, json);
+    }
     let (dir, remaining) = match command {
         "build"
             if args.len() >= 6
@@ -145,5 +148,73 @@ fn execute(args: &[String], json: bool) -> Result<(), ExitCode> {
         }
     };
     println!("{record}");
+    Ok(())
+}
+
+fn solana(args: &[String], json: bool) -> Result<(), ExitCode> {
+    let usage = || {
+        failure(
+            2,
+            "E_USAGE",
+            "expected --target solana --out DIR --policy FILE --deployment FILE [--qir FILE]"
+                .into(),
+            json,
+        )
+    };
+    let [_, file, target, _, out, dir, policy_flag, policy_file, mapping_flag, mapping, tail @ ..] =
+        args
+    else {
+        return Err(usage());
+    };
+    if target != "--target"
+        || out != "--out"
+        || policy_flag != "--policy"
+        || mapping_flag != "--deployment"
+    {
+        return Err(usage());
+    }
+    let io = |e: std::io::Error| failure(4, "E_INPUT", e.to_string(), json);
+    let source = read_text(file, MAX_SOURCE_BYTES).map_err(io)?;
+    let p = compile(&source).map_err(|d| {
+        report(&d, &source, file, json);
+        ExitCode::from(1)
+    })?;
+    let policy_text = read_text(policy_file, 65536).map_err(io)?;
+    let review = policy::verify(&p, policy_text.as_bytes()).map_err(|d| {
+        report(&d, &policy_text, policy_file, json);
+        ExitCode::from(6)
+    })?;
+    let reject = |d: qorva::Diagnostic| {
+        report(&d, &source, file, json);
+        ExitCode::from(6)
+    };
+    let ir = match tail {
+        [] => qir::lower(&p).map_err(reject)?.encode(),
+        [flag, path] if flag == "--qir" => {
+            read_text(path, qir::MAX_BYTES).map_err(io)?.into_bytes()
+        }
+        _ => return Err(usage()),
+    };
+    let deployment = read_text(mapping, 16384).map_err(io)?;
+    let bundle = qorva::solana::build(&p, &review, &ir, deployment.as_bytes()).map_err(reject)?;
+    let path = Path::new(dir);
+    fs::create_dir(path).map_err(io)?;
+    fs::create_dir(path.join("src")).map_err(io)?;
+    let manifest = bundle.manifest.to_string();
+    for (name, bytes) in [
+        ("Cargo.toml", qorva::solana::CARGO.as_bytes()),
+        ("Cargo.lock", qorva::solana::LOCK.as_bytes()),
+        ("src/lib.rs", bundle.rust.as_bytes()),
+        ("program.qir.json", &bundle.qir),
+        ("manifest.json", manifest.as_bytes()),
+    ] {
+        File::create_new(path.join(name))
+            .and_then(|mut f| f.write_all(bytes))
+            .map_err(io)?;
+    }
+    println!(
+        "{}",
+        json!({"schema_version":1,"status":"built","manifest":bundle.manifest})
+    );
     Ok(())
 }

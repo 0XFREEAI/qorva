@@ -199,4 +199,30 @@ for args, code in [
         assert match["wasm"]["events"] == [] and match["wasm"]["balances"]["source"] == 100
     if not code:
         assert paid == match["wasm"]
-print("CLI conformance passed for Wasm bundles, differential execution, migration, policy, vault and diagnostics")
+# The Solana emitter consumes the exact QIR from a separately built Wasm bundle.
+with tempfile.TemporaryDirectory() as tmp:
+    d = Path(tmp)
+    roles = {k: [i] * 32 for i, k in enumerate(
+        ["program", "mint", "source", "destination", "beneficiary"], 1)}
+    roles.update(schema_version=1, decimals=0, voters=[
+        dict(domain=name, key=[i]*32) for i, name in enumerate(["owner", "guardian", "backup"], 6)])
+    public = d / "public.json"
+    public.write_text(json.dumps(roles))
+    check(["build", guarded, "--target", "wasm", "--out", str(d / "wasm"),
+           "--policy", policy], 0, "built")
+    ir = d / "wasm/program.qir.json"
+    out = d / "solana"
+    args = ["build", guarded, "--target", "solana", "--out", str(out),
+            "--policy", policy, "--deployment", str(public), "--qir", str(ir)]
+    valid = ir.read_bytes()
+    ir.write_bytes(valid.replace(b'"Int":25', b'"Int":26'))
+    check(args, 6, "error", "Q_BINDING")
+    assert not out.exists()
+    ir.write_bytes(valid)
+    result = check(args, 0, "built")["manifest"]
+    assert result == json.loads((out / "manifest.json").read_bytes())
+    assert (out / "program.qir.json").read_bytes() == valid
+    assert hashlib.sha256((out / "src/lib.rs").read_bytes()).hexdigest() == result["rust_sha256"]
+    assert result["identity"]["guard_truth_tables"] == [232, 254]
+    check(args, 4, "error", "E_INPUT")
+print("CLI conformance passed for Solana source, Wasm bundles, differential execution, migration, policy, vault and diagnostics")

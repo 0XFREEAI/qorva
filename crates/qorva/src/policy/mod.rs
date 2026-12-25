@@ -323,3 +323,68 @@ impl Review<'_> {
         })
     }
 }
+
+impl Review<'_> {
+    pub(crate) fn solana_rules(&self, p: &Program) -> Result<crate::solana::Rules, Diagnostic> {
+        if !self.passed() || !std::ptr::eq(self.program, p) {
+            return Err(invalid(
+                "E_ADMISSION",
+                "Solana requires a passing review for this program",
+            ));
+        }
+        let m = &self.model;
+        if m.domains.len() != 3
+            || m.domains
+                .iter()
+                .map(|d| d.principal)
+                .collect::<std::collections::BTreeSet<_>>()
+                .len()
+                != 3
+        {
+            return Err(invalid(
+                "S_SUBSET",
+                "three independent principal identifiers required",
+            ));
+        }
+        let mut guards = vec![0u8; p.ast.functions.len()];
+        let mut commits = 0u8;
+        for mask in 0..8 {
+            for (i, allowed) in m.permissions(p, mask).iter().enumerate() {
+                if *allowed {
+                    guards[i] |= 1 << mask;
+                }
+            }
+            match m.attempt(p, mask, false) {
+                Ok(receipt) if receipt.event.is_some() && mask.count_ones() >= 2 => {
+                    commits |= 1 << mask
+                }
+                Err(d) if d.code == "R_GUARD" => {}
+                _ => {
+                    return Err(invalid(
+                        "S_SUBSET",
+                        "each vote set must deny or authorize one transfer with at least two votes",
+                    ))
+                }
+            }
+        }
+        if commits == 0 {
+            return Err(invalid("S_SUBSET", "no approved transfer"));
+        }
+        let ttl = m
+            .initial
+            .expires_at
+            .checked_sub(m.initial.slot)
+            .filter(|n| *n > 0)
+            .ok_or_else(|| invalid("S_SUBSET", "invalid authorization lifetime"))?;
+        Ok(crate::solana::Rules {
+            vault: m.vault,
+            grant: m.initial.grant_limit,
+            source: m.initial.source,
+            destination: m.initial.destination,
+            ttl,
+            domains: m.domains.iter().map(|d| d.id.clone()).collect(),
+            guards,
+            commits,
+        })
+    }
+}

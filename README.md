@@ -6,6 +6,27 @@
 
 By **0xFree**. Research preview `0.1.0-dev`.
 
+## Generate a native Solana vault
+
+QORVA now compiles a restricted guarded program from validated QIR to inspectable Rust. The generated vault checks signer domains, account ownership, the PDA, mint, policy version, budget, expiry and replay nonce before a classic SPL Token transfer.
+
+```sh
+cargo run --locked --bin qorva -- build examples/guarded.qorva --target solana --out vault-build --policy examples/treasury.json --deployment examples/solana-public.json
+cd vault-build
+cargo-build-sbf --tools-version v1.57 --arch v3 -- --locked
+```
+
+The public mapping reproduces a local build. To execute payments, [run the validator harness with disposable keys](spec/solana.md). It builds two programs, loads their SBF binaries into Agave, verifies the installed bytes and checks signed transactions against the reference results.
+
+| Localnet program | Successful payments | Final source / destination | Remaining budget | First payment |
+| --- | ---: | ---: | ---: | ---: |
+| [Guarded transfer](examples/guarded.qorva) | 2 × 25 | 50 / 50 | 10 | 9,548 CU |
+| [Loop, branch and result match](examples/solana.qorva) | 3 × 20 | 40 / 60 | 0 | 15,494 CU |
+
+The [recorded run](docs/evidence/m6-localnet.json) includes 95 confirmed transactions across setup, payments and rejection tests. All 73 expected failures preserved the protected accounts, including the two transactions that failed after a successful transfer CPI. Compute costs vary with keys and runtime.
+
+**Localnet only.** This profile has no close or rescue operation. Use disposable assets. [Inspect the emitter](crates/qorva/src/solana/emit.rs) and [account checks](crates/qorva/src/solana/vault.rs.in).
+
 ## Compile to WebAssembly and compare both engines
 
 Run the [guarded vault](examples/guarded.qorva) through the reference interpreter and a compiled Wasm module. Each engine starts with its own fresh vault. The comparison checks the return value, balances, allowance, events and any error or trap.
@@ -119,15 +140,16 @@ Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Win
 - Executable guards, finite vote scenarios, artifact-bound reports and counterexample replay.
 - Versioned in-memory migration with source-governed approvals, replay rejection and authority comparison.
 - Typed QIR, independent structural checks, source-bound WebAssembly and differential execution.
+- Native Solana generation, explicit account schemas, classic SPL Token CPI and replay-protected local vaults.
 - Human-readable errors and versioned JSON diagnostics.
 
 `qorva check` validates syntax, types, resource use and transitive effects. Use `qorva verify` for strict policy coverage and scenario evaluation. Static checking alone cannot predict every runtime trap. `qorva run` always compiles and checks before execution.
 
 ## Scope
 
-Milestones 0–5 cover the core language and a restricted simulated vault with one asset, two accounts and at most one transfer per transaction. Neither execution engine exposes guest filesystem, network, process, environment, signing or blockchain operations.
+Milestones 0–6 cover the core language, interpreted and Wasm simulations, and a restricted Solana localnet backend. The generated vault uses on-chain state and ordinary transaction signatures. Policy migration remains an in-memory host feature.
 
-**Solana is the planned first blockchain backend.** [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) is the planned versioned SDK integration case. This repository currently neither generates Solana programs nor calls the Q-Day SDK.
+[Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) is the planned M7 integration. No Q-Day SDK calls, post-quantum transaction admission or public network deployment are included.
 
 See [status](STATUS.md), [roadmap](ROADMAP.md), [limitations](KNOWN_LIMITATIONS.md), the [engineering contract](docs/master-engineering-prompt.md) and [language specification](spec/grammar.md).
 

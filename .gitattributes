@@ -1,0 +1,4 @@
+# Keep embedded SBF source and dependency identities stable on Windows.
+crates/qorva/src/solana/* text eol=lf
+examples/*.qorva text eol=lf
+examples/*.json text eol=lf

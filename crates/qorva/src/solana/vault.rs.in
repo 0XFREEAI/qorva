@@ -1,0 +1,292 @@
+// Native Solana vault runtime. All public identities are bound at generation.
+use solana_account_info::AccountInfo;
+use solana_cpi::{invoke, invoke_signed, set_return_data};
+use solana_instruction::syscalls::get_stack_height;
+use solana_program_entrypoint::entrypoint;
+use solana_program_error::{ProgramError, ProgramResult};
+use solana_program_pack::Pack;
+use solana_pubkey::Pubkey;
+use solana_system_interface::{instruction as system, program as system_program};
+use solana_sysvar::{clock::Clock, rent::Rent, Sysvar};
+use spl_token_interface::{
+    instruction::transfer_checked,
+    state::{Account, AccountState, Mint},
+};
+
+entrypoint!(process);
+
+const SEED: &[u8] = b"qorva-v1";
+const MAGIC: &[u8] = b"QORVA01";
+const SIZE: usize = 72;
+
+#[derive(Clone, Copy)]
+#[repr(u32)]
+enum Fault {
+    Format = 1,
+    Identity,
+    Role,
+    Alias,
+    Seed,
+    Token,
+    State,
+    Version,
+    Nonce,
+    Approval,
+    Scope,
+    Budget,
+    Arithmetic,
+    Guest,
+    Expired,
+    Conservation,
+}
+
+impl From<Fault> for ProgramError {
+    fn from(f: Fault) -> Self {
+        Self::Custom(f as u32)
+    }
+}
+
+fn require(ok: bool, reason: Fault) -> ProgramResult {
+    if !ok {
+        return Err(reason.into());
+    }
+    Ok(())
+}
+
+fn number(data: &[u8], offset: usize) -> u64 {
+    // Both input and state lengths are checked before decoding.
+    u64::from_le_bytes(data[offset..offset + 8].try_into().unwrap())
+}
+
+fn token(info: &AccountInfo, owner: &Pubkey) -> Result<u64, ProgramError> {
+    require(info.owner == &spl_token_interface::ID, Fault::Token)?;
+    let t = Account::unpack(&info.try_borrow_data()?).map_err(|_| Fault::Token)?;
+    require(
+        t.owner == *owner
+            && t.mint == MINT
+            && t.state == AccountState::Initialized
+            && t.delegate.is_none()
+            && t.delegated_amount == 0
+            && t.close_authority.is_none()
+            && t.is_native.is_none()
+            && t.amount <= i64::MAX as u64,
+        Fault::Token,
+    )?;
+    Ok(t.amount)
+}
+
+// Only QIR can create a movement plan. The actual transfer follows guest success.
+struct Cap;
+struct Asset(u64);
+type Answer = Result<i64, i64>;
+struct Plan {
+    votes: u8,
+    debit: Option<u64>,
+    credit: Option<u64>,
+}
+
+impl Plan {
+    fn guard(&self, truth: u8) -> ProgramResult {
+        require(truth & (1u8 << self.votes) != 0, Fault::Approval)
+    }
+    fn withdraw(
+        &mut self,
+        _: Cap,
+        source: i64,
+        asset: i64,
+        amount: i64,
+    ) -> Result<Asset, ProgramError> {
+        require(
+            source == SOURCE_ID
+                && asset == ASSET_ID
+                && amount > 0
+                && amount <= GRANT
+                && self.debit.is_none(),
+            Fault::Scope,
+        )?;
+        self.debit = Some(amount as u64);
+        Ok(Asset(amount as u64))
+    }
+    fn deposit(&mut self, asset: Asset, destination: i64) -> Result<i64, ProgramError> {
+        require(
+            destination == DESTINATION_ID && self.debit == Some(asset.0) && self.credit.is_none(),
+            Fault::Scope,
+        )?;
+        self.credit = Some(asset.0);
+        Ok(asset.0 as i64)
+    }
+}
+
+fn process(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramResult {
+    require(
+        *program == PROGRAM && get_stack_height() == 1,
+        Fault::Identity,
+    )?;
+    require(
+        data.len() == 18 && data[0] <= 1 && accounts.len() == 10,
+        Fault::Format,
+    )?;
+    let init = data[0] == 0;
+    let version = number(data, 2);
+    let nonce = number(data, 10);
+    require(version == VERSION, Fault::Version)?;
+    for (i, account) in accounts.iter().enumerate() {
+        require(
+            !accounts[..i].iter().any(|a| a.key == account.key),
+            Fault::Alias,
+        )?;
+        require(
+            account.is_writable == matches!(i, 0 | 1 | 2 | 8)
+                && (matches!(i, 5..=7) || account.is_signer == (i == 8))
+                && account.executable == matches!(i, 4 | 9),
+            Fault::Role,
+        )?;
+    }
+    let [state, source, dest, mint, token_program, first, second, third, payer, sys] = accounts
+    else {
+        return Err(Fault::Format.into());
+    };
+    require(
+        *source.key == SOURCE
+            && *dest.key == DESTINATION
+            && *mint.key == MINT
+            && *token_program.key == spl_token_interface::ID
+            && *sys.key == system_program::ID,
+        Fault::Identity,
+    )?;
+    require(
+        payer.owner == &system_program::ID && payer.data_is_empty(),
+        Fault::Role,
+    )?;
+    let mut votes = 0u8;
+    for (i, voter) in [first, second, third].iter().enumerate() {
+        require(
+            *voter.key == VOTERS[i] && voter.owner == &system_program::ID && voter.data_is_empty(),
+            Fault::Identity,
+        )?;
+        votes |= (voter.is_signer as u8) << i;
+    }
+    let (address, bump) = Pubkey::find_program_address(&[SEED, MINT.as_ref()], program);
+    require(*state.key == address && data[1] == bump, Fault::Seed)?;
+    let seeds: &[&[u8]] = &[SEED, MINT.as_ref(), &[bump]];
+    require(mint.owner == token_program.key, Fault::Token)?;
+    let m = Mint::unpack(&mint.try_borrow_data()?).map_err(|_| Fault::Token)?;
+    require(
+        m.decimals == DECIMALS && m.freeze_authority.is_none() && m.mint_authority.is_none(),
+        Fault::Token,
+    )?;
+    let before_source = token(source, state.key)?;
+    let before_dest = token(dest, &BENEFICIARY)?;
+    let slot = Clock::get()?.slot;
+    let minimum = Rent::get()?.minimum_balance(SIZE);
+    if init {
+        require(votes == 7, Fault::Approval)?;
+        require(nonce == 0, Fault::Nonce)?;
+        require(
+            state.owner == &system_program::ID && state.data_is_empty(),
+            Fault::State,
+        )?;
+        require(
+            before_source == INITIAL_SOURCE && before_dest == INITIAL_DEST,
+            Fault::Scope,
+        )?;
+        let expiry = slot.checked_add(TTL).ok_or(Fault::Arithmetic)?;
+        // A prefunded system PDA can still be initialized.
+        let funding = minimum.saturating_sub(state.lamports());
+        if funding > 0 {
+            invoke(
+                &system::transfer(payer.key, state.key, funding),
+                &[payer.clone(), state.clone(), sys.clone()],
+            )?;
+        }
+        invoke_signed(
+            &system::allocate(state.key, SIZE as u64),
+            &[state.clone(), sys.clone()],
+            &[seeds],
+        )?;
+        invoke_signed(
+            &system::assign(state.key, program),
+            &[state.clone(), sys.clone()],
+            &[seeds],
+        )?;
+        let mut bytes = state.try_borrow_mut_data()?;
+        bytes[..7].copy_from_slice(MAGIC);
+        bytes[7] = bump;
+        bytes[8..40].copy_from_slice(&BINDING);
+        bytes[40..48].copy_from_slice(&VERSION.to_le_bytes());
+        bytes[48..56].copy_from_slice(&0u64.to_le_bytes());
+        bytes[56..64].copy_from_slice(&BUDGET.to_le_bytes());
+        bytes[64..72].copy_from_slice(&expiry.to_le_bytes());
+        return Ok(());
+    }
+    require(
+        state.owner == program && state.data_len() == SIZE && state.lamports() >= minimum,
+        Fault::State,
+    )?;
+    let remaining = {
+        let bytes = state.try_borrow_data()?;
+        require(
+            &bytes[..7] == MAGIC && bytes[7] == bump && bytes[8..40] == BINDING,
+            Fault::State,
+        )?;
+        require(number(&bytes, 40) == VERSION, Fault::Version)?;
+        require(
+            number(&bytes, 48).checked_add(1) == Some(nonce),
+            Fault::Nonce,
+        )?;
+        require(slot < number(&bytes, 64), Fault::Expired)?;
+        number(&bytes, 56)
+    };
+    let mut plan = Plan {
+        votes,
+        debit: None,
+        credit: None,
+    };
+    // The reviewed entry outcome and each generated function guard must agree.
+    plan.guard(APPROVED)?;
+    let value = guest(&mut plan, Cap)?.map_err(|_| Fault::Guest)?;
+    let amount = plan.credit.ok_or(Fault::Conservation)?;
+    require(
+        plan.debit == Some(amount) && remaining <= BUDGET,
+        Fault::Conservation,
+    )?;
+    let next = remaining.checked_sub(amount).ok_or(Fault::Budget)?;
+    let debit = before_source.checked_sub(amount).ok_or(Fault::Budget)?;
+    let credit = before_dest.checked_add(amount).ok_or(Fault::Arithmetic)?;
+    require(credit <= i64::MAX as u64, Fault::Arithmetic)?;
+    let ix = transfer_checked(
+        token_program.key,
+        source.key,
+        mint.key,
+        dest.key,
+        state.key,
+        &[],
+        amount,
+        DECIMALS,
+    )?;
+    invoke_signed(
+        &ix,
+        &[
+            source.clone(),
+            mint.clone(),
+            dest.clone(),
+            state.clone(),
+            token_program.clone(),
+        ],
+        &[seeds],
+    )?;
+    require(
+        token(source, state.key)? == debit && token(dest, &BENEFICIARY)? == credit,
+        Fault::Conservation,
+    )?;
+    let mut bytes = state.try_borrow_mut_data()?;
+    bytes[48..56].copy_from_slice(&nonce.to_le_bytes());
+    bytes[56..64].copy_from_slice(&next.to_le_bytes());
+    let mut receipt = [0u8; 32];
+    receipt[..8].copy_from_slice(&value.to_le_bytes());
+    receipt[8..16].copy_from_slice(&amount.to_le_bytes());
+    receipt[16..24].copy_from_slice(&next.to_le_bytes());
+    receipt[24..].copy_from_slice(&nonce.to_le_bytes());
+    set_return_data(&receipt);
+    Ok(())
+}

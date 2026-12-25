@@ -46,6 +46,14 @@ The [QIR and WebAssembly profile](spec/qir-wasm.md) adds a typed graph, independ
 
 Local Windows validation passed 88 Rust tests in both debug and release, formatting, workspace checks, strict Clippy, CLI conformance and an optimized build. Tests include malformed graphs, alternate policies, modified bundles, an intentionally divergent module, 225 arithmetic expressions, execution limits, guarded approvals, denials and rollback. The release binary committed one simulated 25-unit transfer with two approvals and published no events for a denied call or guest error. Node also ran the standalone scalar Wasm and returned 42.
 
+## M6 — Implemented for disposable Solana localnet vaults
+
+The [native backend](spec/solana.md) validates QIR against source, admits a restricted reviewed graph, binds a public deployment map and emits Rust, a lockfile and account and instruction schemas. Two generated SBF binaries ran on Agave 4.4.2 under WSL after compilation with cargo-build-sbf 4.5.0 and platform-tools v1.57. The validator harness verified installed ProgramData bytes, SPL Token balance deltas, return data, nonce and remaining allowance.
+
+The [localnet report](docs/evidence/m6-localnet.json) records 95 confirmed transactions. The 22 successful transactions include setup, two initializations and five payments. The 73 expected rejections include replays, an expired grant, incorrect accounts, one-vote attempts, insufficient allowance and atomic rollback after CPI. Maximum observed wire size was 748 bytes, maximum message keys 12 and peak consumption 28,443 CU for a two-instruction rollback. The ledger was temporary. These observations are specific to the recorded deployments.
+
+Local Windows builds passed 92 Rust tests each in debug and release, workspace checks, strict Clippy, formatting and CLI conformance. Localnet execution is a separate Linux gate.
+
 ## Next gate
 
-M6 covers restricted Solana program generation and local validator tests. Q-Day integration follows in M7. See [known limitations](KNOWN_LIMITATIONS.md).
+M7 begins with versioned, read-only Q-Day integration evidence. Public network tests require separate authorization. See [known limitations](KNOWN_LIMITATIONS.md).

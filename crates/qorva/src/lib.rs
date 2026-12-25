@@ -5,6 +5,7 @@ mod parser;
 pub mod policy;
 pub mod qir;
 mod runtime;
+pub mod solana;
 mod syntax;
 pub mod vault;
 pub mod wasm;
