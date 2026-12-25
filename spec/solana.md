@@ -1,6 +1,6 @@
 # M6 · Native Solana vault
 
-**Localnet research only.** Use disposable assets. Expiry or budget exhaustion can leave tokens in the vault indefinitely. There is no close, recovery or upgrade instruction.
+**Localnet research only.** Use disposable assets. Version 1 mappings can strand balances after expiry. Version 2 adds a unanimous return of source authority. Neither version supports state closure, lost signer recovery or policy upgrades.
 
 ## Run the local validator gate
 
@@ -32,7 +32,17 @@ cargo-build-sbf --tools-version v1.57 --arch v3 -- --locked
 
 The [public mapping](../examples/solana-public.json) is a build example with disposable public identities. Its private keys are unavailable. Use the test harness for fresh signers. `--qir <file>` optionally provides the exact compact QIR from a separate build. Otherwise the compiler lowers source first. In either case it validates structure and canonical source binding before emission. The CLI requires a new directory and writes `src/lib.rs`, `Cargo.toml`, `Cargo.lock`, `program.qir.json` and `manifest.json`. Inspect the generated functions and runtime before compiling. The SBF builder may create a separate local deployment keypair. The harness uses only the bound program ID and ELF at genesis.
 
-The deployment file is a strict JSON object, at most 16 KiB. It contains schema version 1, five distinct 32-byte public key arrays for program, mint, source, destination and beneficiary, a u8 decimals field and three ordered voter records with domain and public key. The compiler rejects zero and duplicate keys and mismatched domain order. The operator must authenticate the mapping and ensure key control. Runtime account validation and unanimous initialization enforce actual role possession for voters.
+The deployment file is a strict JSON object, at most 16 KiB. The original mapping contains schema version 1, five distinct 32-byte public key arrays for program, mint, source, destination and beneficiary, a u8 decimals field and three ordered voter records with domain and public key. The compiler rejects zero and duplicate keys and mismatched domain order. The operator must authenticate the mapping and ensure key control. Runtime account validation and unanimous initialization enforce actual role possession for voters.
+
+### Opt-in source return
+
+Choose deployment schema version 2 and add `refund_authority`, a distinct nonzero 32-byte key array. This is independent of the policy version. The generated manifest commits the mapping and opcode set. A v1 mapping rejects the extra field and opcode 2. Upgrading the compiler does not alter an existing deployment.
+
+For v2, keep the classic SPL source under the refund signer until initialization. This signer supplies account 8 alongside the three voters. The program verifies source ownership and expected balances and uses [SetAuthority](https://solana.com/docs/tokens/basics/set-authority) to assign the source to the PDA in the initialization transaction. The program reloads the account and checks the amount. A failed initialization rolls back the handoff. During ordinary execution, the payer role remains independent.
+
+At or after the exclusive expiry slot, all three voters and the original refund signer can submit opcode 2 with the exact next nonce. Account 2 remains address-bound, but its token contents are irrelevant to return of account 1. This avoids imposing a beneficiary signature or a continued destination balance. The PDA reassigns only the source owner, reloads and checks the amount, zeros the budget and stores `u64::MAX` as a permanent terminal nonce. The program reserves that value and retains state rent. Retirement produces no payment receipt. It cannot redirect tokens or bypass an active grant. The returned owner controls all remaining source tokens, including unsolicited deposits.
+
+This is a custody decision outside the guest payment policy. Review the signer set separately. Loss of any required signer can still strand assets. The public static example uses v1. The [local harness](../tools/solana/localnet.py) creates disposable examples of both versions and exercises rollback of both authority changes.
 
 ## Admission and lowering
 
@@ -58,6 +68,7 @@ The 18-byte instruction encodes opcode u8, canonical bump u8, policy version u64
 
 - **Initialize (0)** requires all voters and nonce zero. The state must be an empty system account. The program funds rent, including the prefunded case, allocates and assigns the PDA and records the initial budget. Token balances must match the reviewed starting fixture. The authorization window lasts `expires_at - slot` slots from initialization.
 - **Execute (1)** checks the live program owner, rent, state size, magic, bump, binding, version, exact next nonce and exclusive expiry. The program verifies the pinned token identities, mint precision, closed mint and freeze authorities, initialized token state, source PDA authority, destination beneficiary, and absence of delegates, native wrapping or close authorities. It signs a classic [TransferChecked](https://solana.com/docs/tokens/basics/transfer-tokens) CPI with the canonical PDA, reloads both accounts and checks conservation before publishing the new nonce and budget. The 32-byte return value encodes guest i64, amount u64, remaining u64 and nonce u64.
+- **Retire (2)** is exclusive to the [opt-in mapping](#opt-in-source-return). It requires expiry, all votes, the pinned payer signature and the next nonce.
 - **State** uses 72 bytes. Offsets 0–6 hold `QORVA01`, byte 7 holds the bump, 8–39 hold the binding and offsets 40, 48, 56 and 64 hold version, last nonce, remaining budget and exclusive expiry as u64.
 - **Retries** require checking confirmed state first. Re-signing an already committed nonce fails. An unsuccessful transaction leaves that nonce available until expiry. Setup, funding, initialization and each payment are separate transactions. There is no cross-transaction rollback.
 

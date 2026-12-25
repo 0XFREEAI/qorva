@@ -170,7 +170,10 @@ class Agent(Local):
               and b["settled"] == 25 and b["paid_fees"] == m["fee"], "double settlement")
         check(not self.call("pending", after=0)["pending"], "stale obligation")
         events = self.call("history", id=self.id)["events"]
-        return dict(network="disposable-localnet", genesis=self.genesis, policy_id=self.policy_id,
+        audit = self.call("audit")
+        check(audit["consistent"] and audit["events"] == len(events) and
+              audit["policy_id"] == self.policy_id, "ledger reconciliation")
+        return dict(network="disposable-localnet", genesis=self.genesis, audit=audit, policy_id=self.policy_id,
                     program=str(v.program), elf_sha256=sha(v.elf), transaction=self.signature,
                     policy=self.policy, events=list(reversed(events)),
                     validator=rpc("getVersion"), states=[e["phase"] for e in reversed(events)], lost_response=self.lost,

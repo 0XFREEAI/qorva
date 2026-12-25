@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from "node:fs";
+import { openSync, fstatSync, readSync, closeSync, constants } from "node:fs";
 import * as web3 from "@qdayguy/q-day-continuity/web3";
 import { base58, verifyDevnetPair } from "@qdayguy/q-day-continuity/devnet";
 import {
@@ -16,9 +16,23 @@ import {
 
 const MAX = 256 * 1024;
 export function readEvidence(path) {
-  check(statSync(path).isFile() && statSync(path).size <= MAX, "input bounds");
-  const bytes = readFileSync(path);
-  check(bytes.length <= MAX, "input bounds");
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
+  let bytes;
+  try {
+    const stat = fstatSync(fd);
+    check(stat.isFile() && stat.size > 0 && stat.size <= MAX, "input bounds");
+    const buffer = Buffer.alloc(stat.size + 1);
+    let offset = 0;
+    while (offset < buffer.length) {
+      const n = readSync(fd, buffer, offset, buffer.length - offset, null);
+      if (!n) break;
+      offset += n;
+    }
+    check(offset === stat.size, "input changed");
+    bytes = buffer.subarray(0, offset);
+  } finally {
+    closeSync(fd);
+  }
   const v = JSON.parse(bytes.toString());
   check(
     bytes.equals(Buffer.from(JSON.stringify(v))),

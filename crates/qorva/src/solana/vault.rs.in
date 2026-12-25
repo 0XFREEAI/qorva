@@ -9,7 +9,7 @@ use solana_pubkey::Pubkey;
 use solana_system_interface::{instruction as system, program as system_program};
 use solana_sysvar::{clock::Clock, rent::Rent, Sysvar};
 use spl_token_interface::{
-    instruction::transfer_checked,
+    instruction::{set_authority, transfer_checked, AuthorityType},
     state::{Account, AccountState, Mint},
 };
 
@@ -68,8 +68,7 @@ fn token(info: &AccountInfo, owner: &Pubkey) -> Result<u64, ProgramError> {
             && t.delegate.is_none()
             && t.delegated_amount == 0
             && t.close_authority.is_none()
-            && t.is_native.is_none()
-            && t.amount <= i64::MAX as u64,
+            && t.is_native.is_none(),
         Fault::Token,
     )?;
     Ok(t.amount)
@@ -123,10 +122,11 @@ fn process(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramRe
         Fault::Identity,
     )?;
     require(
-        data.len() == 18 && data[0] <= 1 && accounts.len() == 10,
+        data.len() == 18 && (data[0] <= 1 || (REFUNDABLE && data[0] == 2)) && accounts.len() == 10,
         Fault::Format,
     )?;
     let init = data[0] == 0;
+    let retire = data[0] == 2;
     let version = number(data, 2);
     let nonce = number(data, 10);
     require(version == VERSION, Fault::Version)?;
@@ -175,8 +175,15 @@ fn process(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramRe
         m.decimals == DECIMALS && m.freeze_authority.is_none() && m.mint_authority.is_none(),
         Fault::Token,
     )?;
-    let before_source = token(source, state.key)?;
-    let before_dest = token(dest, &BENEFICIARY)?;
+    if REFUNDABLE && (init || retire) {
+        require(*payer.key == REFUND, Fault::Identity)?;
+    }
+    // A closed or delegated destination cannot veto return of the source.
+    let before_dest = if retire {
+        0
+    } else {
+        token(dest, &BENEFICIARY)?
+    };
     let slot = Clock::get()?.slot;
     let minimum = Rent::get()?.minimum_balance(SIZE);
     if init {
@@ -187,9 +194,25 @@ fn process(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramRe
             Fault::State,
         )?;
         require(
-            before_source == INITIAL_SOURCE && before_dest == INITIAL_DEST,
+            token(source, if REFUNDABLE { &REFUND } else { state.key })? == INITIAL_SOURCE
+                && before_dest == INITIAL_DEST,
             Fault::Scope,
         )?;
+        if REFUNDABLE {
+            let ix = set_authority(
+                token_program.key,
+                source.key,
+                Some(state.key),
+                AuthorityType::AccountOwner,
+                payer.key,
+                &[],
+            )?;
+            invoke(&ix, &[source.clone(), payer.clone(), token_program.clone()])?;
+            require(
+                token(source, state.key)? == INITIAL_SOURCE,
+                Fault::Conservation,
+            )?;
+        }
         let expiry = slot.checked_add(TTL).ok_or(Fault::Arithmetic)?;
         // A prefunded system PDA can still be initialized.
         let funding = minimum.saturating_sub(state.lamports());
@@ -231,12 +254,39 @@ fn process(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramRe
         )?;
         require(number(&bytes, 40) == VERSION, Fault::Version)?;
         require(
-            number(&bytes, 48).checked_add(1) == Some(nonce),
+            nonce != u64::MAX && number(&bytes, 48).checked_add(1) == Some(nonce),
             Fault::Nonce,
         )?;
-        require(slot < number(&bytes, 64), Fault::Expired)?;
+        require((slot >= number(&bytes, 64)) == retire, Fault::Expired)?;
         number(&bytes, 56)
     };
+    let before_source = token(source, state.key)?;
+    require(remaining <= BUDGET, Fault::Conservation)?;
+    if retire {
+        require(votes == 7, Fault::Approval)?;
+        let ix = set_authority(
+            token_program.key,
+            source.key,
+            Some(&REFUND),
+            AuthorityType::AccountOwner,
+            state.key,
+            &[],
+        )?;
+        invoke_signed(
+            &ix,
+            &[source.clone(), state.clone(), token_program.clone()],
+            &[seeds],
+        )?;
+        require(
+            token(source, &REFUND)? == before_source,
+            Fault::Conservation,
+        )?;
+        let mut bytes = state.try_borrow_mut_data()?;
+        bytes[48..56].copy_from_slice(&u64::MAX.to_le_bytes());
+        bytes[56..64].copy_from_slice(&0u64.to_le_bytes());
+        return Ok(());
+    }
+    require(before_source <= i64::MAX as u64, Fault::Token)?;
     let mut plan = Plan {
         votes,
         debit: None,
@@ -246,10 +296,7 @@ fn process(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramRe
     plan.guard(APPROVED)?;
     let value = guest(&mut plan, Cap)?.map_err(|_| Fault::Guest)?;
     let amount = plan.credit.ok_or(Fault::Conservation)?;
-    require(
-        plan.debit == Some(amount) && remaining <= BUDGET,
-        Fault::Conservation,
-    )?;
+    require(plan.debit == Some(amount), Fault::Conservation)?;
     let next = remaining.checked_sub(amount).ok_or(Fault::Budget)?;
     let debit = before_source.checked_sub(amount).ok_or(Fault::Budget)?;
     let credit = before_dest.checked_add(amount).ok_or(Fault::Arithmetic)?;

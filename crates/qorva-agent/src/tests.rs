@@ -657,6 +657,13 @@ fn scheduler_expires_unsubmitted_without_touching_another_operation() {
 fn replay_published_localnet_authorizations_in_an_empty_ledger() {
     let sample: Value =
         serde_json::from_str(include_str!("../../../docs/evidence/m8-localnet.json")).unwrap();
+    replay_evidence(&sample);
+    let current: Value =
+        serde_json::from_str(include_str!("../../../docs/evidence/m9-localnet.json")).unwrap();
+    replay_evidence(&current["vaults"]["agent"]);
+}
+
+fn replay_evidence(sample: &Value) {
     let db = Ledger::empty();
     let events = sample["events"].as_array().unwrap();
     let p: Policy = serde_json::from_value(sample["policy"].clone()).unwrap();
@@ -680,4 +687,65 @@ fn replay_published_localnet_authorizations_in_an_empty_ledger() {
     }
     assert_eq!(permits, 2);
     assert_eq!(events.len(), 11);
+    let audit = db
+        .at(
+            Command::Audit {},
+            events.last().unwrap()["at"].as_i64().unwrap(),
+        )
+        .unwrap();
+    assert_eq!(audit["events"], 11);
+}
+
+#[test]
+fn reconciliation_never_reissues_permits_or_advances_clock() {
+    let db = Ledger::new();
+    let id = db.step(11);
+    let report = db
+        .at(decode(br#"{"command":"audit"}"#).unwrap(), NOW + 30)
+        .unwrap();
+    assert_eq!(report["events"], 11);
+    assert_eq!(report["consistent"], true);
+    assert!(report.get("broadcast").is_none());
+    assert_eq!(db.ok(settle(&id))["changed"], false);
+    assert_eq!(db.ok(Command::Audit {}), report);
+}
+
+#[test]
+fn inconsistent_ledger_stops_dispatch_and_reservation() {
+    for sql in [
+        "UPDATE budgets SET reserved=0",
+        "UPDATE budgets SET held_fees=9223372036854775807",
+        "DELETE FROM signatures",
+        "DELETE FROM nonces",
+        "UPDATE operations SET closed=1",
+        "UPDATE events SET phase='null' WHERE sequence=3",
+        "UPDATE events SET at=0 WHERE sequence=2",
+        "DELETE FROM events WHERE sequence=4",
+        "UPDATE events SET request='{}' WHERE sequence=5",
+    ] {
+        let db = Ledger::new();
+        let id = db.step(5);
+        let other = db.valid(2);
+        let conn = Connection::open(&db.0).unwrap();
+        conn.execute_batch(sql).unwrap();
+        for c in [
+            Command::Audit {},
+            Command::Budget {},
+            dispatch(&id, 1),
+            reserve(&other),
+            Command::Tick { id: other.clone() },
+        ] {
+            assert!(db.at(c, NOW).is_err(), "{sql}");
+        }
+        assert_eq!(load(&conn, &id).unwrap().unwrap().attempt, 0);
+    }
+}
+
+#[test]
+fn expiry_is_rechecked_after_reconciliation() {
+    let db = Ledger::new();
+    let id = db.step(5);
+    let mut readings = [NOW, NOW + 101].into_iter();
+    assert!(transact(&db.0, dispatch(&id, 1), || Ok(readings.next().unwrap())).is_err());
+    assert_eq!(db.ok(Command::Get { id })["operation"]["attempt"], 0);
 }

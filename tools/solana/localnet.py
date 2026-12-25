@@ -109,6 +109,7 @@ class Local:
 class Vault:
     def __init__(self, name, policy, version):
         self.name, self.policy, self.version = name, policy, version
+        self.refund = None
         self.program = Keypair().pubkey()
         self.mint, self.source, self.dest, self.beneficiary = [Keypair() for _ in range(4)]
         self.voters = [Keypair() for _ in range(3)]
@@ -116,11 +117,15 @@ class Vault:
             [b"qorva-v1", bytes(self.mint.pubkey())], self.program)
 
     def public_mapping(self):
-        return dict(schema_version=1, program=list(bytes(self.program)), decimals=0,
+        mapping = dict(schema_version=1, program=list(bytes(self.program)), decimals=0,
                     mint=list(bytes(self.mint.pubkey())), source=list(bytes(self.source.pubkey())),
                     destination=list(bytes(self.dest.pubkey())), beneficiary=list(bytes(self.beneficiary.pubkey())),
                     voters=[dict(domain=name, key=list(bytes(k.pubkey())))
                             for name, k in zip(["owner", "guardian", "backup"], self.voters)])
+
+        if self.refund:
+            mapping.update(schema_version=2, refund_authority=list(bytes(self.refund)))
+        return mapping
 
     def build(self, compiler, work, output):
         def path(p):
@@ -213,7 +218,7 @@ class Vault:
 
         setup("mint", [create(mint, 82), token_ix(b"\x14\x00" + bytes(payer) + b"\0",
                        meta(mint, False, True))], [self.mint])
-        setup("accounts", [create(src, 165), init_token(src, self.state),
+        setup("accounts", [create(src, 165), init_token(src, self.refund or self.state),
                            create(dst, 165), init_token(dst, payer)], [self.source, self.dest])
         setup("fund", [token_ix(struct.pack("<BQ", 7, 100), meta(mint, False, True),
                                 meta(src, False, True), sign)])
@@ -253,9 +258,24 @@ class Vault:
         submit("bad_init_nonce", [ix(1, op=0)], 9)
         if self.version == 2:
             rent = rpc("getMinimumBalanceForRentExemption", 0)
-            setup("prefund", [transfer(dict(from_pubkey=payer, to_pubkey=self.state, lamports=rent))])
+            setup("prefund", [transfer(dict(from_pubkey=payer, to_pubkey=self.state, lamports=rent)),
+                              transfer(dict(from_pubkey=payer, to_pubkey=recipient, lamports=2*rent))])
+
+            def wrong_refund(name, instruction):
+                original = local.payer
+                try:
+                    local.payer = self.beneficiary
+                    submit(name, [instruction], 2)
+                finally:
+                    local.payer = original
+
+            substitute = (8, meta(recipient, True, True))
+            wrong_refund("wrong_refund_init", ix(0, change=substitute))
+            submit("init_rollback", [ix(0), ix(0)], 7, 2)
+            check(TokenAccount.from_bytes(account(src)[1]).owner == self.refund, "premature custody")
         submit("init", [ix(0)])
         expiry = self.verify_state(0, 0)
+        check(TokenAccount.from_bytes(account(src)[1]).owner == self.state, "missing custody")
         submit("reinitialize", [ix(0)], 7)
         submit("missing_signers", [ix(1, 0)], 10)
         for mask in [1, 2, 4]:
@@ -263,7 +283,7 @@ class Vault:
         for name, kwargs, error in [
             ("truncated", dict(raw=b"\x01"), 1),
             ("trailing_data", dict(raw=bytes(19)), 1),
-            ("unknown_opcode", dict(op=2), 1),
+            ("unknown_opcode", dict(op=3 if self.refund else 2), 1),
             ("wrong_version", dict(version=self.version+1), 8),
             ("bad_bump", dict(bump=self.bump ^ 1), 5),
             ("wrong_pda", dict(change=(0, meta(recipient, False, True))), 5),
@@ -312,15 +332,39 @@ class Vault:
                 submit("replay_fresh_message", [ix(nonce, mask)], 9)
         submit("budget_exhausted", [ix(nonce+1)], 12)
         self.verify_state(nonce, total)
-        if self.version == 2:
+        retirement = None
+        if self.refund:
+            submit("early_retire", [ix(nonce+1, op=2)], 15)
             end = time.monotonic() + 40
             while rpc("getSlot", COMMIT) < expiry:
                 check(time.monotonic() < end, "slot clock stopped")
                 time.sleep(.2)
             submit("expired_grant", [ix(nonce+1)], 15)
+            wrong_refund("wrong_refund_retire", ix(nonce+1, op=2, change=substitute))
+            submit("retire_quorum", [ix(nonce+1, 3, op=2)], 10)
+            submit("retire_nonce", [ix(nonce, op=2)], 9)
+            # A beneficiary can change their own token account after payment.
+            setup("delegate_after_expiry", [token_ix(struct.pack("<BQ", 4, 1), meta(dst, False, True),
+                  meta(payer), meta(recipient, True))], [self.beneficiary])
+            state, before, destination = self.snapshot()
+            retire = ix(nonce+1, op=2)
+            submit("retire_rollback", [retire, retire], 9, 2)
+            submit("retire", [retire])
+            final, after, unchanged = self.snapshot()
+            expected = before[1][:32] + bytes(self.refund) + before[1][64:]
+            check(after == (before[0], expected, before[2]) and unchanged == destination, "custody return")
+            terminal = state[1][:48] + struct.pack("<QQ", 2**64-1, 0) + state[1][64:]
+            check(final == (state[0], terminal, state[2]), "terminal state")
+            submit("retire_replay", [retire], 9)
+            setup("restore_destination", [token_ix([5], meta(dst, False, True), meta(recipient, True))],
+                  [self.beneficiary])
+            submit("retired_init", [ix(0)], 7)
+            submit("retired_execute", [ix(nonce+1)], 9)
+            retirement = dict(authority=str(self.refund), source_amount=100-total, terminal=True,
+                              owner_only_change=True, state_rent=final[2])
         return dict(program=str(self.program), pda=str(self.state), mint=str(mint),
                     binding=self.manifest["binding_sha256"], elf_sha256=sha(self.elf),
-                    payments=nonce, balances=[100-total, total], remaining=60-total, expiry=expiry)
+                    payments=nonce, retirement=retirement, balances=[100-total, total], remaining=60-total, expiry=expiry)
 
 
 def run(compiler, output, agent=None):
@@ -335,6 +379,7 @@ def run(compiler, output, agent=None):
         versions[command] = version.strip()
     local = agent if agent is not None else Local()
     vaults = [Vault("guarded", "treasury", 1), Vault("solana", "treasury-v2", 2)]
+    vaults[1].refund = local.payer.pubkey()
     with tempfile.TemporaryDirectory(prefix="qorva-sbf-") as tmp:
         work = Path(tmp)
         cmd = ["solana-test-validator", "--quiet", "--ledger", str(work / "ledger"),

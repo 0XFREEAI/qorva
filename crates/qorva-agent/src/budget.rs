@@ -22,9 +22,15 @@ impl Budget {
             [period],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
         )?;
-        let available = p.limit - reserved - settled;
-        let available_fees = p.fee_limit_lamports - held_fees - paid_fees;
-        ensure(available >= 0 && available_fees >= 0, "inconsistent_budget")?;
+        let remaining = |limit: i64, held: i64, paid: i64| {
+            ensure(
+                (0..=limit).contains(&held) && (0..=limit - held).contains(&paid),
+                "inconsistent_budget",
+            )?;
+            Ok::<_, crate::Error>(limit - held - paid)
+        };
+        let available = remaining(p.limit, reserved, settled)?;
+        let available_fees = remaining(p.fee_limit_lamports, held_fees, paid_fees)?;
         Ok(Self {
             period,
             reserved,

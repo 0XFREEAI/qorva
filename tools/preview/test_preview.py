@@ -65,6 +65,23 @@ class Preview(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify.check_localnet(row, row["binaries"])
 
+    def test_rejects_inconsistent_custody_and_signing_reports(self):
+        for change in [
+            lambda d: d.update(harnesses={}),
+            lambda d: d["vaults"]["transactions"][0].update(case="unknown"),
+            lambda d: d["vaults"]["transactions"][3].update(error={"InstructionError": [1, {"Custom": 7}]}),
+            lambda d: d["vaults"]["vaults"][1]["retirement"].update(terminal=False),
+            lambda d: d["vaults"]["vaults"][1]["retirement"].update(source_amount=39),
+            lambda d: d["vaults"]["vaults"][1].update(expiry=0),
+            lambda d: d["vaults"]["agent"]["audit"].update(events=10),
+            lambda d: d["vaults"]["agent"]["budget"].update(paid_fees=0),
+            lambda d: d["qday"]["fresh"].update(evidenceSha256="a"*64),
+        ]:
+            row = json.loads((verify.DIRECTORY / "m9-localnet.json").read_bytes())
+            change(row)
+            with self.assertRaises(ValueError):
+                verify.check_localnet(row, row["binaries"])
+
     def test_percentiles(self):
         self.assertEqual(measure.summary(list(range(20, 0, -1))),
                          {"min": 1, "median": 10.5, "p95": 19, "max": 20})

@@ -8,6 +8,8 @@ By **0xFree**. Research preview `0.1.0-dev`.
 
 ## Research preview
 
+**Mainnet remains blocked.** The [security review and release criteria](docs/mainnet-readiness.md) cover custody, agent ledger reconciliation, evidence and operational prerequisites.
+
 [Start here](docs/preview.md) · [Rebuild the artifacts](docs/preview.md#rebuild-the-release-artifacts) · [Benchmarks](docs/benchmarks.md) · [Independent review brief](docs/security-review.md)
 
 QORVA checks who may move an asset, compiles guarded payments to Wasm and Solana, and records what happened when a payment response goes missing. Start with a scalar program, then compare the same payment across two engines.
@@ -20,9 +22,9 @@ cargo run --locked --bin qorva -- differential examples/guarded.qorva --policy e
 | Evidence | Recorded result |
 | --- | --- |
 | [Reproducible build](docs/evidence/m9-rebuild.json) | Two clean Linux builds, 12 byte-identical files and matching ZIPs |
-| [Validator rehearsal](docs/evidence/m9-localnet.json) | 95 vault transactions, 73 expected rejections, one recovered agent payment and two separate Q-Day recoveries |
+| [Validator rehearsal](docs/evidence/m9-localnet.json) | 108 vault transactions, 83 expected rejections, one recovered agent payment and two separate Q-Day recoveries |
 | [Process latency](docs/evidence/m9-benchmarks.json) | 310 measured samples across ten workloads |
-| [Dependency inventory](docs/evidence/m9-dependencies.json) | Host, Solana program and adapter locks, with [one maintenance warning](docs/security-review.md#explicit-trust-and-attention-areas) |
+| [Dependency inventory](docs/evidence/m9-dependencies.json) | Host, generated program and adapter locks with zero advisory exceptions |
 
 Use disposable assets only. External review is pending. The release fixture uses a public account mapping and has no associated signing keys.
 
@@ -90,7 +92,7 @@ The public mapping reproduces a local build. To execute payments, [run the valid
 
 The [recorded run](docs/evidence/m6-localnet.json) includes 95 confirmed transactions across setup, payments and rejection tests. All 73 expected failures preserved the protected accounts, including the two transactions that failed after a successful transfer CPI. Compute costs vary with keys and runtime.
 
-**Localnet only.** This profile has no close or rescue operation. Use disposable assets. [Inspect the emitter](crates/qorva/src/solana/emit.rs) and [account checks](crates/qorva/src/solana/vault.rs.in).
+**Localnet only.** The v2 mapping supports unanimous [post-expiry return of source authority](spec/solana.md#opt-in-source-return). Legacy deployments cannot use it. Use disposable assets. [Inspect the emitter](crates/qorva/src/solana/emit.rs) and [account checks](crates/qorva/src/solana/vault.rs.in).
 
 ## Compile to WebAssembly and compare both engines
 

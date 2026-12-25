@@ -34,6 +34,8 @@ struct Deployment {
     beneficiary: Key,
     decimals: u8,
     voters: [Voter; 3],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    refund_authority: Option<Key>,
 }
 
 pub(crate) struct Rules {
@@ -64,8 +66,10 @@ fn deployment(bytes: &[u8], rules: &Rules) -> Result<Deployment, Diagnostic> {
         return Err(invalid());
     }
     let d: Deployment = serde_json::from_slice(bytes).map_err(|_| invalid())?;
-    if d.schema_version != 1
-        || serde_json::from_slice::<Value>(bytes).map_err(|_| invalid())? != json!(&d)
+    if !matches!(
+        (d.schema_version, d.refund_authority),
+        (1, None) | (2, Some(_))
+    ) || serde_json::from_slice::<Value>(bytes).map_err(|_| invalid())? != json!(&d)
         || d.voters.iter().map(|v| &v.domain).ne(rules.domains.iter())
     {
         return Err(invalid());
@@ -74,6 +78,7 @@ fn deployment(bytes: &[u8], rules: &Rules) -> Result<Deployment, Diagnostic> {
     for key in [d.program, d.mint, d.source, d.destination, d.beneficiary]
         .into_iter()
         .chain(d.voters.iter().map(|v| v.key))
+        .chain(d.refund_authority)
     {
         if !keys.insert(key) {
             return Err(invalid());
@@ -98,8 +103,8 @@ fn profile() -> Value {
     })
 }
 
-fn schema() -> Value {
-    json!({
+fn schema(refundable: bool) -> Value {
+    let mut spec = json!({
         "encoding":"little-endian","seed":["qorva-v1","mint bytes"],"instructions":{"initialize":0,"execute":1},
         "wire":["opcode:u8","canonical_bump:u8","version:u64","nonce:u64"],
         "accounts":["state:w","source:w","destination:w","mint:r","classic_token:executable",
@@ -108,7 +113,14 @@ fn schema() -> Value {
         "state":["QORVA01:7","bump:u8","binding:32","version:u64","last_nonce:u64","remaining:u64","exclusive_expiry_slot:u64"],
         "receipt":["value:i64","amount:u64","remaining:u64","nonce:u64"],
         "closure":"unsupported","policy_changes":"unsupported"
-    })
+    });
+    if refundable {
+        spec["instructions"]["retire"] = json!(2);
+        spec["initialize"] =
+            json!("all voters and refund authority as payer and source owner, nonce zero");
+        spec["retire"] = json!("at or after expiry, all voters and refund authority as payer, next nonce, return source authority and retain terminal state");
+    }
+    spec
 }
 
 /// Validate the supplied QIR against the checked source before emitting any Rust.
@@ -125,7 +137,7 @@ pub fn build(
     let v = rules.vault;
     let identity = json!({
         "source_sha256":program.source_digest,"qir_sha256":ir.digest(),"policy_sha256":review.abi()["policy_sha256"],
-        "deployment":d,"target_capability_profile":profile(),"schema":schema(),
+        "deployment":d,"target_capability_profile":profile(),"schema":schema(d.refund_authority.is_some()),
         "guard_truth_tables":rules.guards,"approval_mask_table":rules.commits,
         "cargo_sha256":digest(CARGO.as_bytes()),"lockfile_sha256":digest(LOCK.as_bytes()),
         "runtime_sha256":digest(RUNTIME.as_bytes())
@@ -138,6 +150,7 @@ pub fn build(
     rust.push_str("\n// Deployment and policy constants\n");
     for (name, key) in [
         ("PROGRAM", d.program),
+        ("REFUND", d.refund_authority.unwrap_or_default()),
         ("MINT", d.mint),
         ("SOURCE", d.source),
         ("DESTINATION", d.destination),
@@ -149,6 +162,12 @@ pub fn build(
         )
         .unwrap();
     }
+    writeln!(
+        rust,
+        "const REFUNDABLE: bool = {};",
+        d.refund_authority.is_some()
+    )
+    .unwrap();
     writeln!(rust, "const VOTERS: [Pubkey; 3] = [").unwrap();
     for voter in d.voters {
         writeln!(rust, "    Pubkey::new_from_array({:?}),", voter.key).unwrap();

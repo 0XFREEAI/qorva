@@ -71,9 +71,8 @@ def audit():
                               else ["--no-fetch"]), cwd=ROOT, timeout=300))
         warnings = {(kind, item["advisory"]["id"], item["package"]["name"], item["package"]["version"])
                     for kind, entries in row["warnings"].items() for item in entries}
-        known = {("unmaintained", "RUSTSEC-2025-0141", "bincode", "1.3.3")} if path == VAULT else set()
-        require(not warnings - known and row["vulnerabilities"]["count"] == 0,
-                f"review new advisories in {path}: {warnings - known}")
+        require(not warnings and row["vulnerabilities"]["count"] == 0,
+                f"review new advisories in {path}: {warnings}")
     subprocess.run(["npm", "audit", "--audit-level=low"], cwd=ROOT / "adapters/qday",
                    check=True, timeout=180)
 

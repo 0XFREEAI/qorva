@@ -1008,7 +1008,7 @@
       "sha256": "cc49585ab68267e404576ef81ca1431180abe4b294e387c22402a07a92a98b08"
     },
     "crates/qorva/src/solana/program.lock": {
-      "entries": 111,
+      "entries": 110,
       "packages": [
         {
           "name": "arrayref",
@@ -1024,11 +1024,6 @@
           "name": "base64",
           "sha256": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6",
           "version": "0.22.1"
-        },
-        {
-          "name": "bincode",
-          "sha256": "b1f45e9417d87227c7a56d22e471c6206462cba514c7590c09aff4cf6d1ddcad",
-          "version": "1.3.3"
         },
         {
           "name": "bitflags",
@@ -1566,7 +1561,7 @@
           "version": "1.0.5"
         }
       ],
-      "sha256": "f9ed15d9b3766770cd67ec157b68204e9a0001a74b38d611efb8adbd94c102a7"
+      "sha256": "903350417058bd11e8cfcd3f235db530e23ec40c3b21ac84d97ba870bd794bbc"
     }
   },
   "schema": 1,

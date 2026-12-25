@@ -30,6 +30,7 @@ Each CLI request is at most 8,192 bytes. The strict [wire types](../crates/qorva
 | `uncertain` | `id`, `attempt` | Acknowledge a missing response and keep the hold |
 | `expire` | `id` | Close an expired operation that has never received a permit |
 | `get`, `history` | `id` | Return the operation or latest 64 events in reverse order |
+| `audit` | none | Replay the full event journal against the projections without advancing the clock or issuing a permit |
 | `budget` | none | Current accounting and available allowances |
 | `pending` | `after` | Up to 32 open rows in creation order, starting after cursor 0 |
 
@@ -92,3 +93,12 @@ python3 tools/solana/agent_localnet.py --compiler target/release/qorva --host ta
 The test loads two independent generated SBF binaries in a disposable Agave 4.4.2 validator. It routes the first guarded payment through the agent. The first permit is dropped before broadcast. After an absence check the second permit sends identical bytes. The sender exits after RPC acceptance, before forwarding the response. The observer retrieves the finalized wire, checks metadata, token deltas and program return data, then attests to the receipt. A repeat settlement leaves all counters unchanged.
 
 The [tests](../crates/qorva-agent/src/tests.rs) replay the published authorizations against a new database, check spending races, malformed intents, expiry, stale observations, unauthorized roles, duplicate commands and fee reconciliation. A separate child-process test exits immediately before and after each commit in successful and rejected workflows, including initialization. This checks process loss on working storage. It does not simulate physical disk loss or prove public chain finality.
+
+
+## Ledger reconciliation
+
+Run `echo '{"command":"audit"}' | target/release/qorva-agent operator PATH` against the authoritative ledger. Compare the returned policy ID to the independently approved value. The command takes an immediate transaction lock and leaves persistent data unchanged.
+
+Before `budget`, `reserve`, `tick` and every `authorize`, the [reconciler](../crates/qorva-agent/src/audit.rs) replays stored event requests in SQLite rowid order into a new in-memory database. It verifies time ordering and signed role statements, discards each simulated permit and compares operations, nonces, signatures, budgets and journal rows. The host checks time again before applying new work. A disagreement blocks the command. Ordinary reads, proposals and history are diagnostic or intake operations. They do not certify consistency.
+
+The single writer holds the lock throughout replay. Cost and scratch memory grow with journal size. Limit broker traffic and benchmark realistic ledger histories before considering deployment. Preserve row order during backups. An independently provisioned checkpoint is still needed to detect a coherent rollback or fork. On disagreement stop transport, retain the database and WAL together, compare with independently verified receipts, and reconcile outstanding holds before re-enabling any sender. Never clear holds by deleting rows.

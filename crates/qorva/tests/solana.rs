@@ -119,3 +119,32 @@ fn deployment_is_bound_and_malformed_roles_are_rejected() {
     d["unrecognized"] = json!(true);
     assert_eq!(build(GUARDED, POLICY, d).err().unwrap().code, "S_DEPLOY");
 }
+
+#[test]
+fn retirement_is_opt_in_and_bound_to_one_distinct_key() {
+    let mut d = mapping();
+    let legacy = build(GUARDED, POLICY, d.clone()).unwrap();
+    assert!(legacy.manifest["identity"]["schema"]["instructions"]["retire"].is_null());
+    d["refund_authority"] = json!(vec![9; 32]);
+    assert!(build(GUARDED, POLICY, d.clone()).is_err());
+    d["schema_version"] = json!(2);
+    let one = build(GUARDED, POLICY, d.clone()).unwrap();
+    assert_eq!(
+        one.manifest["identity"]["schema"]["instructions"]["retire"],
+        2
+    );
+    d["refund_authority"] = json!(vec![10; 32]);
+    let two = build(GUARDED, POLICY, d.clone()).unwrap();
+    assert_ne!(
+        one.manifest["binding_sha256"],
+        two.manifest["binding_sha256"]
+    );
+    for key in 0..=8 {
+        d["refund_authority"] = json!(vec![key; 32]);
+        assert!(build(GUARDED, POLICY, d.clone()).is_err());
+    }
+    d["refund_authority"] = Value::Null;
+    assert!(build(GUARDED, POLICY, d.clone()).is_err());
+    d.as_object_mut().unwrap().remove("refund_authority");
+    assert!(build(GUARDED, POLICY, d).is_err());
+}

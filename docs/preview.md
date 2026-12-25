@@ -97,6 +97,8 @@ Verify the repository revision independently. The command checks the archive dig
 
 Follow the [agent procedure](../spec/agent.md#reproduce-the-local-validator-test) with solders 0.29.0 to run the full generated vault suite, including the lost response test. Follow [Q-Day reproduction](../spec/qday.md#reproduce-with-disposable-assets) with its separately verified ELF. Both use disposable ledgers. The static public mapping in the release is a build fixture. Only fresh local mappings have the corresponding test signers. Do not present the packaged ELF as a live deployment. The M7 signed transaction fixtures came from a prior devnet run. Their replay is separate from new validator activity.
 
+The [summary collector](../tools/preview/localnet.py) accepts `--bin-dir`, `--vaults`, `--qday` and a new `--out` JSON path. Use the exact release binaries and fresh run directories. For an evidence refresh, store the summary under `docs/evidence/m9-localnet.json` and the unmodified public compact `fresh-evidence.json` and `retained-evidence.json` with the `m9-` prefix alongside it. Keep all other working data private. Run the agent tests and the adapter suite again to replay the newly recorded authorizations and proofs. The report verifier checks harness digests and individual case outcomes. These checks cannot authenticate a validator operator.
+
 ## Measure and review
 
 See [benchmark methodology](benchmarks.md) for sampling and the raw measurements. Check [the inventory](evidence/m9-dependencies.json) offline, then use a networked environment with npm and cargo-audit for current advisories.
@@ -107,6 +109,6 @@ cargo install cargo-audit --locked --version 0.23.0
 python3 tools/preview/dependencies.py --audit
 ```
 
-The inventory covers resolved external lock entries, including optional and target-specific packages. It is not a list of libraries linked into each binary. The gate rejects unexpected registries, undeclared local crates, missing integrity data, inventory drift, vulnerability advisories and new warning tuples. The known SBF maintenance warning is documented in the [review brief](security-review.md). Advisory data changes over time.
+The inventory covers resolved external lock entries, including optional and target-specific packages. It is not a list of libraries linked into each binary. The gate rejects unexpected registries, undeclared local crates, missing integrity data, inventory drift, vulnerability advisories and all Rust advisory warnings. No maintenance exceptions remain. Advisory data changes over time.
 
 For a deliberate dependency or compiler update, review lockfile changes, refresh the inventory with `--write`, rerun both clean builds, remeasure the exact resulting binaries, repeat conformance and validator gates and review the evidence differences before committing. Preserve earlier reports with their Git revisions.

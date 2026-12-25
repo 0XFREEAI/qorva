@@ -70,7 +70,11 @@ The 16 agent tests cover malformed intents, competing spend, nonce reuse, role s
 
 The [rebuild report](docs/evidence/m9-rebuild.json) records two clean Linux x86_64 builds from separate paths. Twelve artifacts matched byte for byte, including the compiler, agent, QIR, Wasm, generated Rust, policy evidence and official SBF ELF. The resulting ZIP files matched. Windows and Linux generated the same six portable file hashes. The [benchmark](docs/benchmarks.md) includes 31 samples for each of ten workloads.
 
-Local checks passed 108 Rust tests per profile, both CLI profiles, 16 adapter tests, eight release-gate tests, 32 arithmetic cases, 32 lexical rejections, 96 malformed JSON inputs and three artifact tampering cases. The [validator report](docs/evidence/m9-localnet.json) records 95 vault transactions with 73 expected rejections and two Q-Day recovery workflows on a separate disposable ledger. The agent settled the interrupted first payment once.
+Local checks passed 112 Rust tests per profile, both CLI profiles, 18 adapter tests, nine release-gate tests, 256 arithmetic cases, 256 lexical rejections, 768 malformed JSON inputs and three artifact tampering cases. The [validator report](docs/evidence/m9-localnet.json) records 108 vault transactions with 83 expected rejections and two Q-Day recovery workflows on a separate disposable ledger. The agent settled the interrupted first payment once.
+
+## Hardening after M9
+
+Deployment schema 2 binds source return to all three voters plus the original refund signer. The agent reconciles signed events before authorizations. The adapter rechecks deployment during submission, and both published local recovery bundles replay offline. The SBF maintenance warning and its exception have been removed. See the [control review and mainnet blockers](docs/mainnet-readiness.md).
 
 ## Remaining assurance work
 

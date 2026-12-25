@@ -77,3 +77,10 @@ node run.mjs --devnet runs/devnet-attempt
 ```
 
 The driver journals progress and writes public artifacts. It discards temporary owner, recipient, mint, account and ML-DSA-44 keys on exit. Interruption can strand disposable funds. There is no durable signer recovery. CI uses only offline replay. The reported devnet executions used Node signers. Real Phantom, Solflare and hardware signing require a separate authorized run.
+
+
+## Signing and evidence boundaries
+
+The adapter checks the pinned deployment while preparing the plan, then again after signing the first and last batches before submission. This includes resumed plans. Every batch checks block height after signing. The RPC view can still lag a change, and submission is a separate network operation. Reconcile partial completion before retrying.
+
+The evidence reader opens one file descriptor, requires a regular file, and reads at most its initial size plus one byte within a 256 KiB payload limit. It rejects size drift and ambiguous JSON. The [fresh](../docs/evidence/m9-fresh-evidence.json) and [retained](../docs/evidence/m9-retained-evidence.json) bundles use disposable genesis identities. Run `npm test --prefix adapters/qday` to verify both against the localnet report. RPC finality and live account observations remain separate trust assumptions.

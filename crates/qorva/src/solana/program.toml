@@ -19,7 +19,7 @@ solana-pubkey = "=4.4.0"
 solana-cpi = "=3.1.0"
 solana-instruction = { version = "=4.0.0", features = ["syscalls"] }
 solana-sysvar = "=5.0.0"
-solana-system-interface = { version = "=3.3.0", features = ["bincode"] }
+solana-system-interface = { version = "=3.3.0", features = ["wincode"] }
 spl-token-interface = "=3.0.0"
 
 [profile.release]

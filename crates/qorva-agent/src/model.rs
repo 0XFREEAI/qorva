@@ -282,5 +282,6 @@ pub enum Command {
     Get { id: String },
     History { id: String },
     Budget {},
+    Audit {},
     Pending { after: i64 },
 }

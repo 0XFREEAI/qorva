@@ -1,5 +1,6 @@
 //! Durable QORVA host. Only trusted operators can access the ledger.
 //! A model is confined to a bounded intent proposal, never an operator command.
+mod audit;
 mod budget;
 mod model;
 mod transition;
@@ -64,7 +65,11 @@ pub fn execute(path: &Path, request: Command) -> Result<Value> {
     })
 }
 
-fn transact(path: &Path, request: Command, clock: impl FnOnce() -> Result<i64>) -> Result<Value> {
+fn transact(
+    path: &Path,
+    request: Command,
+    mut clock: impl FnMut() -> Result<i64>,
+) -> Result<Value> {
     let init = matches!(request, Command::Init { .. });
     ensure(
         path != Path::new(":memory:") && !path.as_os_str().is_empty(),
@@ -90,7 +95,7 @@ fn transact(path: &Path, request: Command, clock: impl FnOnce() -> Result<i64>) 
     )?;
     ensure(mode == "wal", "wal_required")?;
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let now = clock()?;
+    let mut now = clock()?;
     ensure((1..=model::MAX).contains(&now), "clock")?;
     let result = if let Command::Init { policy } = request {
         policy.check()?;
@@ -111,6 +116,29 @@ fn transact(path: &Path, request: Command, clock: impl FnOnce() -> Result<i64>) 
         let p: Policy = serde_json::from_str(&config)?;
         p.check()?;
         ensure(now >= last, "clock_rollback")?;
+        ensure(
+            last > 0 && config == serde_json::to_string(&p)?,
+            "ledger_settings",
+        )?;
+        if matches!(
+            request,
+            Command::Audit {}
+                | Command::Budget {}
+                | Command::Authorize { .. }
+                | Command::Reserve { .. }
+                | Command::Tick { .. }
+        ) {
+            let count = audit::reconcile(&tx, &p, last)?;
+            // Replaying a long ledger can cross an expiry or accounting boundary.
+            let checked_at = clock()?;
+            ensure((now..=model::MAX).contains(&checked_at), "clock_rollback")?;
+            now = checked_at;
+            if matches!(request, Command::Audit {}) {
+                return Ok(
+                    json!({"schema":1,"policy_id":p.id()?,"events":count,"consistent":true}),
+                );
+            }
+        }
         tx.execute("UPDATE settings SET clock=?1", [now])?;
         apply(&tx, &p, &request, now)?
     };
@@ -162,6 +190,7 @@ fn apply(db: &Connection, p: &Policy, cmd: &Command, now: i64) -> Result<Value> 
             }
             return Ok(json!({"schema":1,"pending":pending}));
         }
+        Command::Audit {} => return Err(Error::Rejected("audit_only")),
         Command::Init { .. } => return Err(Error::Rejected("init_only")),
     };
     model::bytes::<32>(&id)?;

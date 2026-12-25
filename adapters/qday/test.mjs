@@ -24,7 +24,7 @@ import {
   pk,
   validatePlan,
 } from "./protocol.mjs";
-import { signerGuard, wallet, submit, assertFresh } from "./adapter.mjs";
+import { signerGuard, wallet, submit, assertFresh, beforeBroadcast } from "./adapter.mjs";
 
 const fixture = (name) =>
   readEvidence(new URL("./fixtures/" + name + ".json", import.meta.url));
@@ -306,6 +306,10 @@ test("oversized and ambiguous JSON rejected", () => {
   const dir = mkdtempSync(join(tmpdir(), "qorva-qday-"));
   try {
     const file = join(dir, "test.json");
+    assert.throws(() => readEvidence(dir));
+    const exact = JSON.stringify("x".repeat(262142));
+    writeFileSync(file, exact);
+    assert.equal(readEvidence(file).length, 262142);
     for (const text of [
       '{"schema":1,"schema":1}',
       "{}\n",
@@ -420,4 +424,35 @@ test("policy actions have a fixed wire layout and are inspection only", () => {
   data[8] = 5;
   assert.throws(() => describe(ix));
   assert.throws(() => describe({ ...ix, keys: [] }));
+});
+
+
+test("submission boundaries recheck deployment after signing", async () => {
+  const connection = { rpcEndpoint: "https://api.devnet.solana.com",
+    getGenesisHash: async () => "different",
+    getBlockHeight: async () => 50 };
+  const checkBatch = (index) =>
+    beforeBroadcast({ connection }, "expected", { index, lastValidBlockHeight: 200 }, 3);
+  await assert.rejects(checkBatch(0), /cluster mismatch/);
+  await assert.rejects(checkBatch(2), /cluster mismatch/);
+  await assert.rejects(checkBatch(-1), /batch index/);
+  await checkBatch(1);
+  connection.getBlockHeight = async () => 201;
+  await assert.rejects(checkBatch(1), /blockhash/);
+});
+
+
+test("replay both published localnet recovery bundles against recorded results", () => {
+  const root = new URL("../../docs/evidence/", import.meta.url);
+  const summary = JSON.parse(readFileSync(new URL("m9-localnet.json", root)));
+  for (const name of ["fresh", "retained"]) {
+    const bundle = readEvidence(new URL(`m9-${name}-evidence.json`, root));
+    const recorded = summary.qday[name];
+    const actual = verifyEvidence(bundle, { localGenesis: recorded.genesis });
+    for (const [field, value] of Object.entries(actual)) {
+      // RPC finalization and current-account checks are separate from offline replay.
+      if (field !== "scope") assert.deepEqual(value, recorded[field], field);
+    }
+    assert.throws(() => verifyEvidence(bundle));
+  }
 });

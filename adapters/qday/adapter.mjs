@@ -218,7 +218,7 @@ export async function submit(net, i, action, approved, options) {
       ),
       "wrong cache signer",
     );
-  return send(net, plan, relay, participant, onProgress);
+  return send(net, plan, relay, participant, onProgress, i.genesis);
 }
 
 export async function assertFresh(c, { lastValidBlockHeight }) {
@@ -229,7 +229,18 @@ export async function assertFresh(c, { lastValidBlockHeight }) {
   );
 }
 
-async function send(net, plan, relay, participant, onProgress) {
+// A signer may wait across an upgrade or cluster reset. Recheck before
+// the first packet and the final commit, including a resumed partial plan.
+export async function beforeBroadcast(net, genesis, event, count) {
+  check(Number.isSafeInteger(event.index) && event.index >= 0 && event.index < count, "batch index");
+  if (event.index === 0 || event.index === count - 1) {
+    const current = await deployment(net);
+    check(current.genesis === genesis, "wrong genesis");
+  }
+  await assertFresh(net.connection, event);
+}
+
+async function send(net, plan, relay, participant, onProgress, genesis) {
   const c = net.connection;
   if (!net.local) {
     return sdk.sendPlan({
@@ -239,7 +250,8 @@ async function send(net, plan, relay, participant, onProgress) {
       signers: [signerGuard(participant)],
       onProgress: async (event) => {
         await onProgress?.({ ...event });
-        if (event.status === "signed") await assertFresh(c, event);
+        if (event.status === "signed")
+          await beforeBroadcast(net, genesis, event, plan.transactions.length);
       },
     });
   }
@@ -260,7 +272,7 @@ async function send(net, plan, relay, participant, onProgress) {
       if (key.signTransaction) t = await signerGuard(key).signTransaction(t);
       else t.partialSign(key);
     }
-    await assertFresh(c, latest);
+    await beforeBroadcast(net, genesis, { ...latest, index: ids.length }, plan.transactions.length);
     const signature = await c.sendRawTransaction(t.serialize(), {
       preflightCommitment: "confirmed",
     });
