@@ -12,8 +12,9 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.devnet.solana.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>QORVA — Solana developer platform</title>
-    <meta property="og:title" content="QORVA — Solana developer platform" />
+    <title>QORVA — Public developer beta on Solana devnet</title>
+    <meta property="og:title" content="QORVA — Public developer beta on Solana devnet" />
+    <meta property="og:description" content="Test a guarded payment in the browser, inspect the generated Rust and publish a test program to Solana devnet." />
     <meta property="og:image" content="https://0xfreeai.github.io/qorva/preview.png" />
     <meta property="og:url" content="https://0xfreeai.github.io/qorva/" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -77,8 +78,8 @@
       <section class="hero wrap" aria-labelledby="headline">
         <div class="intro">
           <div class="eyebrow">
-            <span class="pulse"></span> DEVELOPER PREVIEW
-            <span class="rule"></span> v0.1.0-dev
+            <span class="pulse"></span> PUBLIC BETA
+            <span class="rule"></span> SOLANA DEVNET
           </div>
           <h1 id="headline">Write contracts.<br /><em>Verify behavior.</em></h1>
           <p>
@@ -88,8 +89,8 @@
           <div class="calls">
             <a class="btn" href="#playground"
               ><i data-icon="SquareTerminal"></i>Launch playground</a
-            ><a class="btn secondary" href="#docs"
-              ><i data-icon="BookOpen"></i>Read docs</a
+            ><a class="btn secondary" href="#deployments"
+              ><i data-icon="ShieldCheck"></i>View proof</a
             >
           </div>
         </div>
@@ -242,6 +243,17 @@
           not establish real signer identity or replace an independent review.
         </p>
       </section>
+      <section id="deployments" class="wrap lower" aria-labelledby="proof-title">
+        <div class="eyebrow"><i data-icon="ShieldCheck"></i> SOLANA DEVNET · BETA 1</div>
+        <h2 id="proof-title">Two wallets, two verified deployments</h2>
+        <p>We published the Guarded vault through each extension. Both programs matched their builds byte for byte. Each wallet retained upgrade authority and both upload buffers closed.</p>
+        <div class="deployment-grid">
+          <!-- beta-receipts -->
+        </div>
+        <p class="fine">Both tests published uninitialized programs. Each required 0.211337975 devnet SOL in rent, separate from the fees above.
+          <a class="proof" href="https://github.com/0XFREEAI/qorva/blob/main/docs/developer-beta.md#verify-the-default-example-independently-of-the-browser-session" target="_blank" rel="noopener">Verify both deployments ↗</a>
+        </p>
+      </section>
       <section id="docs" class="wrap lower">
         <div class="eyebrow"><i data-icon="BookOpen"></i> DOCUMENTATION</div>
         <h2>Start building</h2>
@@ -305,7 +317,7 @@
         ><span>By 0xFree</span
         ><a
           href="https://github.com/0XFREEAI/qorva/blob/main/docs/mainnet-readiness.md"
-          >Research preview · Mainnet disabled</a
+          >Public beta · Mainnet disabled</a
         >
       </div>
     </footer>

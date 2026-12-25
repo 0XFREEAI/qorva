@@ -2,6 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 import os
+import json
 import re
 import sys
 
@@ -32,6 +33,20 @@ with sync_playwright() as driver:
         assert not findings, findings
         page.click("#motion")
         page.click("#motion")
+        page.get_by_role("link", name="View proof").click()
+        proofs = json.loads((ROOT/"devnet-beta.json").read_text())
+        cards = page.locator("#deployments .deployment")
+        expect(cards).to_have_count(2)
+        for i, proof in enumerate(proofs):
+            card = cards.nth(i)
+            expect(card.locator("h3")).to_contain_text(proof["wallet"])
+            expect(card.locator("a")).to_have_attribute("href",
+                f"https://explorer.solana.com/tx/{proof['signature']}?cluster=devnet")
+            card.locator("summary").click()
+            expect(card.locator("code")).to_be_visible()
+            expect(card.locator("code")).to_have_text(proof["sha256"])
+            assert card.evaluate("el => el.scrollWidth <= el.clientWidth")
+            card.locator("summary").click()
         page.click("#open")
         expect(page.locator("body")).to_have_class("focus")
         page.locator("#votes input").nth(1).uncheck()

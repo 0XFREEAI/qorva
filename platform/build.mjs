@@ -61,9 +61,33 @@ for (const name of [
 }
 const version = digest.digest("hex").slice(0, 20);
 const html = await readFile("src/index.html", "utf8");
+const proofs = JSON.parse(await readFile("devnet-beta.json", "utf8"));
+if (proofs.length !== 2) throw Error("Expected both devnet receipts");
+const cards = proofs.map((r, i) => {
+  if (
+    r.wallet !== ["Phantom", "Solflare"][i] ||
+    !/^[1-9A-HJ-NP-Za-km-z]{87,88}$/.test(r.signature) ||
+    !/^[a-f0-9]{64}$/.test(r.sha256) ||
+    ![r.slot, r.feeLamports, r.transactions, r.bytes].every(
+      (n) => Number.isSafeInteger(n) && n > 0,
+    )
+  )
+    throw Error("Invalid devnet receipt");
+  return `<article class="deployment">
+    <h3>${r.wallet}<span><i data-icon="CircleCheck"></i> Finalized</span></h3>
+    <dl>
+      <div><dt>Transactions</dt><dd>${r.transactions} finalized</dd></div>
+      <div><dt>Program size</dt><dd>${r.bytes.toLocaleString("en-US")} bytes</dd></div>
+      <div><dt>Network fees</dt><dd>${r.feeLamports / 1e9} devnet SOL</dd></div>
+    </dl>
+    <details><summary>Program SHA-256</summary><code>${r.sha256}</code></details>
+    <a class="proof" href="https://explorer.solana.com/tx/${r.signature}?cluster=devnet" target="_blank" rel="noopener">View ${r.wallet} transaction · ${r.slot} ↗</a>
+  </article>`;
+});
 await writeFile(
   out + "/index.html",
   html
+    .replace("<!-- beta-receipts -->", cards.join("\n"))
     .replace('src="app.js"', `src="app.js?v=${version}"`)
     .replace('href="style.css"', `href="style.css?v=${version}"`),
 );

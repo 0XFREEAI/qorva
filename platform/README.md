@@ -4,7 +4,18 @@
 
 The static site runs the Rust parser, type checker, interpreter, finite policy verifier, QIR validator and Solana source generator in a dedicated browser worker. The browser links a parameterized Solana program and requests devnet signatures directly from Phantom or Solflare through Wallet Standard. You can deploy without a CLI, local signing service or key file.
 
-## Deployment evidence
+## Public developer beta · 0.1.0-beta.1
+
+[Getting started](../docs/developer-beta.md) · [Extension receipts](devnet-beta.json) · [Feedback](https://github.com/0XFREEAI/qorva/issues/new?template=developer-beta.md)
+
+Both browser extensions completed the guarded vault deployment. Run `node platform/check-demo.mjs --beta` from the repository root after building the platform to verify the final transactions and deployed programs. Amounts are in devnet SOL.
+
+| Extension | Finalized slot | Transactions | Network fees | Total with rent |
+| --- | ---: | ---: | ---: | ---: |
+| Phantom | [537069964](https://explorer.solana.com/tx/4asvJLm5E3hYwHe2RtZpj19pecD6q65gY4B2tiXNJ6n2EyjAGaZE7GT2RHzxjVei7eMG3JhS6ftVaWw4yKfSxry7?cluster=devnet) | 88/88 | 0.00044 | 0.211777975 |
+| Solflare | [537076381](https://explorer.solana.com/tx/P3yMu7biKX4XsuNAZUNaJLwe6zMSTRbxtGj9MY2wJTrst5TgYaeWwtzTpm2wGLSXJcpacuvitwaE2GMJCv4JpAj?cluster=devnet) | 88/88 | 0.00088 | 0.212217975 |
+
+## Earlier test wallet deployment
 
 The [guarded example](../examples/guarded.qorva) was published directly from Chrome to [Solana devnet](https://explorer.solana.com/address/3pH9uW3B3kuxiNdJjZgVNwQL3TZkJBSd2bd1RPqZiVw2?cluster=devnet) at [slot 537031554](https://explorer.solana.com/tx/2ztbQAMb3Mhz1DqRjFZv98SZoKMzHAZ3zeHNV4j3ZUNLjqHzP5SN1jZgog75dMcSD8Jjon22gNT33Q6D5gffEcdG?cluster=devnet). The disposable test wallet signed 88 transactions using Web Crypto. Rent was 0.211337975 devnet SOL and fees were 0.00044 SOL. The [browser receipt](browser-devnet.json) includes the public mapping and linked image digest. The [older CLI receipt](devnet.json) is historical.
 
@@ -51,7 +62,7 @@ python3 platform/tests/browser.py
 2. Run the guarded vault with a quorum. Choose **Deploy to devnet**. Check the account, program ID, hash, balance and estimated rent and fees. The payer also becomes upgrade and refund authority.
 3. The default addresses are a public fixture for demonstrating program publication. To use the program later, replace them under **Public accounts & build details** with your own distinct public keys and mint decimals. Choose **Review new mapping** and save the mapping with your project. The owner, guardian and backup are separate signers. The browser cannot verify that you control those keys.
 4. Select **Deploy to devnet** once and approve the wallet prompts. Keep the tab open. A fresh upload uses multiple approvals for buffer creation, batches of up to 20 writes for Phantom or five for Solflare and final deployment. Your wallet may impose smaller batches. Use a v0-capable wallet. QORVA requests zero priority fees and checks every signed message before sending. The tab title changes when a batch is waiting for approval. If the signing countdown expires, dismiss the old wallet prompt and choose **Check status**. The review shows the existing upload progress and the remaining cost. Request fresh signatures for the remaining transactions. A brief pause reason stays in this tab until successful verification or tab closure. Wallet approval alone does not confirm a transaction. Denying a request stops the flow. Previously confirmed rent and fees still apply.
-5. Save the verified receipt and inspect the program on Explorer. This publishes an upgradeable program only. Vault initialization, funding, token transfers and retirement are separate operations. This research preview is for devnet only.
+5. Save the verified receipt and inspect the program on Explorer. This publishes an upgradeable program only. Vault initialization, funding, token transfers and retirement are separate operations. The browser beta is for devnet only.
 
 **Approve one batch at a time** — Select **Wait for my click before each wallet request**. This option is preselected after a signing timeout in the same tab. Check the next step and transaction count, then click **Open Phantom** or **Open Solflare** when ready. The IDE fetches a fresh blockhash for the request. The timer starts when the IDE requests a signature. Solflare has 40 seconds because its finalized blockhash is older. Phantom has 65 seconds. After confirmation, the IDE reads the buffer again and waits for your next click. Approve the final deployment separately and wait for **Devnet deployment verified**. Clear the checkbox to continue automatically between batches.
 

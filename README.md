@@ -4,15 +4,28 @@
 
 [![CI](https://github.com/0XFREEAI/qorva/actions/workflows/ci.yml/badge.svg)](https://github.com/0XFREEAI/qorva/actions/workflows/ci.yml)
 
-By **0xFree**. Research preview `0.1.0-dev`.
+By **0xFree** · **Public developer beta** `0.1.0-beta.1` for the browser platform · Solana devnet only
 
 ## Developer platform
 
 [![QORVA browser editor and animated compiler illustration](platform/preview.png)](https://0xfreeai.github.io/qorva/)
 
-[Developer beta candidate guide](docs/developer-beta.md) · [Open the browser IDE](https://0xfreeai.github.io/qorva/#ide) · [Try the playground](https://0xfreeai.github.io/qorva/#playground) · [Check a policy](https://0xfreeai.github.io/qorva/#security) · [Deploy with Phantom or Solflare](platform/README.md)
+[Developer beta guide](docs/developer-beta.md) · [Open the browser IDE](https://0xfreeai.github.io/qorva/#ide) · [Try the playground](https://0xfreeai.github.io/qorva/#playground) · [Check a policy](https://0xfreeai.github.io/qorva/#security) · [Deploy with Phantom or Solflare](platform/README.md)
 
-Start with the guarded vault. Change the payment amount, toggle signers and inspect the balance changes or rejection. The browser runs the Rust compiler and reference interpreter in WebAssembly. It can export the project, show QIR and generated Rust, and produce a policy report. For a supported vault, connect Phantom or Solflare, review the program identity and rent, and approve each batch in your wallet. Deployment runs directly in your browser. [Verified browser deployment on devnet](https://explorer.solana.com/tx/2ztbQAMb3Mhz1DqRjFZv98SZoKMzHAZ3zeHNV4j3ZUNLjqHzP5SN1jZgog75dMcSD8Jjon22gNT33Q6D5gffEcdG?cluster=devnet) · [Reproducible public receipt](platform/browser-devnet.json).
+Run **Guarded vault** with Guardian and Backup selected. The example transfers 25 units. Remove one approval and run it again to see the payment rejected. The IDE runs the Rust compiler and interpreter in WebAssembly, shows generated QIR and Rust, and exports a policy report. No wallet is needed for simulation.
+
+### Verified browser deployments
+
+Both Chrome extensions published the same example with different payers. Each deployed program matched its 81,736-byte build, retained its intended upgrade authority and closed its upload buffer. Amounts are in devnet SOL.
+
+| Extension | Finalized slot | Transactions | Network fees | Total with rent |
+| --- | ---: | ---: | ---: | ---: |
+| Phantom | [537069964](https://explorer.solana.com/tx/4asvJLm5E3hYwHe2RtZpj19pecD6q65gY4B2tiXNJ6n2EyjAGaZE7GT2RHzxjVei7eMG3JhS6ftVaWw4yKfSxry7?cluster=devnet) | 88/88 | 0.00044 | 0.211777975 |
+| Solflare | [537076381](https://explorer.solana.com/tx/P3yMu7biKX4XsuNAZUNaJLwe6zMSTRbxtGj9MY2wJTrst5TgYaeWwtzTpm2wGLSXJcpacuvitwaE2GMJCv4JpAj?cluster=devnet) | 88/88 | 0.00088 | 0.212217975 |
+
+[Verify both receipts](docs/developer-beta.md#verify-the-default-example-independently-of-the-browser-session) · [Report a beta issue](https://github.com/0XFREEAI/qorva/issues/new?template=developer-beta.md) · [Report security issues privately](SECURITY.md)
+
+The beta publishes uninitialized test programs. Use disposable accounts only. The compiler and CLI remain research preview `0.1.0-dev`.
 
 ## Research preview
 

@@ -1,4 +1,4 @@
-# QORVA developer beta candidate
+# QORVA public developer beta · 0.1.0-beta.1
 
 [Open the IDE](https://0xfreeai.github.io/qorva/#ide) · [Read the deployment guide](../platform/README.md) · [Report a problem](https://github.com/0XFREEAI/qorva/issues/new?template=developer-beta.md)
 
@@ -22,22 +22,28 @@ The [reference run](../platform/browser-devnet.json) used a disposable browser t
 - Keep priority fees at zero. If Solflare proposes a fee, review the [optional cap](../platform/README.md#deploy-from-the-browser) before choosing whether to proceed.
 - Wait for **Devnet deployment verified**. Save the receipt privately and compare the program ID in Explorer with the original review.
 
-## Extension test status
+## Extension test results
 
-| Browser wallet | Devnet result |
-| --- | --- |
-| Phantom | The guarded example finalized at slot 537069964. All 88 transactions succeeded, 81,736 uploaded bytes matched the expected image, and the buffer closed. Rent and fees totaled 0.211777975 devnet SOL. |
-| Solflare | Buffer creation finalized on devnet. The extension reported a network mismatch at the first batch of writes. Full deployment remains unverified. |
+Each row covers one complete Chrome deployment including resumed uploads. All amounts are in devnet SOL. Rent was 0.211337975 per program. Fees reflect the selected settings for each run.
 
-If Solflare reports a network mismatch, cancel and follow the [Devnet troubleshooting steps](../platform/README.md#deploy-from-the-browser). If the fee exceeds the cap, the IDE sends nothing from that batch. Lower the priority fee in the wallet and check the on-chain status before retrying. Leave the program and account mapping unchanged.
+| Extension | Finalized slot | Transactions | Network fees | Total with rent |
+| --- | ---: | ---: | ---: | ---: |
+| Phantom | [537069964](https://explorer.solana.com/tx/4asvJLm5E3hYwHe2RtZpj19pecD6q65gY4B2tiXNJ6n2EyjAGaZE7GT2RHzxjVei7eMG3JhS6ftVaWw4yKfSxry7?cluster=devnet) | 88/88 | 0.00044 | 0.211777975 |
+| Solflare | [537076381](https://explorer.solana.com/tx/P3yMu7biKX4XsuNAZUNaJLwe6zMSTRbxtGj9MY2wJTrst5TgYaeWwtzTpm2wGLSXJcpacuvitwaE2GMJCv4JpAj?cluster=devnet) | 88/88 | 0.00088 | 0.212217975 |
+
+We checked all 176 signed transactions, including 86 writes per buffer. Each upload covered 81,736 bytes. The finalized programs matched their wallet-specific builds and upgrade authorities, and both buffers closed. The program addresses differ because each payer is part of the build. See the [recorded slots, transactions and SHA-256 digests](../platform/devnet-beta.json).
+
+Solflare initially reported a network mismatch. The successful retry used a finalized devnet blockhash, a single first write and batches of five. If Solflare reports a network mismatch, cancel and follow the [Devnet troubleshooting steps](../platform/README.md#deploy-from-the-browser). If the fee exceeds the cap, the IDE sends nothing from that batch. Lower the priority fee in the wallet and check the on-chain status before retrying. Leave the program and account mapping unchanged.
 
 ## Verify the default example independently of the browser session
 
-After [building the platform](../platform/README.md#build-and-test-locally), run this from the repository root. Replace the address with your public devnet payer to check your own unchanged demo. No signer or key file is needed.
+After [building the platform](../platform/README.md#build-and-test-locally), run this from the repository root. Use Node 26. No signer or key file is needed.
 
 ```sh
-node platform/check-demo.mjs 5hifa6LSFv5HQQBMDEgCGEnvoiBbxtvkWUyYpeLcdmWp
+node platform/check-demo.mjs --beta
 ```
+
+The beta command fetches both finalized deployment transactions, verifies the signatures and loader instructions, derives the payers and compares the current slots with the recorded slots. It checks the two final deployments. Fee totals and the full write history were checked separately during testing. To check the unchanged example for your own public payer, replace `--beta` with its address.
 
 The checker rebuilds the expected image for each payer using the local compiler, template and default mapping. It checks devnet identity, finalized executable bytes, ProgramData linkage, upgrade authority and buffer closure against the public RPC. A partial upload, missing program, RPC error or mismatch returns a nonzero exit code. A matching program cannot identify which wallet extension signed it. Custom source and mappings are outside this check.
 
@@ -45,5 +51,5 @@ The checker rebuilds the expected image for each payer using the local compiler,
 
 - Record the commit, successful CI and Pages runs and live browser checks at 375, 768 and 1440 pixels.
 - Observe each extension separately with distinct test accounts. Save the original review, final transaction, slot and image digest. Keep personal wallet details out of public issues.
-- Run the checker with both public payers in one command. Confirm both results are finalized and match the reviewed addresses and hashes. Verify loader transactions against the receipts. Keep the candidate on hold if either run is incomplete.
+- Run the checker with both public payers in one command. Confirm both results are finalized and match the reviewed addresses and hashes. Verify loader transactions against the receipts. Hold future releases if either run is incomplete.
 - Review the [known limitations](../KNOWN_LIMITATIONS.md), [private disclosure process](../SECURITY.md) and [mainnet restrictions](mainnet-readiness.md) before announcing a devnet beta.

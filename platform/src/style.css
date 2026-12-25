@@ -741,6 +741,67 @@ pre {
 #result summary span:first-of-type {
   display: none;
 }
+.deployment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  margin: 24px 0 16px;
+  align-items: start;
+}
+.deployment-grid .deployment {
+  align-items: stretch;
+  min-width: 0;
+  padding: clamp(17px, 3vw, 28px);
+  background: linear-gradient(130deg, #181928, var(--surface) 70%);
+  border: 1px solid #323447;
+  border-radius: 14px;
+}
+.deployment-grid .deployment + .deployment {
+  background: linear-gradient(130deg, #241e16, var(--surface) 70%);
+  border-color: #3d352a;
+}
+.deployment h3,
+.deployment dl div,
+.deployment h3 span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.deployment h3 span {
+  font: 12px var(--mono);
+  color: var(--green);
+}
+.deployment dl {
+  margin: 18px 0 0;
+  border-block: 1px solid var(--border);
+  padding: 10px 0;
+}
+.deployment dl div {
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.deployment dd,
+.deployment code {
+  margin: 0;
+  font: 13px/1.6 var(--mono);
+  color: var(--text);
+}
+.deployment code {
+  display: block;
+  overflow-wrap: anywhere;
+  padding-bottom: 14px;
+}
+.deployment summary::after {
+  margin-left: auto;
+}
+.deployment a {
+  margin-top: 20px;
+  font-size: 14px;
+}
 .proof {
   color: var(--green);
   text-decoration: underline;

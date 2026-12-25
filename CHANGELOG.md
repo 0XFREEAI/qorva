@@ -1,5 +1,9 @@
 # Changelog
 
+## Browser platform 0.1.0-beta.1
+
+The [public developer beta](docs/developer-beta.md) adds a browser IDE, signer simulation, policy counterexamples, generated Rust and QIR views, project exports and resumable Solana devnet deployment through Phantom and Solflare. The [two deployment receipts](platform/devnet-beta.json) can be checked with `node platform/check-demo.mjs --beta` after building the site. The language, CLI and agent remain research previews. Mainnet is disabled.
+
 ## 0.1.0-dev
 
 M9 adds a [research preview](docs/preview.md) with a double-build comparison, deterministic Linux archive, backend conformance checks, bounded JSON mutation tests, dependency inventory, advisory gates, measured process latency and an [independent review brief](docs/security-review.md). The public evidence includes fresh local validator and agent runs. No package or mainnet release is included.

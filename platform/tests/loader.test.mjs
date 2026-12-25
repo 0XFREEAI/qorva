@@ -6,7 +6,10 @@ import {
   getCompiledTransactionMessageEncoder,
   getAddressDecoder,
   getBase64Decoder,
+  getBase58Decoder,
+  AccountRole,
 } from "@solana/kit";
+import { deploymentPayer } from "../beta-proof.mjs";
 import { engine } from "../src/engine.mjs";
 import { example, link, keyBytes, loader } from "../src/link.mjs";
 import {
@@ -354,4 +357,66 @@ test("Solflare starts with one write and respects wallet and user limits", () =>
   assert.equal(writeLimit(ph, true), 20);
   assert.equal(walletWindow(sf), 40000);
   assert.equal(walletWindow(ph), 65000);
+});
+
+test("beta verifier binds a signed loader deployment to its slot, payer, program and length", async () => {
+  const data = new Uint8Array(12);
+  data[0] = 2;
+  new DataView(data.buffer).setBigUint64(4, BigInt(d.elf.length), true);
+  const accounts = [
+    payer,
+    d.programData,
+    d.program,
+    d.buffer,
+    "SysvarRent111111111111111111111111111111111",
+    "SysvarC1ock11111111111111111111111111111111",
+    "11111111111111111111111111111111",
+    payer,
+  ].map((address, i) => ({
+    address,
+    role:
+      i === 0
+        ? AccountRole.WRITABLE_SIGNER
+        : i <= 3
+          ? AccountRole.WRITABLE
+          : AccountRole.READONLY,
+  }));
+  const wire = packet(payer, [{ programAddress: loader, accounts, data }], {
+    blockhash: payer,
+    lastValidBlockHeight: 42,
+  });
+  const sig = new Uint8Array(
+    await crypto.subtle.sign("Ed25519", pair.privateKey, wire.slice(65)),
+  );
+  wire.set(sig, 1);
+  const proof = {
+    signature: getBase58Decoder().decode(sig),
+    slot: 42,
+    program: d.program,
+    bytes: d.elf.length,
+  };
+  const receipt = {
+    meta: { err: null },
+    slot: 42,
+    transaction: [Buffer.from(wire).toString("base64"), "base64"],
+  };
+  assert.equal(await deploymentPayer(proof, receipt), payer);
+  for (const changed of [
+    { slot: 41 },
+    { bytes: 42 },
+    { program: d.buffer },
+    { signature: "invalid" },
+  ])
+    await assert.rejects(deploymentPayer({ ...proof, ...changed }, receipt));
+  await assert.rejects(
+    deploymentPayer(proof, { ...receipt, meta: { err: "failure" } }),
+  );
+  wire[wire.length - 2] ^= 1;
+  await assert.rejects(
+    deploymentPayer(proof, {
+      ...receipt,
+      transaction: [Buffer.from(wire).toString("base64"), "base64"],
+    }),
+    /signature/,
+  );
 });
