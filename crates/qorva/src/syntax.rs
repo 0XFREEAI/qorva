@@ -1,7 +1,7 @@
 use crate::Span;
 
 pub type Id = usize;
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Type {
     Int,
     Bool,
@@ -12,7 +12,7 @@ pub enum Type {
     Never,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Op {
     Add,
     Sub,
@@ -31,27 +31,29 @@ pub enum Op {
     Not,
 }
 
-#[derive(Debug)]
+#[derive(serde::Serialize, Debug)]
 pub struct Ast {
     pub functions: Vec<Function>,
     pub nodes: Vec<Node>,
+    pub resolution: Resolution,
 }
-#[derive(Debug)]
+#[derive(serde::Serialize, Debug)]
 pub struct Function {
     pub name: String,
     pub params: Vec<(String, Type, Span)>,
     pub result: Type,
     pub effects: Effects,
+    pub guard: Option<Guard>,
     pub body: Block,
     pub span: Span,
 }
-#[derive(Debug)]
+#[derive(serde::Serialize, Debug)]
 pub struct Block {
     pub stmts: Vec<Stmt>,
     pub tail: Option<Id>,
     pub span: Span,
 }
-#[derive(Debug)]
+#[derive(serde::Serialize, Debug)]
 pub enum Stmt {
     Let {
         name: String,
@@ -72,12 +74,12 @@ pub enum Stmt {
     },
     Expr(Id),
 }
-#[derive(Debug)]
+#[derive(serde::Serialize, Debug)]
 pub struct Node {
     pub expr: Expr,
     pub span: Span,
 }
-#[derive(Debug)]
+#[derive(serde::Serialize, Debug)]
 pub enum Expr {
     Int(i64),
     Bool(bool),
@@ -97,7 +99,7 @@ pub enum Expr {
     },
 }
 
-#[derive(Debug)]
+#[derive(serde::Serialize, Debug)]
 pub struct Arm {
     pub binding: (String, Span),
     pub body: Block,
@@ -112,7 +114,7 @@ impl Type {
     }
 }
 
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Effects(u8);
 
 impl Effects {
@@ -139,7 +141,7 @@ impl Effects {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(serde::Serialize, Debug, Clone, Copy)]
 pub enum Builtin {
     Withdraw,
     Deposit,
@@ -165,4 +167,34 @@ impl Builtin {
             Self::Ok | Self::Err => (&[Int], Result, Effects::default()),
         }
     }
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct Guard {
+    pub policy: String,
+    pub rule: String,
+}
+
+#[derive(Debug, Clone, Copy, serde::Serialize)]
+pub enum Target {
+    Function(usize),
+    Builtin(Builtin),
+}
+
+#[derive(Debug, Clone, Copy, serde::Serialize)]
+pub struct CallSite {
+    pub owner: usize,
+    pub target: Target,
+}
+
+impl Ast {
+    pub fn guarded(&self) -> bool {
+        self.functions.iter().any(|f| f.guard.is_some())
+    }
+}
+
+#[derive(Debug, Default, serde::Serialize)]
+pub struct Resolution {
+    pub sites: Vec<Option<CallSite>>,
+    pub effects: Vec<Effects>,
 }

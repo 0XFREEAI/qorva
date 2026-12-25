@@ -2,6 +2,7 @@
 mod check;
 mod lexer;
 mod parser;
+pub mod policy;
 mod runtime;
 mod syntax;
 pub mod vault;
@@ -14,7 +15,7 @@ pub const MAX_NESTING: usize = 64;
 pub const MAX_FUNCTIONS: usize = 64;
 pub const MAX_LOCALS: usize = 256;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 pub struct Span {
     pub start: usize,
     pub end: usize,
@@ -52,6 +53,7 @@ impl Diagnostic {
 #[derive(Debug)]
 pub struct Program {
     pub(crate) ast: syntax::Ast,
+    source_digest: String,
 }
 
 pub fn compile(source: &str) -> Result<Program, Diagnostic> {
@@ -63,9 +65,12 @@ pub fn compile(source: &str) -> Result<Program, Diagnostic> {
         ));
     }
     let tokens = lexer::lex(source)?;
-    let ast = parser::parse(tokens)?;
-    check::check(&ast)?;
-    Ok(Program { ast })
+    let mut ast = parser::parse(tokens)?;
+    ast.resolution = check::check(&ast)?;
+    Ok(Program {
+        ast,
+        source_digest: policy::digest(source.as_bytes()),
+    })
 }
 
 pub fn run(program: &Program, limits: Limits) -> Result<Value, Diagnostic> {

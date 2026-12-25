@@ -10,7 +10,8 @@ struct Binding {
 
 type Live = BTreeSet<usize>;
 
-pub fn check(ast: &Ast) -> Result<(), Diagnostic> {
+pub fn check(ast: &Ast) -> Result<Resolution, Diagnostic> {
+    let mut sites = vec![None; ast.nodes.len()];
     let mut names = HashMap::new();
     for (i, f) in ast.functions.iter().enumerate() {
         if Builtin::resolve(&f.name).is_some() {
@@ -43,6 +44,8 @@ pub fn check(ast: &Ast) -> Result<(), Diagnostic> {
     for (index, f) in ast.functions.iter().enumerate() {
         let mut c = Checker {
             ast,
+            sites: &mut sites,
+            owner: index,
             names: &names,
             scopes: vec![BTreeMap::new()],
             live: Live::new(),
@@ -100,10 +103,12 @@ pub fn check(ast: &Ast) -> Result<(), Diagnostic> {
     for i in 0..edges.len() {
         visit(i, &edges, &mut marks, &mut effects, ast)?;
     }
-    Ok(())
+    Ok(Resolution { sites, effects })
 }
 
-struct Checker<'a> {
+struct Checker<'a, 's> {
+    sites: &'s mut [Option<CallSite>],
+    owner: usize,
     ast: &'a Ast,
     names: &'a HashMap<&'a str, usize>,
     scopes: Vec<BTreeMap<String, Binding>>,
@@ -116,7 +121,7 @@ struct Checker<'a> {
     result: Type,
     calls: Vec<usize>,
 }
-impl Checker<'_> {
+impl Checker<'_, '_> {
     fn expect(&self, got: Type, expected: Type, span: Span) -> Result<(), Diagnostic> {
         if got == expected || got == Type::Never {
             Ok(())
@@ -410,7 +415,7 @@ impl Checker<'_> {
                     Type::Bool
                 }
             }
-            Expr::Call(name, args) => self.call(name, args, *span)?,
+            Expr::Call(name, args) => self.call(id, name, args, *span)?,
             Expr::If { condition, yes, no } => {
                 let cond = self.expr(*condition)?;
                 self.expect(cond, Type::Bool, *span)?;
@@ -447,19 +452,27 @@ impl Checker<'_> {
         Ok(ty)
     }
 
-    fn call(&mut self, name: &str, args: &[Id], span: Span) -> Result<Type, Diagnostic> {
-        let (params, result): (Vec<Type>, _) = if let Some(op) = Builtin::resolve(name) {
+    fn call(&mut self, id: Id, name: &str, args: &[Id], span: Span) -> Result<Type, Diagnostic> {
+        let (params, result, target): (Vec<Type>, _, _) = if let Some(op) = Builtin::resolve(name) {
             let (params, result, effects) = op.signature();
             self.effects.include(effects);
-            (params.to_vec(), result)
+            (params.to_vec(), result, Target::Builtin(op))
         } else {
             let index = *self.names.get(name).ok_or_else(|| {
                 Diagnostic::new("E_NAME", format!("unknown function '{name}'"), span)
             })?;
             self.calls.push(index);
             let f = &self.ast.functions[index];
-            (f.params.iter().map(|p| p.1).collect(), f.result)
+            (
+                f.params.iter().map(|p| p.1).collect(),
+                f.result,
+                Target::Function(index),
+            )
         };
+        self.sites[id] = Some(CallSite {
+            owner: self.owner,
+            target,
+        });
         if params.len() != args.len() {
             return Err(Diagnostic::new("E_ARITY", "incorrect argument count", span));
         }

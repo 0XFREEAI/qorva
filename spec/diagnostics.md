@@ -1,6 +1,6 @@
 # CLI and diagnostics
 
-Supported commands are `qorva check <file>`, `qorva run <file>`, `qorva simulate <file>`, `qorva --help` and `qorva --version`. `--json` may appear before or after check/run/simulate arguments. Unsupported commands fail. A negative integer program result still means successful process execution.
+Core commands are `qorva check <file>`, `qorva run <file>`, `qorva simulate <file>`, `qorva --help` and `qorva --version`. `--json` may appear before or after check/run/simulate arguments. Unsupported commands fail. A negative integer program result still means successful process execution.
 
 | Process exit | Meaning |
 | --- | --- |
@@ -10,6 +10,7 @@ Supported commands are `qorva check <file>`, `qorva run <file>`, `qorva simulate
 | 3 | Runtime trap, authorization failure, cancellation or execution limit |
 | 4 | File read, size or UTF-8 input failure |
 | 5 | Unhandled guest error from a simulated entry |
+| 6 | Policy, admission, verification or replay rejection |
 
 Human diagnostics go to stderr. In JSON mode each check/run/simulate command emits one JSON object on stdout and no human diagnostic on stderr. Help and version output remain textual.
 
@@ -30,10 +31,17 @@ The compiler currently returns the first error. Multi-error recovery, fixes, rel
 
 Static errors include `E_MOVE`, `E_DROP`, `E_JOIN` and `E_EFFECT`. A static failure occurs before a transaction begins. The JSON status is `error`.
 
-Simulation outputs `committed` with a value or `rolled_back` with a diagnostic. Both include balances (source, destination, remaining allowance), events and obligations. The example fixture is specified in [vault semantics](vault.md).
+Ordinary simulation outputs `committed` with a value or `rolled_back` with a diagnostic. Both include balances (source, destination, remaining allowance), events and obligations. The example fixture is specified in [vault semantics](vault.md).
 
 - `G_ERR` identifies a top-level guest error. Its message includes the integer payload.
 - `R_PROFILE` rejects a command and entry signature mismatch.
 - `R_ISSUER`, `R_POLICY`, `R_REVOKED`, `R_PRINCIPAL` and `R_EXPIRED` reject inadmissible grants.
 - `R_OPERATION`, `R_SOURCE`, `R_ASSET`, `R_DESTINATION`, `R_AMOUNT`, `R_BUDGET` and `R_FUNDS` reject an unauthorized or unfunded move.
 - `R_CANCELLED` identifies host cancellation. `R_CONSERVATION` and `R_MOVED` are defensive runtime checks.
+
+
+## Strict policy commands
+
+See [policy verification](policy.md) for the command forms. `verify --json` emits the full report with status `checked` or `rejected` and separate property results. `inspect --security-abi` prints metadata. `replay` emits `reproduced` on an exact match, including a reproduced rejection. Strict `simulate` prints a committed receipt or a diagnostic.
+
+`E_POLICY` rejects malformed policy inputs, including unknown voting domains. `E_SCHEMA` rejects unsupported policy versions. `E_BINDING` identifies missing local identity evidence. `E_ADMISSION` rejects an incomplete review or missing host trust. `E_VOTE` rejects duplicate approvals. `E_REPLAY` identifies mismatched canonical evidence. Runtime diagnostics `R_AUTH_REQUIRED` and `R_GUARD` distinguish missing review from insufficient votes.

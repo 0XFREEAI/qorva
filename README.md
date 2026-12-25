@@ -6,6 +6,23 @@
 
 By **0xFree**. Research preview `0.1.0-dev`.
 
+## Verify a guarded transfer
+
+The [guarded vault](examples/guarded.qorva) requires two of three approval domains to move funds. The verifier runs the interpreted program under each scenario, including an offline owner and an adversary-controlled owner. Only a committed transfer counts.
+
+```sh
+cargo run --locked --bin qorva -- verify examples/guarded.qorva examples/treasury.json
+cargo run --locked --bin qorva -- simulate examples/guarded.qorva --policy examples/treasury.json --approve guardian,backup --trust-host
+```
+
+| Fixture | Expected result |
+| --- | --- |
+| [Two approvals](examples/treasury.json) | All eight obligations checked |
+| [One approval](conformance/weak_quorum.json) | The owner vote alone allows an unauthorized 25-unit transfer in the owner-controlled scenario |
+| [Missing helper guard](conformance/missing_guard.qorva) | Coverage identifies both unguarded operations |
+
+[Reproduce the counterexample, inspect the Security ABI and review assumptions](spec/policy.md). The host flag accepts simulated votes for this local experiment. No wallet signatures are involved.
+
 ## Try the simulated vault
 
 ```qorva
@@ -50,7 +67,7 @@ cargo run --locked --bin qorva -- run examples/boolean.qorva --json
 # {"schema_version":1,"status":"returned","value":true}
 ```
 
-Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Windows needs the MSVC build tools. Linux needs a C linker. The workspace has no third-party Rust dependencies. Build the CLI with `cargo build --release --locked --bin qorva`. Run `target/release/qorva` on Unix or `target/release/qorva.exe` on Windows.
+Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Windows needs the MSVC build tools. Linux needs a C linker. Cargo.lock pins dependencies including Serde, serde_json and RustCrypto SHA-256. Build the CLI with `cargo build --release --locked --bin qorva`. Run `target/release/qorva` on Unix or `target/release/qorva.exe` on Windows.
 
 ## Implemented
 
@@ -63,13 +80,14 @@ Rustup installs the pinned Rust 1.98.1 toolchain from `rust-toolchain.toml`. Win
 - Reference interpretation with step, iteration, call and evaluation depth limits.
 - Linear assets, scoped capabilities, result matching and transitive effect checking.
 - Atomic in-memory transfers with cancellation, allowance tracking and committed events.
+- Executable guards, finite vote scenarios, artifact-bound reports and counterexample replay.
 - Human-readable errors and versioned JSON diagnostics.
 
-`qorva check` validates syntax, types, resource use and transitive effects. It does not execute the program or prove that arithmetic cannot trap. `qorva run` always compiles and checks before execution.
+`qorva check` validates syntax, types, resource use and transitive effects. Use `qorva verify` for strict policy coverage and scenario evaluation. It does not execute the program or prove that arithmetic cannot trap. `qorva run` always compiles and checks before execution.
 
 ## Scope
 
-Milestones 0–2 cover the core language and a restricted simulated vault with one asset, two accounts and at most one transfer per transaction. The interpreter exposes no guest filesystem, network, process, environment, signing or blockchain operations.
+Milestones 0–3 cover the core language and a restricted simulated vault with one asset, two accounts and at most one transfer per transaction. The interpreter exposes no guest filesystem, network, process, environment, signing or blockchain operations.
 
 **Solana is the planned first blockchain backend.** [Q-Day Continuity](https://github.com/0XFREEAI/q-day-continuity) is the planned versioned SDK integration case. This repository currently neither generates Solana programs nor calls the Q-Day SDK.
 
@@ -85,6 +103,6 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 python tools/check_cli.py
 ```
 
-The CLI conformance script builds and executes the actual binary. Tests cover arithmetic boundaries, resource limits, malformed inputs, branch typing, lexical scope, recursion, loop behavior, capability checks, conservation, cancellation, rollback and diagnostic exit codes. CI runs on Linux and Windows. The deterministic malformed-input corpus is a smoke test, with coverage-guided fuzzing deferred.
+The CLI conformance script builds and executes the actual binary. Tests cover arithmetic boundaries, resource limits, malformed inputs, branch typing, lexical scope, recursion, loop behavior, capability checks, conservation, cancellation, rollback, guard coverage, finite scenarios, replay and diagnostic exit codes. CI runs on Linux and Windows. The deterministic malformed-input corpus is a smoke test, with coverage-guided fuzzing deferred.
 
 Licensed under [Apache-2.0](LICENSE). Copyright 2026 0xFree. Internal tests do not establish production security or formal soundness.

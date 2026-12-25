@@ -5,3 +5,6 @@ QORVA is a research language preview. Use disposable inputs and isolated develop
 Report suspected vulnerabilities privately through this repository's GitHub security advisory channel. If private reporting is unavailable, open a public issue asking for a private contact without including exploit details or secrets. Never post keys or recovery material.
 
 The currently supported security boundary is described in [the interpreter and vault threat model](spec/threat-model.md). A successful language type check is not a complete security verification.
+
+
+Guarded simulation accepts symbolic votes supplied by the local host. Treat a replay as an evidence comparison under the same trusted executable and inputs. Always review the [policy assumptions and bounds](spec/policy.md). Untrusted reports cannot authorize a transaction.

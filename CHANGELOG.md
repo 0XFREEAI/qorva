@@ -2,6 +2,8 @@
 
 ## 0.1.0-dev
 
+M3 adds function guards, a resolved interpreter dispatch table, strict coverage, finite scenario verification, Security ABI output, report replay and guarded simulation. Serde and RustCrypto SHA-256 provide record handling and artifact digests. Ordinary M2 execution remains available for unannotated programs.
+
 M2 adds the simulated vault, scoped grants, ownership and effect checks, result matching, a `simulate` command with JSON output, injected cancellation tests and conservation checks. The new type names, `effects` and `match` become reserved words. Built-in function names are reserved for the interpreter.
 
 Initial M0/M1 research implementation. Adds the single-module R0 grammar, checked integer and Boolean functions, lexical variables, bounded loops, branch expressions, recursion rejection, a reference interpreter, CLI diagnostics and conformance tests.

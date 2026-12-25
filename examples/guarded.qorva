@@ -1,0 +1,10 @@
+module guarded_vault
+
+fn pay(c: Cap) -> Result effects(read, write, move, spend) guard(treasury, quorum) {
+    let funds = withdraw(c, 1, 7, 25)
+    ok(deposit(funds, 2))
+}
+
+fn main(c: Cap) -> Result effects(read, write, move, spend) guard(treasury, participant) {
+    pay(c)
+}

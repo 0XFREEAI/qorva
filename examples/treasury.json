@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "name": "treasury",
+  "target": "vault-v1",
+  "vault": {
+    "principal": 42,
+    "source": 1,
+    "destination": 2,
+    "asset": 7,
+    "budget": 60,
+    "version": 1,
+    "domain": 10
+  },
+  "initial": {
+    "source": 100,
+    "destination": 0,
+    "grant_limit": 40,
+    "expires_at": 100,
+    "slot": 50
+  },
+  "domains": [
+    {
+      "id": "owner",
+      "principal": 42
+    },
+    {
+      "id": "guardian",
+      "principal": 43
+    },
+    {
+      "id": "backup",
+      "principal": 44
+    }
+  ],
+  "rules": [
+    {
+      "name": "participant",
+      "kind": "any",
+      "domains": [
+        "owner",
+        "guardian",
+        "backup"
+      ]
+    },
+    {
+      "name": "quorum",
+      "kind": "threshold",
+      "threshold": 2,
+      "domains": [
+        "owner",
+        "guardian",
+        "backup"
+      ]
+    }
+  ],
+  "state_bound": 16,
+  "scenarios": [
+    {
+      "name": "normal",
+      "decisions": [
+        {
+          "domain": "owner",
+          "state": "trusted"
+        },
+        {
+          "domain": "guardian",
+          "state": "trusted"
+        },
+        {
+          "domain": "backup",
+          "state": "trusted"
+        }
+      ]
+    },
+    {
+      "name": "owner_offline",
+      "decisions": [
+        {
+          "domain": "owner",
+          "state": "unavailable"
+        },
+        {
+          "domain": "guardian",
+          "state": "trusted"
+        },
+        {
+          "domain": "backup",
+          "state": "trusted"
+        }
+      ]
+    },
+    {
+      "name": "owner_controlled",
+      "decisions": [
+        {
+          "domain": "owner",
+          "state": "adversary_controlled"
+        },
+        {
+          "domain": "guardian",
+          "state": "trusted"
+        },
+        {
+          "domain": "backup",
+          "state": "trusted"
+        }
+      ]
+    }
+  ]
+}

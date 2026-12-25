@@ -7,7 +7,8 @@
 - Diagnostics stop at the first error. Semantic IDs are compilation-local.
 - The interpreter uses bounded recursive visitors. Runtime depth traps may reject a statically valid program.
 - The in-memory vault supports one asset, two accounts and at most one transfer per invocation. Its host supplies trusted authority and time. No durable state, crash recovery, multi-vault settlement or agent host exists.
-- No cryptographic provider, survival checker, Security ABI, migration verifier or formal proof exists yet.
+- M3 checks one configured vault snapshot and the declared domain scenarios. Domain identities and approval authenticity are trusted inputs. Policy evidence is local to the exact compiled interpreter and inputs. No cross-build replay guarantee is provided.
+- The v1 Security ABI covers interpreted programs only. No signature provider, migration verifier or formal proof exists yet.
 - No QIR, Wasm generator, Solana backend or Q-Day integration exists yet.
 - No coverage-guided fuzz campaign, performance benchmark or independent security audit has been completed.
 - Local validation initially runs on Windows MSVC. CI exercises Linux and Windows; outcomes are visible in GitHub Actions.

@@ -1,5 +1,5 @@
 use qorva::vault::{Context, Operation, Policy, Vault};
-use qorva::{compile, run, Diagnostic, Limits, MAX_SOURCE_BYTES};
+use qorva::{compile, policy, run, Diagnostic, Limits, MAX_SOURCE_BYTES};
 use std::{
     env,
     fs::File,
@@ -57,31 +57,30 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if args == ["--help"] || args.is_empty() {
-        println!("QORVA by 0xFree\nUsage: qorva <check|run|simulate> <file.qorva> [--json]\nResearch preview. simulate uses disposable in-memory balances only.");
+        println!("QORVA by 0xFree\nUsage: qorva <check|run|simulate> <file.qorva> [--json]\n       qorva verify <source> <policy.json> [--json]\n       qorva inspect --security-abi <source> <policy.json>\n       qorva replay <source> <policy.json> <report.json>\n       qorva simulate <source> --policy <policy.json> --approve <domain,...> --trust-host\nResearch preview. All balances and approvals are simulated.");
         return ExitCode::SUCCESS;
     }
-    if args.len() != 2 || !matches!(args[0].as_str(), "check" | "run" | "simulate") {
+    if args[0] == "inspect"
+        && args.get(1).is_some_and(|arg| arg == "--security-abi")
+        && args.len() == 4
+    {
+        args.remove(1);
+    } else if !matches!(
+        (args[0].as_str(), args.len()),
+        ("run" | "check" | "simulate", 2) | ("verify", 3) | ("replay", 4)
+    ) && !(args[0] == "simulate"
+        && (args.len() == 6 || (args.len() == 7 && args[6] == "--trust-host"))
+        && args[2] == "--policy"
+        && args[4] == "--approve")
+    {
         return failure(
             2,
             "E_USAGE",
-            "expected qorva <check|run|simulate> <file.qorva> [--json]".into(),
+            "invalid arguments, see qorva --help".into(),
             json,
         );
     }
-    let source: io::Result<String> = (|| {
-        let mut bytes = Vec::new();
-        File::open(&args[1])?
-            .take(MAX_SOURCE_BYTES as u64 + 1)
-            .read_to_end(&mut bytes)?;
-        if bytes.len() > MAX_SOURCE_BYTES {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "source exceeds 262144 bytes",
-            ));
-        }
-        String::from_utf8(bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
-    })();
-    let source = match source {
+    let source = match read_text(&args[1], MAX_SOURCE_BYTES) {
         Ok(s) => s,
         Err(e) => return failure(4, "E_INPUT", e.to_string(), json),
     };
@@ -92,6 +91,9 @@ fn main() -> ExitCode {
             return ExitCode::from(1);
         }
     };
+    if args.len() > 2 {
+        return review_command(&args, &program, &source, json);
+    }
     if args[0] == "check" {
         if json {
             println!("{{\"schema_version\":1,\"status\":\"checked\"}}");
@@ -172,4 +174,93 @@ fn simulate(program: &qorva::Program, source: &str, file: &str, json: bool) -> E
         Err(d) if d.code == "G_ERR" => ExitCode::from(5),
         Err(_) => ExitCode::from(3),
     }
+}
+
+fn read_text(path: &str, limit: usize) -> io::Result<String> {
+    let mut bytes = Vec::new();
+    File::open(path)?
+        .take(limit as u64 + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > limit {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("input exceeds {limit} bytes"),
+        ));
+    }
+    String::from_utf8(bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+}
+
+fn review_command(args: &[String], p: &qorva::Program, source: &str, json: bool) -> ExitCode {
+    let command = args[0].as_str();
+    let path = if command == "simulate" {
+        &args[3]
+    } else {
+        &args[2]
+    };
+    let policy = match read_text(path, 65536) {
+        Ok(s) => s,
+        Err(e) => return failure(4, "E_INPUT", e.to_string(), json),
+    };
+    let review = match policy::verify(p, policy.as_bytes()) {
+        Ok(review) => review,
+        Err(d) => {
+            report(&d, &policy, path, json);
+            return ExitCode::from(6);
+        }
+    };
+    match command {
+        "inspect" => println!("{}", review.abi()),
+        "verify" => {
+            if json {
+                println!("{}", review.report());
+            } else {
+                for f in review.findings() {
+                    println!(
+                        "{} {} {:?} ({}/{}) {}",
+                        f.scenario.as_deref().unwrap_or("program"),
+                        f.property,
+                        f.status,
+                        f.explored,
+                        f.bound,
+                        f.reason
+                    );
+                    if f.status == policy::Status::Violated {
+                        println!("{}", f.trace);
+                    }
+                }
+            }
+            if !review.passed() {
+                return ExitCode::from(6);
+            }
+        }
+        "replay" => {
+            let evidence = match read_text(&args[3], policy::MAX_REPORT) {
+                Ok(s) => s,
+                Err(e) => return failure(4, "E_INPUT", e.to_string(), json),
+            };
+            if let Err(d) = review.replay(&evidence) {
+                report(&d, &evidence, &args[3], json);
+                return ExitCode::from(6);
+            }
+            println!(
+                "{}",
+                serde_json::json!({"schema_version":1,"status":"reproduced","properties_passed":review.passed()})
+            );
+        }
+        "simulate" => {
+            let votes: Vec<_> = args[5].split(',').collect();
+            match review.simulate(&votes, args.len() == 7) {
+                Ok(r) => println!(
+                    "{}",
+                    serde_json::json!({"schema_version":1,"status":"committed","receipt":r,"obligations":[]})
+                ),
+                Err(d) => {
+                    report(&d, source, &args[1], json);
+                    return ExitCode::from(if d.code.starts_with("R_") { 3 } else { 6 });
+                }
+            }
+        }
+        _ => unreachable!(),
+    }
+    ExitCode::SUCCESS
 }

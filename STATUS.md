@@ -28,8 +28,12 @@ The [simulated vault](spec/vault.md) accepts checked QORVA programs using linear
 
 Local Windows validation passed 44 Rust tests in both debug and release profiles, formatting, workspace checking, strict Clippy, the release build and the CLI conformance script. The tests cover 7,680 deterministic transfer attempts across 256 initial configurations, five cancellation checkpoints, invalid scope and stale grants, ownership errors, caught and propagated errors, and rollback after traps. The CLI conformance script checks actual committed and rolled-back JSON. All balances and events remain in memory.
 
+## M3 — Implemented for the interpreted vault
+
+[Policy verification](spec/policy.md) inventories the resolved operations dispatched by the interpreter. Named guards enforce domain votes. Strict admission checks entry and operation coverage, revocation, integrity and availability. The Security ABI and deterministic reports bind the program, policy and interpreter. Replay recomputes the result.
+
+Local Windows validation passed 56 Rust tests in debug and release, workspace checking, strict Clippy, formatting and CLI conformance. The finite search matched a vote-count oracle across 81 cases. Release execution reproduced the two-of-three policy result, the one-of-three counterexample and the omitted-guard failure.
+
 ## Next gate
 
-M3 will extract protected operations, check missing guard coverage and produce bounded policy evidence. General user-defined structs and enums are outside this restricted M2 implementation.
-
-Solana generation, Q-Day integration, cryptographic survival checks and all later roadmap features remain unimplemented. See [known limitations](KNOWN_LIMITATIONS.md).
+M4 covers exact-version authorized migration, replay prevention, state preservation and authority changes. QIR, Solana generation and Q-Day integration remain future work. See [known limitations](KNOWN_LIMITATIONS.md).

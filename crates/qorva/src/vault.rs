@@ -2,7 +2,8 @@
 use crate::{runtime, Diagnostic, Limits, Program, Span};
 use std::sync::Arc;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Policy {
     pub principal: i64,
     pub source: i64,
@@ -37,7 +38,7 @@ pub struct Grant {
     expires_at: u64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 pub struct Balances {
     pub source: i64,
     pub destination: i64,
@@ -50,7 +51,7 @@ impl Balances {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 pub struct Transfer {
     pub source: i64,
     pub destination: i64,
@@ -62,7 +63,7 @@ pub struct Transfer {
     pub epoch: u64,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
 pub struct Receipt {
     pub value: i64,
     pub balances: Balances,
@@ -155,8 +156,27 @@ impl Vault {
         grant: Grant,
         context: Context,
         limits: Limits,
-        mut cancel: impl FnMut(Stage) -> bool,
+        cancel: impl FnMut(Stage) -> bool,
     ) -> Result<Receipt, Diagnostic> {
+        self.execute_inner(program, grant, context, limits, cancel, None)
+    }
+
+    pub(crate) fn execute_inner(
+        &mut self,
+        program: &Program,
+        grant: Grant,
+        context: Context,
+        limits: Limits,
+        mut cancel: impl FnMut(Stage) -> bool,
+        permissions: Option<&[bool]>,
+    ) -> Result<Receipt, Diagnostic> {
+        if program.ast.guarded() && permissions.is_none() {
+            return Err(Diagnostic::new(
+                "R_AUTH_REQUIRED",
+                "guarded programs require strict policy admission",
+                Span { start: 0, end: 0 },
+            ));
+        }
         let entry = program
             .ast
             .functions
@@ -201,7 +221,7 @@ impl Vault {
             used: false,
             cancel: &mut cancel,
         };
-        let result = runtime::simulate(&program.ast, limits, &mut tx)?;
+        let result = runtime::simulate(&program.ast, limits, &mut tx, permissions)?;
         let value = result.map_err(|code| {
             Diagnostic::new("G_ERR", format!("guest returned err({code})"), span)
         })?;

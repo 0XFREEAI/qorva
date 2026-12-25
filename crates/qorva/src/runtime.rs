@@ -60,6 +60,13 @@ type Scopes = Vec<HashMap<String, Datum>>;
 
 pub fn run(ast: &Ast, limits: Limits) -> Result<Value, Diagnostic> {
     let entry = ast.functions.iter().find(|f| f.name == "main").unwrap();
+    if ast.guarded() {
+        return Err(Diagnostic::new(
+            "R_AUTH_REQUIRED",
+            "guarded programs require strict vault admission",
+            entry.span,
+        ));
+    }
     if !entry.params.is_empty() {
         return Err(Diagnostic::new(
             "R_PROFILE",
@@ -67,7 +74,7 @@ pub fn run(ast: &Ast, limits: Limits) -> Result<Value, Diagnostic> {
             entry.span,
         ));
     }
-    match invoke(ast, limits, None, Vec::new())? {
+    match invoke(ast, limits, None, Vec::new(), None)? {
         Datum::Int(n) => Ok(Value::Int(n)),
         Datum::Bool(b) => Ok(Value::Bool(b)),
         _ => unreachable!(),
@@ -78,8 +85,10 @@ pub(crate) fn simulate(
     ast: &Ast,
     limits: Limits,
     tx: &mut Transaction<'_>,
+    permissions: Option<&[bool]>,
 ) -> Result<Result<i64, i64>, Diagnostic> {
-    let Datum::Result(result) = invoke(ast, limits, Some(tx), vec![Datum::Cap])? else {
+    let Datum::Result(result) = invoke(ast, limits, Some(tx), vec![Datum::Cap], permissions)?
+    else {
         unreachable!()
     };
     Ok(result)
@@ -90,8 +99,10 @@ fn invoke(
     limits: Limits,
     tx: Option<&mut Transaction<'_>>,
     args: Vec<Datum>,
+    permissions: Option<&[bool]>,
 ) -> Result<Datum, Diagnostic> {
     let mut r = Runtime {
+        permissions,
         tx,
         ast,
         limits,
@@ -105,12 +116,29 @@ fn invoke(
 struct Runtime<'a, 't> {
     tx: Option<&'a mut Transaction<'t>>,
     ast: &'a Ast,
+    permissions: Option<&'a [bool]>,
     limits: Limits,
     fuel: u64,
     depth: usize,
     expression_depth: usize,
 }
 impl Runtime<'_, '_> {
+    fn authorize(&self, owner: usize, span: Span, protected: bool) -> Result<(), Diagnostic> {
+        if let Some(permissions) = self.permissions {
+            let f = &self.ast.functions[owner];
+            if (protected || f.guard.is_some())
+                && (f.guard.is_none() || permissions.get(owner) != Some(&true))
+            {
+                return Err(Diagnostic::new(
+                    "R_GUARD",
+                    format!("approval denied in '{}'", f.name),
+                    span,
+                ));
+            }
+        }
+        Ok(())
+    }
+
     fn tick(&mut self, span: Span) -> Result<(), Diagnostic> {
         if self.fuel == 0 {
             return Err(Diagnostic::new(
@@ -134,6 +162,7 @@ impl Runtime<'_, '_> {
         self.tick(span)?;
         self.depth += 1;
         let f = &self.ast.functions[index];
+        self.authorize(index, f.span, f.name == "main")?;
         let mut scopes = vec![f
             .params
             .iter()
@@ -306,21 +335,24 @@ impl Runtime<'_, '_> {
                 scopes.pop();
                 return flow;
             }
-            Expr::Call(name, args) => {
+            Expr::Call(_, args) => {
                 let mut values = Vec::new();
                 for arg in args {
                     values.push(value!(self.expr(*arg, scopes)));
                 }
-                if let Some(op) = Builtin::resolve(name) {
-                    return self.builtin(op, values, node.span).map(Flow::Value);
+                let site = self.ast.resolution.sites[id].expect("type checked call");
+                match site.target {
+                    Target::Function(index) => self.call(index, values, node.span)?,
+                    Target::Builtin(op) => {
+                        match op {
+                            Builtin::Withdraw | Builtin::Deposit => {
+                                self.authorize(site.owner, node.span, true)?
+                            }
+                            Builtin::Ok | Builtin::Err => {}
+                        }
+                        self.builtin(op, values, node.span)?
+                    }
                 }
-                let index = self
-                    .ast
-                    .functions
-                    .iter()
-                    .position(|f| f.name == *name)
-                    .unwrap();
-                self.call(index, values, node.span)?
             }
         };
         Ok(Flow::Value(v))

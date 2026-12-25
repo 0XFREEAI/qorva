@@ -1,4 +1,5 @@
 """Exercise the actual binary and parse its JSON through a separate implementation."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -57,7 +58,46 @@ for name, exit_code, code in [
     assert rollback["events"] == rollback["obligations"] == []
     assert "value" not in rollback
 
+guarded = "examples/guarded.qorva"
+policy = "examples/treasury.json"
+weak = "conformance/weak_quorum.json"
+verified = check(["verify", guarded, policy], 0, "checked")
+abi = verified["security_abi"]
+assert abi["program_sha256"] and abi["qir"] is None
+for field, path in [
+    ("source_sha256", Path(guarded)),
+    ("policy_sha256", Path(policy)),
+    ("host_executable_sha256", BIN),
+    ("lockfile_sha256", Path("Cargo.lock")),
+]:
+    assert abi[field] == hashlib.sha256(path.read_bytes()).hexdigest(), field
+assert len(verified["properties"]) == 8
+assert all(p["status"] == "CHECKED" for p in verified["properties"])
+inspected = subprocess.check_output([str(BIN), "inspect", "--security-abi", guarded, policy])
+assert json.loads(inspected) == abi
+missing = check(["verify", "conformance/missing_guard.qorva", policy], 6, "rejected")
+assert missing["properties"][0]["trace"][0]["code"] == "missing_guard"
+check(["simulate", guarded], 3, "rolled_back", "R_AUTH_REQUIRED")
+auth = ["simulate", guarded, "--policy", policy, "--approve"]
+check([*auth, "owner,guardian"], 6, "error", "E_ADMISSION")
+check([*auth, "owner", "--trust-host"], 3, "error", "R_GUARD")
+check([*auth, "owner,owner", "--trust-host"], 6, "error", "E_VOTE")
+paid = check([*auth, "owner,guardian", "--trust-host"], 0, "committed")
+assert paid["receipt"]["event"]["amount"] == 25
+counter = check(["verify", guarded, weak], 6, "rejected")
+violations = [p for p in counter["properties"] if p["status"] == "VIOLATED"]
+assert len(violations) == 1 and violations[0]["scenario"] == "owner_controlled"
+assert violations[0]["trace"][-1]["receipt"]["event"]["amount"] == 25
 with tempfile.TemporaryDirectory() as tmp:
+    evidence = Path(tmp) / "counterexample.json"
+    with evidence.open("wb") as f:
+        result = subprocess.run([str(BIN), "verify", guarded, weak, "--json"], stdout=f)
+    assert result.returncode == 6 and json.loads(evidence.read_bytes()) == counter
+    replay = check(["replay", guarded, weak, str(evidence)], 0, "reproduced")
+    assert replay["properties_passed"] is False
+    check(["replay", guarded, policy, str(evidence)], 6, "error", "E_REPLAY")
+    evidence.write_bytes(evidence.read_bytes().replace(b"VIOLATED", b"CHECKED"))
+    check(["replay", guarded, weak, str(evidence)], 6, "error", "E_REPLAY")
     p = Path(tmp) / 'quote " and unicode Ω.qorva'
     # Quotes are illegal in Windows filenames, so use a different escape there.
     if os.name == "nt":
@@ -69,4 +109,4 @@ with tempfile.TemporaryDirectory() as tmp:
     check(["check", str(p)], 4, "error", "E_INPUT")
     p.write_bytes(b" " * 262145)
     check(["check", str(p)], 4, "error", "E_INPUT")
-print("CLI conformance passed: real execution, vault commit and rollback, rejection, JSON, exit codes and bounded input")
+print("CLI conformance passed: policy replay, real execution, vault commit and rollback, rejection, JSON, exit codes and bounded input")

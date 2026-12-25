@@ -4,7 +4,8 @@ This is the implemented language. Source is UTF-8. Identifiers and numeric synta
 
 ```ebnf
 program    = "module", identifier, [";"], {function};
-function   = "fn", identifier, "(", [parameters], ")", "->", type, [effects], block;
+function   = "fn", identifier, "(", [parameters], ")", "->", type, [effects], [guard], block;
+guard      = "guard", "(", identifier, ",", identifier, ")";
 effects    = "effects", "(", [effect, {",", effect}], ")";
 effect     = "read" | "write" | "move" | "spend";
 parameters = identifier, ":", type, {",", identifier, ":", type};
@@ -33,3 +34,6 @@ Binary precedence from low to high is `||`, `&&`, `== !=`, `< <= > >=`, `+ -`, `
 Integers use decimal digits. Leading zeros are accepted and interpreted as decimal. Positive literals must fit `i64`. The token sequence `-9223372036854775808` is accepted as the minimum integer. Parenthesizing the positive magnitude first is invalid because that positive literal is out of range.
 
 Programs have exactly one `main` definition with either zero parameters and an `Int` or `Bool` result, or one `Cap` parameter and a `Result` return type. Other definitions may precede or follow calls. Unknown functions, duplicate function names and recursive call cycles are errors. Unreachable code is still parsed and checked.
+
+
+The contextual keyword `guard` binds a policy and rule at a function boundary. Resolution against the external model happens during [policy verification](policy.md). Any guarded definition requires the strict execution profile.

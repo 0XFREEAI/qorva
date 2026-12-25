@@ -57,12 +57,23 @@ pub fn parse(tokens: Vec<Token>) -> Result<Ast, Diagnostic> {
             }
             p.expect(")")?;
         }
+        let guard = if p.take("guard") {
+            p.expect("(")?;
+            let policy = p.name()?.0;
+            p.expect(",")?;
+            let rule = p.name()?.0;
+            p.expect(")")?;
+            Some(Guard { policy, rule })
+        } else {
+            None
+        };
         let body = p.block()?;
         functions.push(Function {
             name,
             params,
             result,
             effects,
+            guard,
             body,
             span,
         });
@@ -70,6 +81,7 @@ pub fn parse(tokens: Vec<Token>) -> Result<Ast, Diagnostic> {
     Ok(Ast {
         functions,
         nodes: p.nodes,
+        resolution: Resolution::default(),
     })
 }
 
