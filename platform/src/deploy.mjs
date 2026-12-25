@@ -84,6 +84,11 @@ export function wallets({ el, dialog, action, $, download }) {
             selected,
             "Switch to an account with Solana devnet signing enabled.",
           );
+          const versions = wallet.features[sign].supportedTransactionVersions;
+          check(
+            !versions || versions.includes(0),
+            "Update your wallet to support Solana v0 transactions.",
+          );
           const payer = selected.address;
           const max = wallet.features[sign].maxTransactionsPerRequest;
           const session = {
@@ -268,7 +273,7 @@ export function wallets({ el, dialog, action, $, download }) {
       dialog(
         d.resume ? "Resume devnet deployment" : "Deploy to Solana devnet",
         p(
-          "Publish an upgradeable program only. No token accounts are created or funded. Expect multiple wallet approvals.",
+          "Publish an upgradeable program only. No token accounts are created or funded. Expect multiple wallet approvals. Use the requested zero priority fee.",
         ),
         field(wallet.name + " · payer, refund and upgrade authority", d.payer),
         field("Program ID", d.program),

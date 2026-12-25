@@ -1,10 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { getAddressDecoder, getBase64Decoder } from "@solana/kit";
+import {
+  getCompiledTransactionMessageDecoder,
+  getAddressDecoder,
+  getBase64Decoder,
+} from "@solana/kit";
 import { engine } from "../src/engine.mjs";
 import { example, link, keyBytes, loader } from "../src/link.mjs";
-import { packet, missing, inspect, validate, prepare } from "../src/loader.mjs";
+import {
+  packet,
+  missing,
+  inspect,
+  validate,
+  prepare,
+  requestSignatures,
+} from "../src/loader.mjs";
 import layout from "../sbf/layout.json" with { type: "json" };
 const run = await engine(await readFile("site/compiler.wasm"));
 const image = new Uint8Array(await readFile("site/vault.bin"));
@@ -64,7 +75,7 @@ test("resumption compares bytes and writes only changed chunks", () => {
   altered[4096] ^= 1;
   const writes = missing(d, altered);
   assert.equal(writes.length, 1);
-  assert.equal(new DataView(writes[0][0].data.buffer).getUint32(4, true), 3840);
+  assert.equal(new DataView(writes[0][0].data.buffer).getUint32(4, true), 3808);
   for (const ix of missing(d))
     assert.ok(
       packet(payer, ix, { blockhash: payer, lastValidBlockHeight: 1 }).length <=
@@ -136,4 +147,40 @@ test("relink the public browser deployment from source and public keys", async (
   ]) {
     assert.equal(built[field], receipt[field], field);
   }
+});
+
+test("v0 wallet requests pin limit and zero priority fee and reject any rewrite", async () => {
+  const original = packet(payer, missing(d)[0], {
+    blockhash: payer,
+    lastValidBlockHeight: 1,
+  });
+  assert.equal(original[65], 128);
+  const decoded = getCompiledTransactionMessageDecoder().decode(
+    original.slice(65),
+  );
+  assert.equal(decoded.version, 0);
+  assert.equal(decoded.instructions.length, 3);
+  const [limit, price] = decoded.instructions;
+  assert.deepEqual([...limit.data], [2, 64, 13, 3, 0]);
+  assert.deepEqual([...price.data], [3, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const changed = original.slice();
+  const pos = Buffer.from(changed).indexOf(price.data, 65);
+  assert.ok(pos >= 65);
+  changed[pos + 1] = 1;
+  changed.set(
+    new Uint8Array(
+      await crypto.subtle.sign("Ed25519", pair.privateKey, changed.slice(65)),
+    ),
+    1,
+  );
+  await assert.rejects(validate(payer, original, changed), /priority fee/);
+});
+test("stalled requests expire and a late response cannot resume the caller", async () => {
+  let finish;
+  const wallet = { sign: () => new Promise((resolve) => (finish = resolve)) };
+  await assert.rejects(
+    requestSignatures(wallet, [new Uint8Array(100)], 10),
+    /timed out/,
+  );
+  finish([]);
 });

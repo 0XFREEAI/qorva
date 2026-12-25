@@ -9,6 +9,9 @@ import {
   appendTransactionMessageInstructions,
   compileTransaction,
   getTransactionEncoder,
+  getCompiledTransactionMessageDecoder,
+  setTransactionMessageComputeUnitLimit,
+  setTransactionMessageComputeUnitPrice,
   pipe,
 } from "@solana/kit";
 import {
@@ -112,7 +115,11 @@ function deploy(d) {
 }
 export function packet(payer, instructions, lifetime) {
   const message = pipe(
-    createTransactionMessage({ version: "legacy" }),
+    // V0 keeps legacy wallet adapters from recompiling and reordering keys.
+    createTransactionMessage({ version: 0 }),
+    (m) =>
+      setTransactionMessageComputeUnitLimit(instructions.length * 200000, m),
+    (m) => setTransactionMessageComputeUnitPrice(0n, m),
     (m) => setTransactionMessageFeePayer(payer, m),
     (m) => setTransactionMessageLifetimeUsingBlockhash(lifetime, m),
     (m) => appendTransactionMessageInstructions(instructions, m),
@@ -124,13 +131,63 @@ export function packet(payer, instructions, lifetime) {
   );
   return bytes;
 }
+function messageDifference(expected, actual) {
+  try {
+    const decode = (bytes) =>
+      getCompiledTransactionMessageDecoder().decode(bytes.subarray(65));
+    const a = decode(expected),
+      b = decode(actual);
+    if (a.version !== b.version) return "transaction version";
+    if (a.lifetimeToken !== b.lifetimeToken) return "blockhash";
+    if (a.staticAccounts[0] !== b.staticAccounts[0]) return "fee payer";
+    if (a.instructions.length !== b.instructions.length)
+      return "instruction count";
+    if (!equal(a.staticAccounts, b.staticAccounts))
+      return "account list or order";
+    for (const [i, ix] of a.instructions.entries()) {
+      if (!equal(ix.data || [], b.instructions[i].data || []))
+        return i < 2 ? "compute budget or priority fee" : "program instruction";
+    }
+    return "account permissions or instruction references";
+  } catch {
+    return "invalid transaction format";
+  }
+}
+
+// Late responses must never submit after the user has started a new attempt.
+export async function requestSignatures(wallet, packets, timeout = 65000) {
+  let timer;
+  try {
+    return await Promise.race([
+      wallet.sign(packets.map((b) => b.slice())),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () =>
+            reject(
+              Error(
+                "Signing timed out. Dismiss any old wallet prompts, then check status to resume.",
+              ),
+            ),
+          timeout,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function validate(payer, unsigned, signed) {
   check(
-    signed instanceof Uint8Array &&
-      signed[0] === 1 &&
-      equal(signed.subarray(65), unsigned.subarray(65)),
-    "Wallet changed the deployment message.",
+    signed instanceof Uint8Array && signed[0] === 1 && signed.length <= 1232,
+    "Wallet changed the deployment message (signature count or size).",
   );
+  if (!equal(signed.subarray(65), unsigned.subarray(65)))
+    throw Error(
+      "Wallet changed the deployment message (" +
+        messageDifference(unsigned, signed) +
+        "). Nothing from this batch was sent.",
+    );
   const key = await crypto.subtle.importKey(
     "raw",
     keyBytes(payer),
@@ -143,7 +200,7 @@ export async function validate(payer, unsigned, signed) {
       "Ed25519",
       key,
       signed.slice(1, 65),
-      unsigned.slice(65),
+      unsigned.subarray(65),
     ),
     "Wrong wallet signature.",
   );
@@ -202,10 +259,12 @@ async function state(d, commitment = "confirmed") {
     ).value,
   );
 }
+// Leave room for the version prefix and both Compute Budget instructions.
+const chunkSize = 952;
 export function missing(d, uploaded) {
   const writes = [];
-  for (let offset = 0; offset < d.elf.length; offset += 960) {
-    const part = d.elf.slice(offset, offset + 960);
+  for (let offset = 0; offset < d.elf.length; offset += chunkSize) {
+    const part = d.elf.slice(offset, offset + chunkSize);
     if (!uploaded || !equal(part, uploaded.slice(offset, offset + part.length)))
       writes.push(write(d, offset, part));
   }
@@ -295,7 +354,8 @@ export async function publish(d, wallet, status) {
       done,
       d.count,
     );
-    const output = await wallet.sign(unsigned.map((b) => b.slice()));
+    const output = await requestSignatures(wallet, unsigned);
+    wallet.check();
     check(output.length === unsigned.length, "Incomplete wallet response.");
     const signed = output.map((s) => new Uint8Array(s.signedTransaction));
     const ids = await Promise.all(

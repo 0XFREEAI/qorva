@@ -28,6 +28,7 @@ window.testWallet = (name, address, signer) => {
         },
       },
       "solana:signTransaction": {
+        supportedTransactionVersions: ["legacy", 0],
         async signTransaction(...requests) {
           if (window.decline || --window.stopAt === 0) {
             window.decline = false;
@@ -38,7 +39,8 @@ window.testWallet = (name, address, signer) => {
               if (
                 r.chain !== "solana:devnet" ||
                 r.account !== account ||
-                r.transaction[0] !== 1
+                r.transaction[0] !== 1 ||
+                r.transaction[65] !== 128
               )
                 throw Error("Unexpected signing request");
               const signedTransaction = r.transaction.slice();
