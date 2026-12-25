@@ -92,6 +92,15 @@ def main(name):
                 click("Open Solflare · 1 transaction")
                 expect(page.locator("#content")).to_contain_text("1/88", timeout=30000)
                 expect(fee).to_be_checked()
+                click("Open Solflare · 1 transaction")
+                expect(page.locator("#content")).to_contain_text("2/88", timeout=30000)
+                singles = page.get_by_label("Request one transaction")
+                singles.check()
+                click("Open Solflare · 1 transaction")
+                expect(page.locator("#content")).to_contain_text("3/88", timeout=30000)
+                expect(singles).to_be_checked()
+                singles.uncheck()
+                expect(page.locator("#content")).to_contain_text("Open Solflare · 5 transactions")
                 page.get_by_label("Wait for my click").uncheck()
                 page.evaluate("window.stopAt=2")
             else:
@@ -99,8 +108,9 @@ def main(name):
             click("Resume deployment" if name == "Solflare" else "Deploy to devnet")
             expect(page.locator("#content")).to_contain_text("Approval declined", timeout=90000)
             click("Check status")
-            expect(page.locator("#content")).to_contain_text("67 transactions")
-            expect(page.locator("#content")).to_contain_text("21/88")
+            completed = 8 if name == "Solflare" else 21
+            expect(page.locator("#content")).to_contain_text(f"{88-completed} transactions")
+            expect(page.locator("#content")).to_contain_text(f"{completed}/88")
             if name == "Phantom":
                 page.get_by_label("Wait for my click").check()
                 for done, count in [(21, 20), (41, 20), (61, 20), (81, 6), (87, 1)]:
@@ -114,8 +124,8 @@ def main(name):
                 fee.check()
                 click("Resume deployment")
                 expect(page.locator("progress")).to_have_attribute("max","88")
-                expect(page.locator("progress")).to_have_attribute("value","21")
-            expect(page.locator("#close")).to_be_enabled(timeout=180000)
+                expect(page.locator("progress")).to_have_attribute("value",str(completed))
+            expect(page.locator("#close")).to_be_enabled(timeout=240000)
             assert "verified" in page.inner_text("#dialogTitle")
             with page.expect_download() as download:
                 click("Download receipt")

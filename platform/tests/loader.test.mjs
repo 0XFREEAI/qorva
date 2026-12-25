@@ -17,6 +17,9 @@ import {
   prepare,
   requestSignatures,
   nextBatch,
+  walletLifetime,
+  walletWindow,
+  writeLimit,
 } from "../src/loader.mjs";
 import layout from "../sbf/layout.json" with { type: "json" };
 const run = await engine(await readFile("site/compiler.wasm"));
@@ -296,4 +299,59 @@ test("Solflare requests 50k CU at zero price for single and paired operations", 
     assert.deepEqual([...instructions[0].data], [2, 80, 195, 0, 0]);
     assert.deepEqual([...instructions[1].data], [3, 0, 0, 0, 0, 0, 0, 0, 0]);
   }
+});
+
+test("Solflare checks finalized devnet blockhash visibility before signing", async (t) => {
+  const wallet = { name: "Solflare", batch: 20 };
+  const hash = { blockhash: payer, lastValidBlockHeight: 123 };
+  const genesis = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+  let network = genesis,
+    recognized = true,
+    slot = 22;
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    assert.equal(url, "https://api.devnet.solana.com");
+    const { method, params, id } = JSON.parse(opts.body);
+    calls.push(method);
+    let result;
+    if (method === "getGenesisHash") result = network;
+    else if (method === "getLatestBlockhash") {
+      assert.deepEqual(params, [{ commitment: "finalized" }]);
+      result = { context: { slot: 22 }, value: hash };
+    } else {
+      assert.equal(method, "isBlockhashValid");
+      assert.deepEqual(params, [
+        payer,
+        { commitment: "finalized", minContextSlot: 22 },
+      ]);
+      result = { context: { slot }, value: recognized };
+    }
+    return Response.json({ id, result });
+  });
+  assert.deepEqual(await walletLifetime(wallet), hash);
+  assert.deepEqual(calls, [
+    "getGenesisHash",
+    "getLatestBlockhash",
+    "isBlockhashValid",
+  ]);
+  recognized = false;
+  await assert.rejects(walletLifetime(wallet), /No wallet request/);
+  recognized = true;
+  slot = 21;
+  await assert.rejects(walletLifetime(wallet), /No wallet request/);
+  network = "other";
+  await assert.rejects(walletLifetime(wallet), /Wrong network/);
+  assert.equal(calls.at(-1), "getGenesisHash");
+});
+
+test("Solflare starts with one write and respects wallet and user limits", () => {
+  const sf = { name: "Solflare", batch: 20 },
+    ph = { name: "Phantom", batch: 20 };
+  assert.equal(writeLimit(sf, true), 1);
+  assert.equal(writeLimit(sf, false), 5);
+  assert.equal(writeLimit(sf, false, true), 1);
+  assert.equal(writeLimit({ ...sf, batch: 2 }, false), 2);
+  assert.equal(writeLimit(ph, true), 20);
+  assert.equal(walletWindow(sf), 40000);
+  assert.equal(walletWindow(ph), 65000);
 });

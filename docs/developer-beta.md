@@ -27,9 +27,9 @@ The [reference run](../platform/browser-devnet.json) used a disposable browser t
 | Browser wallet | Devnet result |
 | --- | --- |
 | Phantom | The guarded example finalized at slot 537069964. All 88 transactions succeeded, 81,736 uploaded bytes matched the expected image, and the buffer closed. Rent and fees totaled 0.211777975 devnet SOL. |
-| Solflare | Verification pending. A fee above the cap stopped an earlier run before submission. The lower compute request has passed devnet simulation for buffer creation. |
+| Solflare | Buffer creation finalized on devnet. The extension reported a network mismatch at the first batch of writes. Full deployment remains unverified. |
 
-If the fee exceeds the cap, the IDE sends nothing from that batch. Lower the priority fee in the wallet and check the on-chain status before retrying. Leave the program and account mapping unchanged.
+If Solflare reports a network mismatch, cancel and follow the [Devnet troubleshooting steps](../platform/README.md#deploy-from-the-browser). If the fee exceeds the cap, the IDE sends nothing from that batch. Lower the priority fee in the wallet and check the on-chain status before retrying. Leave the program and account mapping unchanged.
 
 ## Verify the default example independently of the browser session
 

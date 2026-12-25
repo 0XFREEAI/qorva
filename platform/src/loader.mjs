@@ -168,6 +168,35 @@ function messageDifference(expected, actual) {
 
 // Late responses must never submit after the user has started a new attempt.
 export const signingWindowMs = 65000;
+export const walletWindow = (wallet) =>
+  wallet.name === "Solflare" ? 40000 : signingWindowMs;
+
+// A newly confirmed hash may be ahead of the wallet's RPC view. Ask for
+// a rooted hash on devnet and validate it before opening Solflare.
+export async function walletLifetime(wallet) {
+  const solflare = wallet.name === "Solflare";
+  const commitment = solflare ? "finalized" : "confirmed";
+  if (solflare) await network();
+  const { context, value } = await rpc("getLatestBlockhash", { commitment });
+  if (solflare) {
+    const valid = await rpc("isBlockhashValid", value.blockhash, {
+      commitment,
+      minContextSlot: context.slot,
+    });
+    check(
+      valid.value === true && valid.context.slot >= context.slot,
+      "Devnet blockhash could not be verified. No wallet request sent.",
+    );
+  }
+  return value;
+}
+
+// The first Solflare write is a standalone request. Subsequent requests
+// stay small, including when the wallet advertises no batch limit.
+export function writeLimit(wallet, firstWrite, singles = false) {
+  if (wallet.name !== "Solflare") return wallet.batch;
+  return firstWrite || singles ? 1 : Math.min(5, wallet.batch);
+}
 export async function requestSignatures(
   wallet,
   packets,
@@ -437,7 +466,7 @@ export async function publish(
   d,
   wallet,
   status,
-  { singleBatch = false, allowPriority = false } = {},
+  { singleBatch = false, allowPriority = false, singles = false } = {},
 ) {
   const solflare = wallet.name === "Solflare";
   if (allowPriority)
@@ -449,9 +478,8 @@ export async function publish(
   let done = 0;
   async function send(groups, label) {
     wallet.check();
-    const { value: lifetime } = await rpc("getLatestBlockhash", {
-      commitment: "confirmed",
-    });
+    const lifetime = await walletLifetime(wallet);
+    wallet.check();
     const unsigned = groups.map((g) =>
       packet(d.payer, g, lifetime, { solflare }),
     );
@@ -468,7 +496,11 @@ export async function publish(
       d.count,
       true,
     );
-    const output = await requestSignatures(wallet, unsigned);
+    const output = await requestSignatures(
+      wallet,
+      unsigned,
+      walletWindow(wallet),
+    );
     status("Validating " + wallet.name + " signatures", done, d.count);
     wallet.check();
     check(output.length === unsigned.length, "Incomplete wallet response.");
@@ -515,9 +547,14 @@ export async function publish(
       writes.length + (uploaded ? 1 : 2) === d.count,
       "Upload changed. Review fees again.",
     );
-    const limit = wallet.batch;
-    for (let i = 0; i < writes.length; i += limit) {
+    for (let i = 0; i < writes.length;) {
+      const limit = writeLimit(
+        wallet,
+        i === 0 && d.total - d.count <= 1,
+        singles,
+      );
       await send(writes.slice(i, i + limit), "Upload program");
+      i += limit;
       if (singleBatch) return null;
     }
     const staged = await state(d);

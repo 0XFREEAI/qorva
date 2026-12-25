@@ -3,7 +3,8 @@ import { example, link, check } from "./link.mjs";
 import {
   prepare,
   publish,
-  signingWindowMs,
+  walletWindow,
+  writeLimit,
   nextBatch,
   priorityCap,
 } from "./loader.mjs";
@@ -221,7 +222,13 @@ export function wallets({ el, dialog, action, $, download }) {
       ),
     );
   }
-  async function review(last, mapping = example, stepMode, feeOptIn = false) {
+  async function review(
+    last,
+    mapping = example,
+    stepMode,
+    feeOptIn = false,
+    oneByOne = false,
+  ) {
     if (locked) return;
     if (!active) return choose(last);
     busy(true);
@@ -264,7 +271,17 @@ export function wallets({ el, dialog, action, $, download }) {
           priorityCap +
           " lamports per transaction (optional)",
       );
-      const next = nextBatch(d, wallet.batch);
+      const single = el("input");
+      single.type = "checkbox";
+      single.checked = isSolflare && oneByOne;
+      const singleOption = el("label", null, "step-mode");
+      singleOption.append(
+        single,
+        "Request one transaction at a time in Solflare",
+      );
+      const networkHint = p(
+        "Devnet only. If Solflare shows a network mismatch, cancel the request. Never switch to mainnet for this deployment.",
+      );
       const hint = el("p");
       const normal = d.resume ? "Resume deployment" : "Deploy to devnet";
       const details = el("details");
@@ -329,7 +346,7 @@ export function wallets({ el, dialog, action, $, download }) {
               status.textContent = label + " · " + current + "/" + d.total;
               bar.value = current;
               if (signing) {
-                const until = Date.now() + signingWindowMs;
+                const until = Date.now() + walletWindow(wallet);
                 document.title = "Approve in " + wallet.name + " · QORVA";
                 const refresh = () => {
                   const seconds = Math.max(
@@ -347,7 +364,11 @@ export function wallets({ el, dialog, action, $, download }) {
                 interval = setInterval(refresh, 1000);
               }
             },
-            { singleBatch: manual.checked, allowPriority: priority.checked },
+            {
+              singleBatch: manual.checked,
+              allowPriority: priority.checked,
+              singles: single.checked,
+            },
           );
           lastAttempt(d.program, null);
           if (result) receipt(result);
@@ -358,12 +379,15 @@ export function wallets({ el, dialog, action, $, download }) {
             "Deployment paused",
             p(e?.message || "The wallet declined."),
             p("Reopen this build to check on-chain progress before retrying."),
+            ...(isSolflare ? [networkHint] : []),
             external("Inspect buffer ↗", explorer("address", d.buffer)),
             action("Check status", () =>
               review(
                 last,
                 mapping,
                 manual.checked || /timed out/i.test(e?.message || ""),
+                false,
+                single.checked,
               ),
             ),
           );
@@ -371,9 +395,14 @@ export function wallets({ el, dialog, action, $, download }) {
           clearPrompt();
           busy(false);
         }
-        if (advance) await review(last, mapping, true, priority.checked);
+        if (advance)
+          await review(last, mapping, true, priority.checked, single.checked);
       });
-      manual.onchange = () => {
+      single.onchange = manual.onchange = () => {
+        const next = nextBatch(
+          d,
+          writeLimit(wallet, completed <= 1, single.checked),
+        );
         button.textContent = manual.checked
           ? "Open " +
             wallet.name +
@@ -443,7 +472,7 @@ export function wallets({ el, dialog, action, $, download }) {
             : "Using your public account mapping. Save a copy to resume later.",
         ),
         details,
-        ...(isSolflare ? [feeOption, extra] : []),
+        ...(isSolflare ? [feeOption, extra, singleOption, networkHint] : []),
         option,
         hint,
         button,
