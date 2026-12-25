@@ -1197,3 +1197,24 @@ dialog .field b {
     gap: 3px;
   }
 }
+
+#content .step-mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+#content .step-mode input {
+  accent-color: var(--green);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+#content .step-mode + p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}

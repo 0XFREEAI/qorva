@@ -339,7 +339,14 @@ async function confirm(ids, lifetime) {
   }
   throw Error("Confirmation timed out. Check the buffer before retrying.");
 }
-export async function publish(d, wallet, status) {
+// In step mode return to a fresh on-chain review after every confirmed
+// wallet batch. No signed packet or blockhash survives between clicks.
+export function nextBatch(d, limit) {
+  if (!d.resume) return { label: "Create upload buffer", size: 1 };
+  if (d.count === 1) return { label: "Deploy program", size: 1 };
+  return { label: "Upload program", size: Math.min(d.count - 1, limit) };
+}
+export async function publish(d, wallet, status, { singleBatch = false } = {}) {
   await network();
   let done = 0;
   async function send(groups, label) {
@@ -395,15 +402,20 @@ export async function publish(d, wallet, status) {
   let { uploaded, slot } = await state(d);
   if (!slot) {
     check(!!uploaded === d.resume, "Buffer status changed. Review again.");
-    if (!uploaded) await send([start(d)], "Create upload buffer");
+    if (!uploaded) {
+      await send([start(d)], "Create upload buffer");
+      if (singleBatch) return null;
+    }
     const writes = missing(d, uploaded);
     check(
       writes.length + (uploaded ? 1 : 2) === d.count,
       "Upload changed. Review fees again.",
     );
     const limit = wallet.batch;
-    for (let i = 0; i < writes.length; i += limit)
+    for (let i = 0; i < writes.length; i += limit) {
       await send(writes.slice(i, i + limit), "Upload program");
+      if (singleBatch) return null;
+    }
     const staged = await state(d);
     check(
       staged.uploaded && equal(staged.uploaded, d.elf),

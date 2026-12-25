@@ -1,6 +1,6 @@
 import { getWallets } from "@wallet-standard/app";
 import { example, link, check } from "./link.mjs";
-import { prepare, publish, signingWindowMs } from "./loader.mjs";
+import { prepare, publish, signingWindowMs, nextBatch } from "./loader.mjs";
 const registry = getWallets();
 const chain = "solana:devnet",
   sign = "solana:signTransaction";
@@ -213,7 +213,7 @@ export function wallets({ el, dialog, action, $, download }) {
       ),
     );
   }
-  async function review(last, mapping = example) {
+  async function review(last, mapping = example, stepMode) {
     if (locked) return;
     if (!active) return choose(last);
     busy(true);
@@ -238,6 +238,14 @@ export function wallets({ el, dialog, action, $, download }) {
       if (d.slot) return receipt(d);
       const previous = lastAttempt(d.program);
       const completed = d.total - d.count;
+      const manual = el("input");
+      manual.type = "checkbox";
+      manual.checked = stepMode ?? !!previous?.startsWith("Signing timed out");
+      const option = el("label", null, "step-mode");
+      option.append(manual, "Wait for my click before each wallet request");
+      const next = nextBatch(d, wallet.batch);
+      const hint = el("p");
+      const normal = d.resume ? "Resume deployment" : "Deploy to devnet";
       const details = el("details");
       const area = el("textarea");
       area.value = JSON.stringify(mapping, null, 2);
@@ -255,89 +263,112 @@ export function wallets({ el, dialog, action, $, download }) {
         action("Review new mapping", () => {
           try {
             const next = JSON.parse(area.value);
-            review(last, next);
+            review(last, next, manual.checked);
           } catch {
             area.setCustomValidity("Enter valid JSON.");
             area.reportValidity();
           }
         }),
       );
-      const button = action(
-        d.resume ? "Resume deployment" : "Deploy to devnet",
-        async () => {
-          if (locked) return;
-          busy(true);
-          const status = p("Checking wallet…"),
-            bar = el("progress");
-          bar.max = d.total;
-          bar.value = completed;
-          bar.setAttribute("aria-label", "Deployment progress");
-          const clock = el("div", null, "field");
-          const pageTitle = document.title;
-          let interval;
-          function clearPrompt() {
-            clearInterval(interval);
-            clock.textContent = "";
-            document.title = pageTitle;
-          }
-          status.setAttribute("role", "status");
+      const button = action(normal, async () => {
+        if (locked) return;
+        busy(true);
+        const status = p("Checking wallet…"),
+          bar = el("progress");
+        bar.max = d.total;
+        bar.value = completed;
+        bar.setAttribute("aria-label", "Deployment progress");
+        const clock = el("div", null, "field");
+        const pageTitle = document.title;
+        let advance = false;
+        let interval;
+        function clearPrompt() {
+          clearInterval(interval);
+          clock.textContent = "";
+          document.title = pageTitle;
+        }
+        status.setAttribute("role", "status");
+        dialog(
+          "Deploying to devnet",
+          status,
+          bar,
+          clock,
+          field("Program ID", d.program),
+          p(
+            "Keep this tab open. You can resume with the same wallet, project and public accounts.",
+          ),
+        );
+        try {
+          const result = await publish(
+            d,
+            wallet,
+            (label, n, count, signing) => {
+              clearPrompt();
+              const current = completed + n;
+              status.textContent = label + " · " + current + "/" + d.total;
+              bar.value = current;
+              if (signing) {
+                const until = Date.now() + signingWindowMs;
+                document.title = "Approve in " + wallet.name + " · QORVA";
+                const refresh = () => {
+                  const seconds = Math.max(
+                    0,
+                    Math.ceil((until - Date.now()) / 1000),
+                  );
+                  clock.textContent =
+                    "Check the " +
+                    wallet.name +
+                    " extension · " +
+                    seconds +
+                    "s left to sign. Approval is followed by network confirmation.";
+                };
+                refresh();
+                interval = setInterval(refresh, 1000);
+              }
+            },
+            { singleBatch: manual.checked },
+          );
+          lastAttempt(d.program, null);
+          if (result) receipt(result);
+          else advance = true;
+        } catch (e) {
+          lastAttempt(d.program, pauseReason(e?.message || ""));
           dialog(
-            "Deploying to devnet",
-            status,
-            bar,
-            clock,
-            field("Program ID", d.program),
-            p(
-              "Keep this tab open. You can resume with the same wallet, project and public accounts.",
+            "Deployment paused",
+            p(e?.message || "The wallet declined."),
+            p("Reopen this build to check on-chain progress before retrying."),
+            external("Inspect buffer ↗", explorer("address", d.buffer)),
+            action("Check status", () =>
+              review(
+                last,
+                mapping,
+                manual.checked || /timed out/i.test(e?.message || ""),
+              ),
             ),
           );
-          try {
-            const result = await publish(
-              d,
-              wallet,
-              (label, n, count, signing) => {
-                clearPrompt();
-                const current = completed + n;
-                status.textContent = label + " · " + current + "/" + d.total;
-                bar.value = current;
-                if (signing) {
-                  const until = Date.now() + signingWindowMs;
-                  document.title = "Approve in " + wallet.name + " · QORVA";
-                  const refresh = () => {
-                    const seconds = Math.max(
-                      0,
-                      Math.ceil((until - Date.now()) / 1000),
-                    );
-                    clock.textContent =
-                      "Check the " +
-                      wallet.name +
-                      " extension · " +
-                      seconds +
-                      "s left to sign. Approval is followed by network confirmation.";
-                  };
-                  refresh();
-                  interval = setInterval(refresh, 1000);
-                }
-              },
-            );
-            receipt(result);
-          } catch (e) {
-            lastAttempt(d.program, pauseReason(e?.message || ""));
-            dialog(
-              "Deployment paused",
-              p(e?.message || "The wallet declined."),
-              p(
-                "Reopen this build to check on-chain progress before retrying.",
-              ),
-              external("Inspect buffer ↗", explorer("address", d.buffer)),
-              action("Check status", () => review(last, mapping)),
-            );
-          } finally {
-            clearPrompt();
-            busy(false);
-          }
-        },
-      );
+        } finally {
+          clearPrompt();
+          busy(false);
+        }
+        if (advance) await review(last, mapping, true);
+      });
+      manual.onchange = () => {
+        button.textContent = manual.checked
+          ? "Open " +
+            wallet.name +
+            " · " +
+            next.size +
+            (next.size === 1 ? " transaction" : " transactions")
+          : normal;
+        hint.textContent = manual.checked
+          ? "Next step · " +
+            next.label +
+            ". No timer is running. Click when ready, then review the request in " +
+            wallet.name +
+            "."
+          : "Wallet requests will open automatically after each batch confirms.";
+      };
+      manual.onchange();
       area.oninput = () => {
         button.disabled = true;
         area.setCustomValidity("");
@@ -354,9 +385,7 @@ export function wallets({ el, dialog, action, $, download }) {
           completed +
             "/" +
             d.total +
-            (d.resume
-              ? " · Existing upload found. Resume to request the remaining signatures."
-              : " · No upload found. Select Deploy to devnet to request signatures."),
+            (d.resume ? " · Existing upload found." : " · No upload found."),
         ),
         ...(previous ? [field("Last attempt in this tab", previous)] : []),
         field(wallet.name + " · payer, refund and upgrade authority", d.payer),
@@ -381,6 +410,8 @@ export function wallets({ el, dialog, action, $, download }) {
             : "Using your public account mapping. Save a copy to resume later.",
         ),
         details,
+        option,
+        hint,
         button,
         action("Save public mapping", () =>
           download("qorva-accounts.json", JSON.stringify(mapping, null, 2)),

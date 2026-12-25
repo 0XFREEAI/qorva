@@ -15,6 +15,7 @@ import {
   validate,
   prepare,
   requestSignatures,
+  nextBatch,
 } from "../src/loader.mjs";
 import layout from "../sbf/layout.json" with { type: "json" };
 const run = await engine(await readFile("site/compiler.wasm"));
@@ -183,4 +184,20 @@ test("stalled requests expire and a late response cannot resume the caller", asy
     /timed out/,
   );
   finish([]);
+});
+
+test("manual signing keeps the final deployment separate from remaining writes", () => {
+  assert.deepEqual(nextBatch({ resume: false, count: 88 }, 20), {
+    label: "Create upload buffer",
+    size: 1,
+  });
+  assert.deepEqual(nextBatch({ resume: true, count: 7 }, 20), {
+    label: "Upload program",
+    size: 6,
+  });
+  assert.equal(nextBatch({ resume: true, count: 7 }, 2).size, 2);
+  assert.deepEqual(nextBatch({ resume: true, count: 1 }, 20), {
+    label: "Deploy program",
+    size: 1,
+  });
 });
