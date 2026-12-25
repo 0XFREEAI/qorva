@@ -1,6 +1,6 @@
 import { getWallets } from "@wallet-standard/app";
 import { example, link, check } from "./link.mjs";
-import { prepare, publish } from "./loader.mjs";
+import { prepare, publish, signingWindowMs } from "./loader.mjs";
 const registry = getWallets();
 const chain = "solana:devnet",
   sign = "solana:signTransaction";
@@ -13,6 +13,41 @@ const sol = (n) =>
   (n / 1e9).toFixed(9).replace(/0+$/, "").replace(/\.$/, "") + " devnet SOL";
 const explorer = (kind, id) =>
   "https://explorer.solana.com/" + kind + "/" + id + "?cluster=devnet";
+// Keep a short explanation if a paused dialog is closed. Never persist wallet
+// responses, raw error details, transaction bytes or authority information.
+function pauseReason(message) {
+  if (/signing timed out/i.test(message))
+    return "Signing timed out. Dismiss the expired prompt before retrying.";
+  if (/changed the deployment message/.test(message)) {
+    const cause = message.match(
+      /\((compute budget or priority fee|blockhash|transaction version|fee payer|instruction count|account list or order|program instruction|signature count or size|invalid transaction format|account permissions or instruction references)\)/,
+    );
+    return (
+      "The wallet changed the requested transaction" +
+      (cause ? " (" + cause[1] + ")" : "") +
+      ". The IDE blocked this batch."
+    );
+  }
+  if (/expired/i.test(message))
+    return "The transaction expired before confirmation.";
+  if (/declin|reject.*request|user reject|cancel/i.test(message))
+    return "The wallet declined the signing request.";
+  if (/disconnect|wallet.*changed/i.test(message))
+    return "The wallet account changed or disconnected.";
+  if (/RPC|rate limit|fetch|confirmation timed out/i.test(message))
+    return "The RPC did not confirm this batch.";
+  return "The previous deployment paused before final verification.";
+}
+function lastAttempt(program, reason) {
+  try {
+    const key = "qorva:paused:v1:" + program;
+    if (reason === null) sessionStorage.removeItem(key);
+    else if (reason) sessionStorage.setItem(key, reason);
+    else return sessionStorage.getItem(key);
+  } catch {
+    /* Resume always uses on-chain state, even without storage. */
+  }
+}
 export function wallets({ el, dialog, action, $, download }) {
   let active,
     stop,
@@ -157,6 +192,7 @@ export function wallets({ el, dialog, action, $, download }) {
     );
   }
   function receipt(d) {
+    lastAttempt(d.program, null);
     const { elf, ...record } = d;
     dialog(
       "Devnet deployment verified",
@@ -200,6 +236,8 @@ export function wallets({ el, dialog, action, $, download }) {
       );
       wallet.check();
       if (d.slot) return receipt(d);
+      const previous = lastAttempt(d.program);
+      const completed = d.total - d.count;
       const details = el("details");
       const area = el("textarea");
       area.value = JSON.stringify(mapping, null, 2);
@@ -231,28 +269,63 @@ export function wallets({ el, dialog, action, $, download }) {
           busy(true);
           const status = p("Checking wallet…"),
             bar = el("progress");
-          bar.max = d.count;
-          bar.value = 0;
+          bar.max = d.total;
+          bar.value = completed;
+          bar.setAttribute("aria-label", "Deployment progress");
+          const clock = el("div", null, "field");
+          const pageTitle = document.title;
+          let interval;
+          function clearPrompt() {
+            clearInterval(interval);
+            clock.textContent = "";
+            document.title = pageTitle;
+          }
           status.setAttribute("role", "status");
           dialog(
             "Deploying to devnet",
             status,
             bar,
+            clock,
             field("Program ID", d.program),
             p(
               "Keep this tab open. You can resume with the same wallet, project and public accounts.",
             ),
           );
           try {
-            const result = await publish(d, wallet, (label, n, count) => {
-              status.textContent = label + " · " + n + "/" + count;
-              bar.value = n;
-            });
+            const result = await publish(
+              d,
+              wallet,
+              (label, n, count, signing) => {
+                clearPrompt();
+                const current = completed + n;
+                status.textContent = label + " · " + current + "/" + d.total;
+                bar.value = current;
+                if (signing) {
+                  const until = Date.now() + signingWindowMs;
+                  document.title = "Approve in " + wallet.name + " · QORVA";
+                  const refresh = () => {
+                    const seconds = Math.max(
+                      0,
+                      Math.ceil((until - Date.now()) / 1000),
+                    );
+                    clock.textContent =
+                      "Check the " +
+                      wallet.name +
+                      " extension · " +
+                      seconds +
+                      "s left to sign. Approval is followed by network confirmation.";
+                  };
+                  refresh();
+                  interval = setInterval(refresh, 1000);
+                }
+              },
+            );
             receipt(result);
           } catch (e) {
+            lastAttempt(d.program, pauseReason(e?.message || ""));
             dialog(
               "Deployment paused",
-              p(e.message || "The wallet declined."),
+              p(e?.message || "The wallet declined."),
               p(
                 "Reopen this build to check on-chain progress before retrying.",
               ),
@@ -260,6 +333,7 @@ export function wallets({ el, dialog, action, $, download }) {
               action("Check status", () => review(last, mapping)),
             );
           } finally {
+            clearPrompt();
             busy(false);
           }
         },
@@ -275,12 +349,25 @@ export function wallets({ el, dialog, action, $, download }) {
         p(
           "Publish an upgradeable program only. No token accounts are created or funded. Expect multiple wallet approvals. Use the requested zero priority fee.",
         ),
+        field(
+          "On-chain progress",
+          completed +
+            "/" +
+            d.total +
+            (d.resume
+              ? " · Existing upload found. Resume to request the remaining signatures."
+              : " · No upload found. Select Deploy to devnet to request signatures."),
+        ),
+        ...(previous ? [field("Last attempt in this tab", previous)] : []),
         field(wallet.name + " · payer, refund and upgrade authority", d.payer),
         field("Program ID", d.program),
         field("ELF SHA-256", d.sha256),
         field(
           "Estimated rent and fees",
-          sol(estimate) + " · " + d.count + " transactions in batches",
+          sol(estimate) +
+            " · " +
+            d.count +
+            (d.count === 1 ? " transaction" : " transactions in batches"),
         ),
         field("Wallet balance", sol(d.balance)),
         ...(button.disabled

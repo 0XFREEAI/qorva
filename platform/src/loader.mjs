@@ -155,7 +155,12 @@ function messageDifference(expected, actual) {
 }
 
 // Late responses must never submit after the user has started a new attempt.
-export async function requestSignatures(wallet, packets, timeout = 65000) {
+export const signingWindowMs = 65000;
+export async function requestSignatures(
+  wallet,
+  packets,
+  timeout = signingWindowMs,
+) {
   let timer;
   try {
     return await Promise.race([
@@ -302,6 +307,7 @@ export async function prepare(d) {
   const count = missing(d, uploaded).length + (uploaded ? 1 : 2);
   return {
     ...d,
+    total: 2 + Math.ceil(d.elf.length / chunkSize),
     bufferRent,
     programRent,
     balance: balance.value,
@@ -353,8 +359,10 @@ export async function publish(d, wallet, status) {
         (unsigned.length === 1 ? "" : "s"),
       done,
       d.count,
+      true,
     );
     const output = await requestSignatures(wallet, unsigned);
+    status("Validating " + wallet.name + " signatures", done, d.count);
     wallet.check();
     check(output.length === unsigned.length, "Incomplete wallet response.");
     const signed = output.map((s) => new Uint8Array(s.signedTransaction));
